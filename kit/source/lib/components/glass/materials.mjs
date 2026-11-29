@@ -242,13 +242,13 @@ function createGlassGlow(dimensions,scale,inset,fieldUniforms){
 
 // Geometry, copy and choreography stay shared. Only the surface finish changes.
 // The world owns metalTexture; all of its cards borrow that same timed sheet.
-export function createSurfaceMaterial({theme,insetControl=false,edgeGlow=false,fg,brand,metalTexture=null,scale=1,opticalFrame=null}={}){
+export function createSurfaceMaterial({theme,insetControl=false,edgeGlow=false,fg,metalTexture=null,scale=1,opticalFrame=null}={}){
   const requested=theme?.type;
   const kind=requested==='dark-glass'||requested==='metal'?requested:'glass',branded=theme?.branded===true;
   const smoked=kind==='dark-glass';
   const shaderPreset=resolveSurfaceMetalPreset(theme);
   const variant=kind==='metal'&&!branded?shaderPreset:kind==='metal'?'silver':null;
-  const colors=kind==='metal'?resolveBrandMetalColors(branded?(brand??{}):{},{foreground:fg}):null;
+  const colors=kind==='metal'?resolveBrandMetalColors({},{foreground:fg}):null;
   const dimensions={value:new THREE.Vector4(1,1,.22,.28*scale)};
   const fieldUniforms=opticalFrame?{uLocalToRest:{value:opticalFrame.localToRest},uRestSize:{value:opticalFrame.size}}:{};
   const uniforms=colors?{

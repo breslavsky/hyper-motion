@@ -277,7 +277,7 @@ async function checkSwitchMotion(page) {
     const world = instance.context.K.glass, {scene, camera, render} = world.inspect();
     const finish = world.audit().cards[0].finish.kind;
     const metal = finish === 'metal', smoked = finish === 'dark-glass';
-    const accent = instance.plan.brand.tokens?.accent ?? '#08cd08';
+    const accent = '#08cd08';
     const slots = [...instance.sceneRoot.querySelectorAll('[role="switch"]')];
     const groups = scene.getObjectsByProperty('name', 'liquid-switch');
     if (groups.length !== slots.length || slots.length !== instance.ps.scene.toggles.length) {
@@ -462,7 +462,7 @@ async function checkSwitchMotion(page) {
       const off = frame(.48), offPixels = canvas.toDataURL();
       const offHasNoFill = withoutSwitchRails(() => canvas.toDataURL() === offPixels);
       let emptyHousing, silverReflection;
-      if (smoked && !instance.plan.brand.tokens?.background) {
+      if (smoked) {
         // Compare the empty OFF end with the actual underlying smoky card at
         // those pixels. Uncomposited scene colour creates a bright hole here.
         const points = groups.flatMap(group => [.60,.70,.80].map(x => screenPoint(group.getObjectByName('switch-housing'), x)));

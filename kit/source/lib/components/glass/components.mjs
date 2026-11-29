@@ -37,17 +37,9 @@ function island(args){
   };
 }
 
-// The rail of a switch or a slider takes the brand's accent, or a clear green.
-// What is on, pressed or done is shown in one colour across the family: the
-// brand's accent, or a clear green when the film has none.
+// What is on, pressed or done is shown in one colour across the family, a
+// clear green, whatever the brand's colours are.
 const ACTIVE='#08cd08';
-function activeColor({K,p,accent}){
-  const tinted=K.plan.brand?.tokens?.accent!==undefined||K.plan.brand?.colors?.length||p.explicitAccent;
-  return tinted?accent:ACTIVE;
-}
-function controlColors(args){
-  return {railAccent:activeColor(args)};
-}
 
 // The submit wave of send-prompt, lighter: the same arc and rim at about half
 // the force, with a third of the sparks, and in plain light instead of the
@@ -251,7 +243,6 @@ function controls(args){
   const contentW=width-recipe.paddingX*2,unit=K.design.unit;
   if(s.title)cardHeading(K,surface,s.title,contentW);
   const marks=metadata['glass-controls'].anchors(s,p.dur);
-  const {railAccent}=controlColors(args);
   const tw=switchSize.width*unit,th=switchSize.height*unit;
   const rows=s.toggles.map((name,i)=>{
     const row=el('div','pk-glass-control-row',surface);
@@ -281,7 +272,7 @@ function controls(args){
   }
   const copy=finishCard(K,surface,width);
   const card=world.addCard({width,height:copy.height,element:surface,backdropOnly:true});
-  const models=world.addControls(card,{switchSlots:rows.map(row=>row.track),sliderSlot:slider?.track,accent:railAccent});
+  const models=world.addControls(card,{switchSlots:rows.map(row=>row.track),sliderSlot:slider?.track,accent:ACTIVE});
   // Long, wrapped rows can exceed the frame. Fit the whole attached panel so
   // type, control proportions and spacing stay on the same shared scale.
   card.group.scale.setScalar(fitToFrame(K,copy.height));
@@ -833,7 +824,7 @@ function glassStepper(args){
   const {K,p,fg}=args,{el,set,px,design}=K,s=p.scene;
   const {host,world}=makeWorld(args,'glass-stepper');
   const G=glassGrid(K),count=s.items.length;
-  const tick=islandIconSource('check'),active=activeColor(args);
+  const tick=islandIconSource('check'),active=ACTIVE;
   // A pill is the family's field, as the search field is: one line of body text and its insets.
   const pills=s.items.map(text=>{
     const pill=el('div','pk-glass-copy pk-glass-stepper-pill',host);pill.dataset.glassCopy=text;
@@ -972,7 +963,7 @@ function glassChecklist(args){
     catch{heading=surface.querySelector('.pk-glass-heading');smallestStep(K,[heading],G.type.title.role,G.content);}
     set(heading,{opacity:'0',textAlign:'left'});
   }
-  const tick=islandIconSource('check'),active=activeColor(args);
+  const tick=islandIconSource('check'),active=ACTIVE;
   const lay=gaps=>{
     const list=el('div','pk-glass-check-list',surface);
     set(list,{display:'flex',flexDirection:'column',alignItems:'stretch',gap:px(gaps.rows)});
@@ -1061,7 +1052,7 @@ function glassChecklist(args){
 // measure is the family's grid (grid.mjs).
 const RATING_GOLD='#ffc93c',RATING_STARS=5;
 function glassRating(args){
-  const {K,p,accent}=args,{el,set,px}=K,s=p.scene;
+  const {K,p}=args,{el,set,px}=K,s=p.scene;
   const cameraMode=cameraOf(s,'glass-rating');
   const exit=enumValue(s.exit,['hold','collapse'],'hold','glass-rating.exit');
   const {host,world}=makeWorld(args,'glass-rating');
@@ -1077,8 +1068,7 @@ function glassRating(args){
   }
   // A star is the icon set's own, filled: once in the text's ink, faint, as
   // the empty star, and once in gold over it, uncovered from its left.
-  const tinted=K.plan.brand?.tokens?.accent!==undefined||K.plan.brand?.colors?.length||p.explicitAccent;
-  const source=islandIconFilledSource('star'),gold=tinted?accent:RATING_GOLD;
+  const source=islandIconFilledSource('star'),gold=RATING_GOLD;
   const row=el('div','pk-glass-rating-stars',surface);
   row.setAttribute('role','img');row.setAttribute('aria-label',`${rating} out of ${RATING_STARS}`);
   set(row,{display:'flex',flexDirection:'row',justifyContent:'center',gap:px(G.gap.item),opacity:'0'});
@@ -1279,7 +1269,7 @@ function glassCall(args){
     mask(art,islandIconFilledSource(icon),'#ffffff');set(art,{position:'relative',width:px(G.check.glyph),height:px(G.check.glyph)});
     return node;
   };
-  const decline=button('pk-glass-call-decline','phone-off',DANGER),accept=button('pk-glass-call-accept','phone',activeColor(args));
+  const decline=button('pk-glass-call-decline','phone-off',DANGER),accept=button('pk-glass-call-accept','phone',ACTIVE);
   decline.setAttribute('aria-label','Decline');accept.setAttribute('aria-label','Accept');
   // A ring of the call: a halo of the button's colour leaves it and fades,
   // and the receiver shakes once. Each is one of the scene's `rings` marks,
@@ -1287,7 +1277,7 @@ function glassCall(args){
   const halo=el('span','pk-glass-call-ring',accept);halo.setAttribute('aria-hidden','true');
   accept.insertBefore(halo,accept.firstChild);
   set(accept,{position:'relative'});
-  set(halo,{position:'absolute',inset:'0',borderRadius:'50%',background:activeColor(args),opacity:'0'});
+  set(halo,{position:'absolute',inset:'0',borderRadius:'50%',background:ACTIVE,opacity:'0'});
   const receiver=accept.lastElementChild;
   surface.dataset.callAvatar=picture?'picture':'figure';
   const copy=finishCard(K,surface,width);
@@ -1302,9 +1292,8 @@ function glassCall(args){
   glow.append(voice);
   set(voice,{position:'absolute',left:'0',bottom:'0',width:px(width),height:px(voiceH),filter:`blur(${px(G.gap.item)})`});
   const pen=voice.getContext('2d');
-  // The brand's accent when the film has one; else the colours of a spectrum.
-  const tinted=K.plan.brand?.tokens?.accent!==undefined||K.plan.brand?.colors?.length||p.explicitAccent;
-  const spectrum=tinted?[args.accent,args.accent]:['#ff5f6d','#ffc371','#47e891','#3fa9ff','#a66bff'];
+  // The voice glows in the colours of a spectrum.
+  const spectrum=['#ff5f6d','#ffc371','#47e891','#3fa9ff','#a66bff'];
   const paint=pen.createLinearGradient(0,0,voice.width,0);
   spectrum.forEach((color,k)=>paint.addColorStop(k/(spectrum.length-1),color));
   const TAU=2*Math.PI;
@@ -1414,7 +1403,7 @@ function glassFollow(args){
   button.setAttribute('role','button');
   set(button,{position:'relative',flex:'none',padding:`${px(G.gap.item)} ${px(G.gap.section)}`,borderRadius:px(G.row),background:K.alpha(fg,.18),opacity:'0'});
   const fill=el('span','pk-glass-follow-fill',button);fill.setAttribute('aria-hidden','true');
-  set(fill,{position:'absolute',inset:'0',borderRadius:px(G.row),background:activeColor(args),opacity:'0'});
+  set(fill,{position:'absolute',inset:'0',borderRadius:px(G.row),background:ACTIVE,opacity:'0'});
   const label=el('div','pk-glass-follow-label',button,word);
   K.design.apply(label,'button');
   set(label,{position:'relative',whiteSpace:'nowrap'});
@@ -1433,7 +1422,7 @@ function glassFollow(args){
   // picture of what is written on it.
   const letters=createLettering(K,surface);
   const inkHandle=letters.text(handle),inkLabel=letters.text(label);
-  const inkButton=letters.box(button,{fill:activeColor(args),radius:'pill'});
+  const inkButton=letters.box(button,{fill:ACTIVE,radius:'pill'});
   letters.measure();
   // The mark is drawn the way the page shows it: a disc of its colour and the
   // artwork as a mask filled with its ink.
@@ -1532,7 +1521,7 @@ function glassLike(args){
     return badge;
   };
   const outline=layer('pk-glass-like-outline',islandIconSource(iconName),'inherit',false);
-  const filled=layer('pk-glass-like-filled',islandIconFilledSource(iconName),activeColor(args),true);
+  const filled=layer('pk-glass-like-filled',islandIconFilledSource(iconName),ACTIVE,true);
   const width=2*recipe.paddingX+iconSize+recipe.gap+Math.ceil(word.offsetWidth);
   set(field,{width:px(width)});
   // A pill wider than the frame's safe width is scaled as a whole.

@@ -58,11 +58,10 @@ function acquireRenderer(environmentKey='legacy',clear=false){
   }};
 }
 
-function backgroundMaterial({bg,fg,accent,accent2,W,H,referencePalette}){
-  const ground=new THREE.Color(bg),ink=new THREE.Color(fg),light=ground.getHSL({}).l>.5;
+function backgroundMaterial({W,H}){
   // Preserve the approved prototype's luminous linear RGB palette. The former
   // 23% accent mix flattened it into a dark, desaturated backdrop.
-  const colour=referencePalette&&!light?`
+  const colour=`
         vec3 col=mix(vec3(.009,.018,.09),vec3(.022,.045,1.35),smoothstep(-.95,.5,fold));
         col=mix(col,vec3(.56,.013,.95),smoothstep(.48,.78,r.x)*.8);
         float vein=pow(clamp(.5+.5*sin(f*18.+p.y*2.),0.,1.),32.);
@@ -76,19 +75,12 @@ function backgroundMaterial({bg,fg,accent,accent2,W,H,referencePalette}){
         col=mix(col,warm,uWarm);
         col+=vec3(.2,.3,.38)*uDive*exp(-length(radial)*2.5);
         col*=.72*(1.-.32*dot(uv-.5,uv-.5));
-      `:`
-        vec3 a=mix(uAccent,uAccent2,uWarm),b=mix(uAccent2,uAccent,uWarm);
-        float amount=mix(.23,.13,uLight);vec3 col=mix(uGround,a,smoothstep(-.95,.5,fold)*amount);
-        col=mix(col,b,smoothstep(.48,.78,r.x)*amount*.65);
-        float vein=pow(clamp(.5+.5*sin(f*18.+p.y*2.),0.,1.),32.);
-        col=mix(col,a,vein*.055);col=mix(col,mix(uGround,vec3(1.),.28),uDive*.28*exp(-length(radial)*2.5));
       `;
   return new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,
-    uniforms:{uTime:{value:0},uAspect:{value:W/H},uWarm:{value:0},uDive:{value:0},uTravel:{value:0},uPan:{value:new THREE.Vector2()},uWide:{value:1},
-      uGround:{value:ground},uAccent:{value:new THREE.Color(accent)},uAccent2:{value:new THREE.Color(accent2)},uLight:{value:light?1:0},uInk:{value:ink}},
+    uniforms:{uTime:{value:0},uAspect:{value:W/H},uWarm:{value:0},uDive:{value:0},uTravel:{value:0},uPan:{value:new THREE.Vector2()},uWide:{value:1}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:`precision highp float;varying vec2 vUv;
-      uniform float uTime,uAspect,uWarm,uDive,uTravel,uLight,uWide;uniform vec2 uPan;uniform vec3 uGround,uAccent,uAccent2,uInk;
+      uniform float uTime,uAspect,uWarm,uDive,uTravel,uWide;uniform vec2 uPan;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
       float fbm(vec2 p){float n=0.,a=.5;for(int i=0;i<4;i++){n+=a*noise(p);p=mat2(1.6,-1.2,1.2,1.6)*p;a*=.5;}return n;}
@@ -105,7 +97,7 @@ function backgroundMaterial({bg,fg,accent,accent2,W,H,referencePalette}){
 }
 
 export const DEFAULT_MATERIAL=Object.freeze({type:'dark-glass'});
-export function createGlassWorld({K,parent,mode,bg,fg,accent,palette,referencePalette=true,placement=null,ride=false,over=false}){
+export function createGlassWorld({K,parent,mode,bg,fg,placement=null,ride=false,over=false}){
   const {W,H,S,el,set,px}=K,U=1/300;
   // Preview hosts may explicitly spend fewer pixels. Logical layout and text
   // projection retain the video size; exports omit this option and render 1:1.
@@ -168,26 +160,29 @@ export function createGlassWorld({K,parent,mode,bg,fg,accent,palette,referencePa
   }
   const background=mediaTexture
     ?new THREE.MeshBasicMaterial({map:mediaTexture,toneMapped:false,transparent:true,depthWrite:false})
-    :backgroundMaterial({bg,fg,accent,accent2:K.plan.brand?.tokens?.accent2??palette.coral??palette.lilac??accent,W,H,referencePalette});
+    :backgroundMaterial({W,H});
   const backgroundPlane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),background);bgScene.add(backgroundPlane);
   // Given the footage's own picture as well (`background`), the glass looks at
   // it as it does at any backdrop and bends it; the frame around the glass
   // stays clear, and the footage itself is the film's.
   const refracts=over&&Boolean(media);
   if(over&&!refracts){backgroundPlane.visible=false;bgScene.background=new THREE.Color(0x000000);}
-  // The last pass of a world over footage: every pixel as bright as it was drawn, and as clear as it is dark.
+  // The last pass of a world over footage: the frame is drawn as any other, in
+  // the values of the screen, and taken off the canvas; then every pixel is put
+  // back at least as solid as it is bright. It is never drawn into a target in
+  // linear light first: an edge already multiplied by its cover, turned into
+  // screen values afterwards, comes out far brighter than it is (a hard white
+  // stair around the glass), and so does the faint pool of light under it.
   const lightOnly=over?(()=>{
-    const target=new THREE.WebGLRenderTarget(renderW,renderH,{type:THREE.HalfFloatType,samples:4});
-    const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,blending:THREE.NoBlending,uniforms:{map:{value:target.texture}},
+    const taken=new THREE.FramebufferTexture(renderW,renderH);
+    const material=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,blending:THREE.NoBlending,uniforms:{map:{value:taken}},
       vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
       // A pane that shows the footage is as solid as it is drawn; the footage's colours are kept as they are.
       fragmentShader:`uniform sampler2D map;varying vec2 vUv;
-        void main(){vec4 seen=texture2D(map,vUv);gl_FragColor=vec4(seen.rgb,1.);
-          ${refracts?'':'#include <tonemapping_fragment>'}
-          #include <colorspace_fragment>
-          gl_FragColor.a=max(${refracts?'seen.a':'0.'},max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)));}`});
+        void main(){vec4 seen=texture2D(map,vUv);
+          gl_FragColor=vec4(seen.rgb,max(${refracts?'seen.a':'0.'},max(seen.r,max(seen.g,seen.b))));}`});
     const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material),pass=new THREE.Scene();pass.add(quad);
-    return {target,scene:pass,owned:[target,material,quad.geometry]};
+    return {taken,scene:pass,owned:[taken,material,quad.geometry]};
   })():null;
   // Keep supplied SDR media in its source colour space through the background passes.
   const targetFormat=media?{type:THREE.UnsignedByteType,colorSpace:THREE.SRGBColorSpace}:{type:THREE.HalfFloatType};
@@ -207,7 +202,7 @@ export function createGlassWorld({K,parent,mode,bg,fg,accent,palette,referencePa
   function createFinish({insetControl=false,edgeGlow=false,localUnit=1,opticalFrame=null}={}){
     // Control meshes are measured in slot heights. Express the same metal ring
     // width and shader crop in those coordinates as on the world-space card.
-    return createSurfaceMaterial({theme:material,fg,brand:K.plan.brand?.tokens,
+    return createSurfaceMaterial({theme:material,fg,
       metalTexture,scale:S/localUnit,insetControl,edgeGlow,opticalFrame});
   }
   function compositePanel(group){
@@ -457,8 +452,9 @@ export function createGlassWorld({K,parent,mode,bg,fg,accent,palette,referencePa
       // The frame in full, then only its light on a clear frame: black is no light.
       // The frame around the glass is nothing: only what is drawn has a place in it.
       const behind=scene.background;if(refracts)scene.background=null;
-      renderer.setRenderTarget(lightOnly.target);renderer.render(scene,camera);scene.background=behind;
-      renderer.setRenderTarget(null);renderer.clear();renderer.render(lightOnly.scene,bgCamera);
+      renderer.render(scene,camera);scene.background=behind;
+      renderer.copyFramebufferToTexture(lightOnly.taken);
+      renderer.clear();renderer.render(lightOnly.scene,bgCamera);
       out.clearRect(0,0,renderW,renderH);
     }else renderer.render(scene,camera);
     // The source is opaque and covers the whole output; a clear/readback pass is unnecessary.

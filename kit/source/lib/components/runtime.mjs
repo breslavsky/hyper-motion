@@ -5,7 +5,7 @@ import {registerScene,rejectScene,unregisterScene} from './registry.mjs';
 import {componentTiming,resolveContent} from './timing.mjs';
 import {resolveBrandStyle,surfaceForeground} from './brand-tokens.mjs';
 import {loadGlassBackground,loadVideoSource} from './glass/background.mjs';
-import {glassGround} from './glass/ground.mjs';
+import {GLASS_GROUND} from './glass/ground.mjs';
 import {kineticGround} from './kinetic-ground.mjs';
 import catalog from './catalog.mjs';
 import metadata from './metadata.mjs';
@@ -87,11 +87,12 @@ export async function mountScene(host,config,variables={},gsap){
       const resolved=resolveBrandStyle(sourcePs.brandBase??before,sourcePlan.brand.tokens,scene);
       for(const key of ['palette','bg','fg','accent'])if(style[key]===undefined||JSON.stringify(style[key])===JSON.stringify(before[key]))ps[key]=resolved[key];
     }
-    // A Glass scene stands on the family's own ground, whatever the film's
-    // look, unless its colours were chosen on purpose (glass/ground.mjs).
-    if(catalog[scene.type]?.family==='glass'){
-      const ground=glassGround({scene,tokens:sourcePlan.brand.tokens,style,compiled:{palette:sourcePs.palette??config.plan.palette,bg:sourcePs.bg,fg:sourcePs.fg,accent:sourcePs.accent}});
-      if(ground){Object.assign(ps,{bg:ground.bg,fg:ground.fg,accent:ground.accent,palette:ground.palette});sourcePlan.palette=ground.palette;}
+    // A Glass scene always stands on the family's own ground, whatever the
+    // film's look, the brand or the scene's colours are (glass/ground.mjs).
+    const glass=catalog[scene.type]?.family==='glass';
+    if(glass){
+      const {bg,fg,accent,palette}=GLASS_GROUND;
+      Object.assign(ps,{bg,fg,accent,palette});sourcePlan.palette=palette;
     }
     // A Kinetic Text scene stands on its family's ground too: black, with no decoration of the look (kinetic-ground.mjs).
     let plainGround=false;
@@ -99,8 +100,8 @@ export async function mountScene(host,config,variables={},gsap){
       const ground=kineticGround({scene,tokens:sourcePlan.brand.tokens,style,compiled:{palette:sourcePs.palette??config.plan.palette,bg:sourcePs.bg,fg:sourcePs.fg,accent:sourcePs.accent}});
       if(ground){Object.assign(ps,{bg:ground.bg,fg:ground.fg,accent:ground.accent,palette:ground.palette});sourcePlan.palette=ground.palette;plainGround=true;}
     }
-    ps.explicitForeground=scene.fg!==undefined||sourcePlan.brand.tokens?.foreground!==undefined||(style.fg!==undefined&&style.fg!==sourcePs.fg);
-    ps.explicitAccent=style.accent!==undefined&&style.accent!==sourcePs.accent;
+    ps.explicitForeground=!glass&&(scene.fg!==undefined||sourcePlan.brand.tokens?.foreground!==undefined||(style.fg!==undefined&&style.fg!==sourcePs.fg));
+    ps.explicitAccent=!glass&&style.accent!==undefined&&style.accent!==sourcePs.accent;
     // Keep the compiled foreground role intact, but use readable implicit ink
     // on the painted sky. Individual materials may resolve their own ink below.
     const foreground=surfaceForeground('sky',ps.bg,ps.palette??sourcePlan.palette,ps.fg,{explicit:ps.explicitForeground});
@@ -152,7 +153,7 @@ export async function mountScene(host,config,variables={},gsap){
     // would take a picture off the place it is handed over in. A Kinetic Text scene's frame stands still
     // altogether: the look's camera (a push, a punch on a cut, a kick on the beat) is not its own either.
     const stillFrame=catalog[scene.type]?.ground==='kinetic';
-    const ownFrame=catalog[scene.type]?.family==='glass'||stillFrame;
+    const ownFrame=glass||stillFrame;
     const filter=privateFilter(stage,id.replace(/[^\w-]/g,'-'),S,Boolean(plan.look?.deco?.sketch));
     const inner=selfCamera?null:el('div','layer',cam);
     const draw=withMeasurable(stage,()=>builder({p:{...ps,dur:ps.ldur??ps.dur,beatLen:plan.beat*(ps.speed??1)},root:sceneRoot,cam:inner??cam,fg:foreground,accent:ps.accent,palette:plan.palette,bg:ps.bg==='sky'?plan.palette.sky:ps.bg,K}));

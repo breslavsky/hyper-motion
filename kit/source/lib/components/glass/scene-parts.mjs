@@ -16,14 +16,12 @@ export function cameraMode(scene,name,fallback='orbit'){
 // ---- The world and its card ------------------------------------------------
 
 export function makeWorld(args,mode){
-  const {K,p,cam,bg,fg,accent,palette}=args;
+  const {K,p,cam,bg,fg}=args;
   const host=K.el('div','pk-glass-world',cam);
   K.set(host,{position:'absolute',inset:'0',width:K.px(K.W),height:K.px(K.H),color:fg});
-  const tokens=K.plan.brand?.tokens??{};
-  const referencePalette=p.scene.bg===undefined&&!['background','accent','accent2'].some(key=>tokens[key]!==undefined);
   // Where the film puts the panel over its picture, and how large (grid.mjs).
   const placement={place:p.scene.place??'middle',size:p.scene.size??'normal'};
-  const world=createGlassWorld({K,parent:host,mode,bg,fg,accent,palette,referencePalette,placement,ride:Boolean(args.ride),over:Boolean(p.scene.over)});
+  const world=createGlassWorld({K,parent:host,mode,bg,fg,placement,ride:Boolean(args.ride),over:Boolean(p.scene.over)});
   // A ride moves the worlds of its steps (glass-ride).
   args.ride?.worlds.push(world);
   return {host,world};

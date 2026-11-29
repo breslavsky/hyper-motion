@@ -1,5 +1,6 @@
 // Preview may reduce the cost of the optical world. Compare the actual painted
 // letters in the composite at the same instant and camera pose at both scales.
+import {GLASS_GROUND} from '../source/lib/components/glass/ground.mjs';
 import assert from 'node:assert/strict';
 import {createNativeBrowser, sharp} from './native-browser.mjs';
 import catalog from '../source/lib/components/catalog.mjs';
@@ -213,12 +214,12 @@ async function checkSearch(page, id, ps) {
   assert.equal(partial.pointer, 0, 'The pointer leaves while the query is typed');
   assert.ok(partial.copy && query.startsWith(partial.copy) && partial.copy !== query, 'Search types an actual prefix');
   const resting = await frame(timing.typed);
-  await checkInlineSearchInk(page, id, film.brand.tokens.foreground, {solid: false});
+  await checkInlineSearchInk(page, id, GLASS_GROUND.fg, {solid: false});
   await checkHoverDisc(page, id, false);
   assert.ok(resting.pointer < .2, 'The pointer is still away as the last letter lands');
   const ready = await frame(timing.search - .05);
   assert.equal(ready.pointer, 1, 'The pointer returns on its way to the button');
-  await checkInlineSearchInk(page, id, film.brand.tokens.foreground, {solid: true});
+  await checkInlineSearchInk(page, id, GLASS_GROUND.fg, {solid: true});
   await checkHoverDisc(page, id, true);
   await checkFace(arrowElbowDownLeftBold);
   assert.equal(ready.copy, query);
@@ -231,7 +232,7 @@ async function checkSearch(page, id, ps) {
   await frame(timing.search + .03);
   await checkFace(circleNotchBold);
   const loading = await frame(timing.search + .6);
-  await checkInlineSearchInk(page, id, film.brand.tokens.foreground, {solid: true});
+  await checkInlineSearchInk(page, id, GLASS_GROUND.fg, {solid: true});
   assert.equal(loading.copy, query);
   assert.equal(loading.text.trim(), query, 'The loading state contains only the submitted query');
   assert.notEqual(loading.angle, pressed.angle, 'The spinner advances on the scene clock');

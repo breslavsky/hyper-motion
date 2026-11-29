@@ -395,9 +395,10 @@ them (`compare`: `beforeLabel`, `afterLabel`; `drag`: `label`, `button`;
 OWN = r'''
 
 **Glass scenes.** A glass panel keeps its own ground in
-every look: a deep blue backdrop with light text, whatever `style` the film
-has. Give it the user's photo or video with `background`, or the brand's own
-colours, to change that; never pick a look for the sake of a glass scene.
+every film: a deep blue backdrop with light text and green for what is on,
+whatever the film's `style`, the brand's colours or the scene's `bg` and `fg` are. The
+one thing to choose is the user's photo or video behind it, `background`;
+never pick a look for the sake of a glass scene.
 A glass scene over the user's footage is an overlay: give it `background`
 with their video or photo (or, in a film that already plays the footage on a
 track of its own, such as a talking head, `over` = true and

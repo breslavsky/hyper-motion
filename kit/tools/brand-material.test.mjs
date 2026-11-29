@@ -32,35 +32,34 @@ test('brand metal preserves supplied roles and gives the text a contrasting body
   assert.ok(lum(gray.rim)>lum(gray.highlight),'The fallback rim remains lighter than the quiet centre');
 });
 
-test('branded Metal keeps opaque faces and the brand body colour on panels, lenses and inset controls',()=>{
-  for(const brand of brands)for(const variant of ['silver','gold','chromatic']){
-    const colors=resolveBrandMetalColors(brand);
-    for(const shape of [{},{lens:true},{insetControl:true}]){
-      const finish=createSurfaceMaterial({theme:{type:'metal',variant,branded:true},fg:brand.foreground,brand,...shape});
-      assert.equal(finish.shaderPreset,'chromatic','Brand selection must not switch to an unrelated legacy metal preset');
-      const surface=finish.meshMaterial;
-      assert.equal('#'+surface.color.getHexString(),colors.base);
-      assert.equal(surface.iridescence,0);assert.equal(surface.dispersion,0);
-      assert.equal(surface.specularColor.getHexString(),'ffffff');
-      assert.equal(surface.metalness,1);assert.equal(surface.transmission,0);
-      assert.equal(surface.opacity,1);assert.equal(surface.transparent,false);
-      assert.equal(surface.toneMapped,false);
-      finish.dispose();
-    }
+test('Metal chosen for a film keeps opaque faces and the family\'s own body colour on panels, lenses and inset controls',()=>{
+  // A Glass panel never takes the brand's colours (glass/ground.mjs): the body follows its ink alone.
+  const base=resolveBrandMetalColors({},{foreground:'#eef0ff'}).base;
+  for(const variant of ['silver','gold','chromatic'])for(const shape of [{},{lens:true},{insetControl:true}]){
+    const finish=createSurfaceMaterial({theme:{type:'metal',variant,branded:true},fg:'#eef0ff',brand:brands[1],...shape});
+    assert.equal(finish.shaderPreset,'chromatic','Brand selection must not switch to an unrelated legacy metal preset');
+    const surface=finish.meshMaterial;
+    assert.equal('#'+surface.color.getHexString(),base);
+    assert.equal(surface.iridescence,0);assert.equal(surface.dispersion,0);
+    assert.equal(surface.specularColor.getHexString(),'ffffff');
+    assert.equal(surface.metalness,1);assert.equal(surface.transmission,0);
+    assert.equal(surface.opacity,1);assert.equal(surface.transparent,false);
+    assert.equal(surface.toneMapped,false);
+    finish.dispose();
   }
 });
 
 test('explicit Glass has no tint of its own while legacy finishes stay intact',()=>{
   for(const lens of [false,true]){
-    const finish=createSurfaceMaterial({theme:{type:'glass',branded:true},lens,brand:brands[2]});
-    // The traced slab shows the brand's backdrop as it is; the finish adds no colour.
+    const finish=createSurfaceMaterial({theme:{type:'glass',branded:true},lens});
+    // The traced slab shows its backdrop as it is; the finish adds no colour.
     assert.equal(finish.kind,'glass');assert.equal(finish.branded,true);
     assert.equal(finish.tint,null);assert.equal(finish.material.visible,false);
     finish.dispose();
   }
   const glass=createSurfaceMaterial();
   assert.equal(glass.kind,'glass');assert.equal(glass.branded,false);assert.equal(glass.tint,null);
-  const chromatic=createSurfaceMaterial({theme:{type:'metal',variant:'chromatic'},fg:'#ffffff',brand:brands[2]});
+  const chromatic=createSurfaceMaterial({theme:{type:'metal',variant:'chromatic'},fg:'#ffffff'});
   assert.equal('#'+chromatic.material.color.getHexString(),resolveBrandMetalColors({},{foreground:'#ffffff'}).base);
   assert.equal(chromatic.shaderPreset,'chromatic');assert.equal(chromatic.material.iridescence,0);
   glass.dispose();chromatic.dispose();

@@ -20,7 +20,8 @@ try {
   // The player is displayed smaller than the composition. Keep logical layout
   // and DOM text at full resolution; use a lighter optical buffer in this preview.
   // Exported films never pass this option and retain their native pixel size.
-  const options = {previewScale: .5};
+  // A panel laid over footage is small: at half size its edges are drawn from a few pixels, so it keeps all of them.
+  const options = {previewScale: ps.scene.over ? 1 : .5};
   const blob = new URL(location.href).searchParams.get('localBackground');
   const background = ps.scene.background;
   if (blob && background) {

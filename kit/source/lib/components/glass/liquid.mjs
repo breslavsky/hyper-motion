@@ -200,9 +200,10 @@ const material = (backdrop, mapped, smoked, fixed) => new THREE.ShaderMaterial({
     }
     void main(){
       vec4 seen_;
-      if(uBulge>.5){
+      if(uBulge>.5||uLift!=0.){
         // A deep part is often a few pixels across, a switch's thumb: one ray
         // a pixel breaks its rim into dots. Four rays a pixel draw it evenly.
+        // So does the steep ring of a ripple, and the lettering it carries.
         vec3 dx=dFdx(vLocal)*.25,dy=dFdy(vLocal)*.25;
         vec4 a=look(vLocal-dx-dy),b=look(vLocal+dx-dy),c=look(vLocal-dx+dy),d=look(vLocal+dx+dy);
         float cover=a.a+b.a+c.a+d.a;
@@ -265,7 +266,12 @@ export function createLiquidSlab({backdrop, camera, unit, frost, deepest, texel,
       u.uThick.value = thick;
       u.uPanelDimensions.value.set(width, height, u.uRadius.value, 2 * thick);
       u.uGap.value = behind ?? 3.5 * thick;
-      const room = 4 * unit + (deep === null ? 0 : 2.5 * thick);
+      // A panel placed small, or a ride's camera that has stepped back, is
+      // drawn through a scaled projection: a pixel is then so much larger in
+      // the slab's own units, and an edge softened by the old one is a stair.
+      const pixel = unit / Math.max(.1, camera.projectionMatrix.elements[5] * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      u.uPixel.value = pixel;
+      const room = 4 * pixel + (deep === null ? 0 : 2.5 * thick);
       u.uPlane.value.set(width + room, height + room);
       mesh.updateWorldMatrix(true, false);
       toLocal.copy(mesh.matrixWorld).invert();
