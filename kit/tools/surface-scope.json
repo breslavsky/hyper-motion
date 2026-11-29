@@ -78,7 +78,8 @@
   ],
   "noText": [
     "lens-wall",
-    "laptop3d"
+    "laptop3d",
+    "ipad3d"
   ],
   "noSurface": [
     "comic",
@@ -87,6 +88,7 @@
     "kinetic-burst-words",
     "lens-wall",
     "laptop3d",
+    "ipad3d",
     "synth3d",
     "thinking-orb",
     "title",

@@ -1552,6 +1552,17 @@
       }
     },
     {
+      "type": "ipad3d",
+      "file": "source/lib/components/scenes/ipad3d.mjs",
+      "renderMode": "webgl",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "reason": "The tablet shows a picture or a video on its screen and no words of the film: there is no text to cut."
+      }
+    },
+    {
       "type": "synth3d",
       "file": "source/lib/components/scenes/synth3d.mjs",
       "renderMode": "webgl",

@@ -46,6 +46,8 @@ for(const book of Object.values(brandbooks)){
 }
 for (const name of ['hyperframes-player.global.js', 'hyperframe.runtime.iife.js']) fs.copyFileSync(path.join(hf, 'dist', name), path.join(output, name));
 for (const name of ['preview.html', 'preview.mjs']) fs.copyFileSync(path.join(here, 'src', name), path.join(output, name));
+// The module that draws a device's screen in the examples (laptop3d, ipad3d).
+fs.copyFileSync(path.join(here, 'examples/drawn-screen.mjs'), path.join(output, 'assets/drawn-screen.mjs'));
 // The camera's pages: a plain composition per example, its world and its recipe written into it.
 {
   const {cameraExamples} = await import('../src/camera-examples.mjs');

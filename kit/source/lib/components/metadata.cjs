@@ -14,6 +14,16 @@ function projectPathProblems(path,field){
   return !decoded||/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(decoded)||decoded.split('/').includes('..')
     ? [`${field} must be project-relative, without a scheme, absolute path or parent traversal`] : [];
 }
+// What a device's screen shows (a laptop's, a tablet's): the film's picture or
+// video, or a module that draws it (drawn-screen.mjs), one of them.
+const SCREEN_MEDIA=[['image',/\.(jpe?g|png|webp|avif|gif|svg)$/i,'a picture (jpg, png, webp, avif, gif, svg)'],['video',/\.(mp4|mov|m4v|webm)$/i,'a video (mp4, mov, m4v, webm)'],['draw',/\.mjs$/i,'a module (.mjs) that exports draw']];
+const screenPaths=s=>SCREEN_MEDIA.flatMap(([field])=>s[field]===undefined?[]:projectPathProblems(s[field],`${field} path`));
+function screenProblems(s){
+  const given=SCREEN_MEDIA.filter(([field])=>s[field]!==undefined);
+  return [
+    ...(given.length>1?['give the screen an image, a video or a module that draws it, not both']:[]),
+    ...given.flatMap(([field,pattern,kinds])=>typeof s[field]==='string'&&!pattern.test(s[field].split(/[?#]/,1)[0])?[`${field} must be ${kinds}`]:[])];
+}
 const registryMediaProblems=paths=>{
   if(!Array.isArray(paths))return ['images must be a list of project-relative paths'];
   return paths.flatMap((path,i)=>projectPathProblems(path,`image path ${i+1}`));
@@ -1955,9 +1965,10 @@ validate(s){
 "fields":{
   "image":{"kind":"string","min":1,"max":300,"optional":true},
   "video":{"kind":"string","min":1,"max":300,"optional":true},
+  "draw":{"kind":"string","min":5,"max":300,"optional":true},
   "hand":{"kind":"bool","optional":true}
 },
-"guide":"laptop3d {image?, video?, hand?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen wakes, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. Without either the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
+"guide":"laptop3d {image?, video?, draw?, hand?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen wakes, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
 "sample":{"type":"laptop3d","beats":8},
 // The model and the hand's clips at their public address, as every file a
 // component needs beyond its code.
@@ -1990,18 +2001,49 @@ validate(s){
       return {open,wake:up-.1,release:up+.25,finish:up+1.15,clip,leave,travel,settle:Math.min(len,leave+travel)};
     },
 "validateMedia":function(s){
-      return [...(s.image===undefined?[]:projectPathProblems(s.image,'image path')),...(s.video===undefined?[]:projectPathProblems(s.video,'video path')),
-        ...(Array.isArray(s.videos)?s.videos.flatMap((path,i)=>this.own(path)||path===s.video?[]:[`videos[${i}]: the scene takes one video, in video`]):[])];
+      return [...screenPaths(s),...(Array.isArray(s.videos)?s.videos.flatMap((path,i)=>this.own(path)||path===s.video?[]:[`videos[${i}]: the scene takes one video, in video`]):[])];
     },
-"validate":function validate(s){
-      const errors=[...this.validateMedia(s)];
-      if(s.image!==undefined&&s.video!==undefined)errors.push('give the screen an image or a video, not both');
-      for(const [field,pattern,kinds] of [['image',/\.(jpe?g|png|webp|avif|gif|svg)$/i,'a picture (jpg, png, webp, avif, gif, svg)'],['video',/\.(mp4|mov|m4v|webm)$/i,'a video (mp4, mov, m4v, webm)']]){
-        if(typeof s[field]==='string'&&!pattern.test(s[field].split(/[?#]/,1)[0]))errors.push(`${field} must be ${kinds}`);
-      }
-      return errors;
-    },
+"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s)];},
 "sounds":function sounds(s,len,cue,beat,speed){const t=this.times(s,len,speed);cue(t.open,'whoosh',.4);cue(t.wake,'chime',.45);}}
+,"ipad3d":{
+"opener":true,
+// A real tablet, a model from a file (SOURCE.json): a hand brings it in
+// from the right, lays it on a dark table and leaves, its screen plays the
+// film's picture or video, and the hand comes back and takes it away.
+"signature":true,
+"fields":{
+  "image":{"kind":"string","min":1,"max":300,"optional":true},
+  "video":{"kind":"string","min":1,"max":300,"optional":true},
+  "draw":{"kind":"string","min":5,"max":300,"optional":true},
+  "held":{"kind":"enum","values":["landscape","portrait"],"optional":true},
+  "hand":{"kind":"bool","optional":true}
+},
+"guide":"ipad3d {image?, video?, draw?, held?, hand?}: a real 3D tablet (a space-grey iPad mini), seen straight from above: a woman's hand brings it in from the right, lays it on a dark table, lets go and leaves; its screen wakes as it is laid down and shows the film's picture or video; at the end the hand comes back, picks the tablet up and takes it away to the right. image or video (one of them): what the screen shows, cropped to the screen's 3:2; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1440 x 953 lying and 953 x 1440 upright (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. held: \"landscape\" or \"portrait\", which way the tablet lies: give the way the picture or the video was made; without it landscape in a 16:9 film and portrait in a square or 9:16 one. hand: false and nobody is seen: the tablet slides in and out by itself. The table is empty at the end: never the film's last scene. No words: put the line before or after it. Use to show an app, a site, a drawing or a recording of the product at work on a tablet. 10-18 beats.",
+"sample":{"type":"ipad3d","beats":12},
+// The model at its public address, as every file a component needs beyond its code.
+"public":"https://motion-fab-share.b-cdn.net/components/ipad3d",
+"model":"ipad-mini.glb",
+"heldFor":function heldFor(s,ratio){return s.held??(ratio>1.2?'landscape':'portrait');},
+// The hand, by the way the tablet lies: a take kept as frames on a sheet with
+// their matte (`crop`: the frame's place on the take's picture, `screen`: the
+// middle and the width of the tablet's screen on it), how the tablet lies in
+// every frame against where it ends (`moves`: to the right, down, turned,
+// larger), and the frame from which it lies still (`settled`).
+"hands":{"landscape":{"file":"hand-landscape.webp","frames":71,"settled":54,"cols":6,"rows":12,"crop":[989,367,931,552],"screen":[700.5,539.72,781.5],"moves":[[-0.52,-5.89,-0.0011,1.0121],[-0.6,-5.95,-0.0016,1.012],[-0.67,-6.0,-0.0023,1.0119],[-0.62,-5.97,-0.003,1.0116],[-0.06,-5.74,-0.0041,1.0105],[1.01,-5.43,-0.0058,1.0087],[2.29,-5.23,-0.0076,1.0063],[3.31,-5.27,-0.0095,1.0044],[4.1,-5.67,-0.0111,1.0034],[4.41,-6.28,-0.0124,1.0034],[4.26,-6.9,-0.0138,1.0035],[3.78,-7.29,-0.0148,1.0037],[3.05,-7.64,-0.0157,1.0037],[2.23,-7.86,-0.0161,1.0036],[1.37,-8.05,-0.0165,1.0034],[0.49,-8.32,-0.0176,1.0033],[-0.56,-8.86,-0.0203,1.0034],[-1.23,-9.42,-0.0231,1.0035],[-1.76,-10.04,-0.0258,1.0036],[-2.17,-10.6,-0.0279,1.0036],[-2.41,-10.86,-0.0288,1.0037],[-2.39,-10.39,-0.0275,1.0036],[-2.28,-9.53,-0.025,1.0036],[-2.22,-8.75,-0.0227,1.0034],[-2.23,-8.1,-0.0207,1.0033],[-2.31,-7.52,-0.019,1.0032],[-2.42,-6.97,-0.0173,1.0031],[-2.5,-6.8,-0.0169,1.003],[-2.58,-6.96,-0.0175,1.003],[-2.69,-7.41,-0.019,1.003],[-2.85,-8.07,-0.0212,1.003],[-3.12,-9.19,-0.0246,1.0029],[-3.31,-9.89,-0.0267,1.0029],[-3.42,-10.12,-0.0275,1.003],[-3.5,-10.14,-0.0276,1.003],[-3.58,-9.99,-0.0275,1.003],[-3.62,-9.54,-0.0267,1.003],[-3.59,-9.13,-0.0258,1.003],[-3.53,-8.95,-0.0254,1.003],[-3.43,-8.74,-0.0249,1.0029],[-3.26,-8.47,-0.0241,1.0029],[-2.87,-7.96,-0.0227,1.0028],[-2.5,-7.45,-0.0215,1.0027],[-2.28,-7.03,-0.0204,1.0026],[-2.06,-6.39,-0.0187,1.0023],[-1.71,-5.21,-0.0154,1.0019],[-1.12,-3.28,-0.0102,1.0012],[-0.65,-1.88,-0.0066,1.0007],[-0.38,-1.22,-0.0046,1.0005],[-0.16,-0.7,-0.0027,1.0003],[-0.04,-0.31,-0.0012,1.0001],[-0.0,-0.04,-0.0002,1.0],[0.0,0.02,0.0,1.0],[0.0,0.01,-0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0]]},
+"portrait":{"file":"hand-portrait.webp","frames":68,"settled":46,"cols":6,"rows":12,"crop":[747,337,1173,614],"screen":[584.25,540.0,480.0],"moves":[[-2.85,-0.37,-0.0006,1.0076],[-2.89,-0.62,0.0,1.0072],[-2.96,-1.14,-0.0002,1.0068],[-2.91,-1.89,0.0006,1.006],[-2.8,-3.07,0.003,1.0047],[-2.66,-4.53,0.0067,1.0033],[-2.57,-5.59,0.0097,1.0024],[-2.5,-6.37,0.012,1.0017],[-2.44,-7.02,0.0139,1.0012],[-2.42,-7.13,0.0143,1.001],[-2.38,-7.26,0.0148,1.0006],[-2.41,-7.02,0.0141,1.0004],[-2.67,-6.02,0.0099,1.0003],[-3.08,-5.05,0.0041,1.0001],[-3.52,-4.43,-0.0017,0.9997],[-3.86,-4.23,-0.0059,0.9992],[-4.3,-4.26,-0.0086,0.999],[-4.8,-4.61,-0.0107,0.999],[-5.35,-5.23,-0.0134,0.9989],[-5.6,-5.65,-0.0152,0.9989],[-5.69,-5.94,-0.0165,0.9989],[-5.61,-6.06,-0.0171,0.9989],[-5.37,-5.97,-0.017,0.9989],[-5.03,-5.81,-0.0166,0.999],[-4.64,-5.69,-0.0163,0.9991],[-4.26,-5.72,-0.0166,0.9991],[-3.82,-5.95,-0.0179,0.9991],[-3.34,-6.13,-0.0195,0.9992],[-2.95,-6.06,-0.0203,0.9992],[-2.71,-5.91,-0.0203,0.9993],[-2.55,-5.83,-0.0202,0.9993],[-2.35,-5.95,-0.0207,0.9993],[-1.99,-6.47,-0.0226,0.9994],[-1.63,-6.94,-0.0244,0.9994],[-1.34,-7.21,-0.0255,0.9994],[-1.19,-7.31,-0.0258,0.9994],[-1.11,-7.33,-0.0255,0.9994],[-0.98,-7.2,-0.0246,0.9993],[-0.86,-7.05,-0.0237,0.9992],[-0.73,-6.62,-0.0221,0.9992],[-0.54,-5.74,-0.0192,0.9993],[-0.37,-4.59,-0.0153,0.9994],[-0.25,-3.27,-0.011,0.9996],[-0.22,-1.88,-0.0065,0.9998],[-0.15,-0.79,-0.0028,0.9999],[-0.04,-0.17,-0.0006,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0]]}},
+// Every time of the scene, for the picture and for its sounds: the tablet is
+// carried in, laid down on a beat (`land`, the take's settled frame), and the
+// hand is gone at `off`. It is taken away by the same times counted from the
+// scene's end, so its lifting stands on a beat too.
+"times":function times(s,len,beat){
+      const take=this.hands[s.held??'landscape']??this.hands.landscape;
+      const land=onBeat(Math.min(1.75,Math.max(1.2,len*.26)),beat,len*.37);
+      const lift=.05,start=land*.36,off=start+(land-start)*(take.frames-1)/take.settled;
+      return {lift,down:land*.62,start,wake:Math.max(start,land-beat/2),waking:.45,land,off,back:len-off,up:len-land};
+    },
+"validateMedia":function(s){return screenPaths(s);},
+"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s)];},
+"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat);cue(t.lift,'whoosh',.35);cue(t.land,'pop',.4);cue(t.wake,'chime',.4);cue(t.up,'whoosh',.35);}}
 ,"synth3d":{
 // A pocket beat machine of our own, built in code (scenes/synth3d.mjs): it
 // stands still and two hands play three of its pads, a word of the film with

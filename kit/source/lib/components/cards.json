@@ -1027,6 +1027,14 @@
       "a cinematic device reveal"
     ]
   },
+  "ipad3d": {
+    "shows": "A hand lays a real 3D tablet on a dark table, its screen wakes with the user's picture or video, and the hand comes back and takes it away.",
+    "for": [
+      "an app or a site on a tablet",
+      "a recording of the product on a real device",
+      "a cinematic device reveal"
+    ]
+  },
   "synth3d": {
     "shows": "A pocket beat machine in real 3D in half darkness: two hands come in and play its lit pads one after another, each press a hit.",
     "for": [

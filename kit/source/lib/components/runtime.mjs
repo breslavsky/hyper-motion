@@ -5,6 +5,7 @@ import {registerScene,rejectScene,unregisterScene} from './registry.mjs';
 import {componentTiming,resolveContent} from './timing.mjs';
 import {resolveBrandStyle,surfaceForeground} from './brand-tokens.mjs';
 import {loadGlassBackground,loadVideoSource} from './glass/background.mjs';
+import {loadDrawnScreen} from './drawn-screen.mjs';
 import {GLASS_GROUND} from './glass/ground.mjs';
 import {kineticGround} from './kinetic-ground.mjs';
 import catalog from './catalog.mjs';
@@ -129,6 +130,8 @@ export async function mountScene(host,config,variables={},gsap){
       const list=ps.scene.videos??[],named=typeof which==='string';
       const path=named?which:(list[which]??ps.scene.video),index=named?Math.max(0,list.indexOf(which)):which;
       const source=loadVideoSource(ctx,{path,inputId:`pk-video-${id}-${index}`,width,height,whole});K.sceneVideos.push(source);return source;};
+    // A device's screen drawn by a module of the film's own (drawn-screen.mjs).
+    K.drawnScreen=given=>loadDrawnScreen(ctx,{beat:sourcePlan.beat*(ps.speed??1),colours:{...(ps.palette??sourcePlan.palette),bg:ps.bg,fg:foreground,accent:ps.accent},font:plan.look?.display?.family,brand:plan.brand,app:plan.app,...given});
     const sceneRoot=el('div',`scene on look-${plan.look?.id??'editorial'}`,stage);
     sceneRoot.style.visibility='visible';sceneRoot.style.zIndex=String(10+ps.index);
     const post=plan.look?.post??{};

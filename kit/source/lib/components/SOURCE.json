@@ -170,6 +170,14 @@
       "note": "The laptop of the laptop3d scene (scenes/laptop3d.mjs): the model by timblewee on Sketchfab, as the Codrops tutorial 'DeviceShowcase' ships it in the repository named here, packed again into one file. The file is not in this repository: the scene loads it from our public CDN (components/laptop3d/macbook.glb, named in metadata.cjs). The owner of this library states an agreement with the model's author; the author is credited here. Nothing else in laptop3d and synth3d is taken: the hand that opens the laptop and the two hands that play the machine are our own generations (Wan 3.0 over frames of our scenes, made again on a green screen and keyed, the laptop's frames interpolated by Topaz), and the synthesizer is built in code."
     },
     {
+      "name": "IPad Mini 6 2021, a model by DatSketch",
+      "url": "https://sketchfab.com/3d-models/ipad-mini-6-2021-f363c2b1c74a462588db184bd4fb024e",
+      "license": "CC-BY-4.0",
+      "taken": "adapted",
+      "date": "2026-11-29",
+      "note": "The tablet of the ipad3d scene (scenes/ipad3d.mjs): the model by DatSketch on Sketchfab (https://sketchfab.com/DatSketch), CC-BY-4.0, taken from the Objaverse dataset (huggingface.co/datasets/allenai/objaverse, glbs/000-081/f363c2b1c74a462588db184bd4fb024e.glb, SHA-256 6ba067389b35cca4538054a1b297c53435e36262c0b99c1c51c28e7865e5c35e). Changed: the mark on the back and the wallpaper of the screen are taken out and the file is packed again; the scene paints the shell space grey and the film's picture or video on the screen. The file is not in this repository: the scene loads it from our public CDN (components/ipad3d/ipad-mini.glb, named in metadata.cjs). The author is credited here."
+    },
+    {
       "name": "Stepper UI for mobile flows (a pin on Pinterest), its look",
       "url": "https://www.pinterest.com/pin/1102748658800856536/",
       "license": "Public reference; no media or code copied",

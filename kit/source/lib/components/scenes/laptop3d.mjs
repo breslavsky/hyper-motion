@@ -114,7 +114,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     let lid = null, face = null;
     const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
     const picture = s.image ? K.images[s.image] : null;
-    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video ? null : wallpaper(colours.length ? colours : [fg], bg);
+    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw ? null : wallpaper(colours.length ? colours : [fg], bg);
     // The screen's own coordinates run from its top, as a picture's rows do.
     if (texture) texture.flipY = false;
     const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
@@ -122,6 +122,15 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
       lit.map = new THREE.CanvasTexture(video.element);
       lit.map.colorSpace = THREE.SRGBColorSpace;
       lit.map.flipY = false;
+      lit.needsUpdate = true;
+    }));
+    let drawn = null;
+    if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: 1280, height: 800, len: len - t.wake}).then(screen => {
+      drawn = screen;
+      lit.map = new THREE.CanvasTexture(screen.element);
+      lit.map.colorSpace = THREE.SRGBColorSpace;
+      lit.map.flipY = false;
+      lit.map.anisotropy = 8;
       lit.needsUpdate = true;
     }));
     const url = `${definition.public}/${definition.model}`;
@@ -186,7 +195,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     }));
 
     const stage = K.el('div', '', cam);
-    stage.dataset.laptop3d = s.video ? 'video' : s.image ? 'image' : 'wallpaper';
+    stage.dataset.laptop3d = s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
     if (hand) stage.dataset.laptop3dHand = hand.file;
     // The laptop stands on a dark ground of its own, whatever the film's look:
     // the hand was cut out for it and the lit screen needs the dark around it.
@@ -205,6 +214,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
       // The screen wakes once there is room to see it.
       lit.color.setScalar(out(span(l, t.wake, .5)));
       if (lit.map?.isCanvasTexture && s.video) lit.map.needsUpdate = true;
+      if (drawn?.at(l - t.wake)) lit.map.needsUpdate = true;
       if (glove) {
         glove.visible = l < t.clip;
         glove.material.map.needsUpdate = glove.material.alphaMap.needsUpdate = true;

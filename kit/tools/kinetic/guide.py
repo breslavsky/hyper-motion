@@ -32,7 +32,8 @@ A short motion-graphics film (a launch film, an ad, an announcement, an
 explainer) written as data. You write one small file, `source/film.json`: a
 look, and scenes of a type with their words and a length in beats. The kit
 draws everything, sets every time and colour and writes the soundtrack. You
-never write HTML, CSS or animation. Everything you need is on this page;
+never write HTML, CSS or animation (the one exception: a device's screen you
+draw yourself, `draw`). Everything you need is on this page;
 do not search `source/lib/` to discover parameters.
 
 ### Keep the request intact
@@ -289,6 +290,21 @@ A recording of the user's own voice is written into its scene the same way.
   (`harness assets`), as seen from `source/`: the end card and the logo
   scenes (`logo3d`, `hive`, `web`) show it in place of the drawn mark. Only
   a file the user gave: never fetch a logo from the web, and never draw one.
+- `draw` of `laptop3d` and `ipad3d`: the path of a module of yours, such as
+  `"assets/screen.mjs"`, that draws what the device's screen shows when there
+  is no picture or video of the product, or when the screen should live: a
+  chart that grows, a counter, a line being typed, a list filling up. It
+  exports one function, called for every frame of the scene:
+  `export function draw(ctx, {t, len, w, h, beat, font, colours, brand, app}) {}`.
+  `ctx` is a 2D canvas context, reset before every call: paint the whole
+  screen, `w` x `h`, every time. `t` is seconds since the screen woke, `len`
+  how long it is seen, `beat` a beat in seconds. Set text in `font`
+  (`ctx.font = `600 ${h * .06}px ${font}``), sizes as shares of `w` and `h`,
+  nothing smaller than `h / 24` lying or `w / 24` upright. `colours` has `bg`,
+  `fg`, `accent` and the look's palette; `brand` and `app` are the film's own.
+  Every move speeds up and slows down again. A frame depends on `t` alone:
+  no chance, clock, timer, import, loading, page, or variable kept between
+  calls (refused). Only words and figures the user gave.
 - `app`: the product's own screen, for the scenes that draw one (`laptop`,
   `browser`, `phones`, `ui-float`, `callouts` and the like, when there is
   no screenshot): `{ "nav": ["Classes", "Waitlist"], "title": "This week",

@@ -7,6 +7,7 @@ import * as THREE from "../../vendor/three/three.module.min.js";
 import { RoomEnvironment } from "../../vendor/three/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "../../vendor/three/RoundedBoxGeometry.js";
 import { laptop3d } from "./laptop3d.mjs";
+import { ipad3d } from "./ipad3d.mjs";
 import { synth3d } from "./synth3d.mjs";
 
 const sceneFactories = {};
@@ -145,6 +146,8 @@ const lens = (W, H, halfW, halfH) => {
 const loadImg = (K, src) =>
 	new Promise((res) => {
 		const img = new Image();
+		// A picture from another origin (our CDN) is asked for with CORS, or WebGL refuses it as a texture.
+		if (/^https?:/.test(src)) img.crossOrigin = "anonymous";
 		img.onload = () => res(img);
 		img.onerror = () => res(null);
 		img.src = src;
@@ -631,9 +634,11 @@ sceneFactories.field = ({ p, cam, fg, accent, bg, K }) => {
 	};
 };
 
-// A laptop from a model file has a file of its own (./laptop3d.mjs), which
-// draws with the helpers exported below.
+// A laptop and a tablet from model files have files of their own (./laptop3d.mjs,
+// ./ipad3d.mjs), which
+// draw with the helpers exported below.
 sceneFactories.laptop3d = (given) => laptop3d(given);
+sceneFactories.ipad3d = (given) => ipad3d(given);
 sceneFactories.synth3d = (given) => synth3d(given);
 
 export {sceneFactories};

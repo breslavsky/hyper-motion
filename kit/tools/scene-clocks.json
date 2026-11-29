@@ -584,6 +584,11 @@
   "moments": 2,
   "onBeats": 0
  },
+ "ipad3d": {
+  "clock": "beats",
+  "moments": 4,
+  "onBeats": 4
+ },
  "synth3d": {
   "clock": "beats",
   "moments": 3,

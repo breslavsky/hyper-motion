@@ -518,6 +518,10 @@
     "family": "three",
     "renderMode": "webgl"
   },
+  "ipad3d": {
+    "family": "three",
+    "renderMode": "webgl"
+  },
   "synth3d": {
     "family": "three",
     "renderMode": "webgl"

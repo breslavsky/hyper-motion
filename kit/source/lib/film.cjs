@@ -453,6 +453,16 @@ const USUAL = (() => {
 /** How far past its usual length a scene may be held, in beats. */
 const HELD = 2;
 
+/** What is wrong with a module that draws a device's screen (`draw`): it must exist, export draw and hold no clock, chance or state. */
+const drawProblems = (rel, where) => {
+	const file = [process.cwd(), SOURCE].map((dir) => path.join(dir, rel)).find((name) => fs.existsSync(name));
+	if (!file) return [`${where}: there is no file ${rel} in source/`];
+	const code = fs.readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\/|(^|[^:])\/\/.*$/gm, "$1");
+	const refused = [[/\bMath\.random\b/, "Math.random"], [/\bDate\b/, "Date"], [/\bperformance\b/, "performance"], [/\b(?:setTimeout|setInterval|requestAnimationFrame)\b/, "timers"], [/\b(?:fetch|XMLHttpRequest)\b/, "fetch"], [/^\s*import\b|\bimport\s*\(/m, "import"], [/\b(?:document|window|globalThis)\b/, "document or window"], [/^(?:let|var)\s/m, "a let or var outside draw"]].filter(([pattern]) => pattern.test(code)).map(([, name]) => name);
+	return [...(/export\s+(?:function|const)\s+draw\b/.test(code) ? [] : [`${where}: ${rel} must export function draw(ctx, {t, len, w, h, ...})`]),
+		...(refused.length ? [`${where}: ${rel} uses ${refused.join(", ")}: a frame of the screen depends on t alone, with nothing loaded`] : [])];
+};
+
 /** What stops a film from being played, in words the writer can act on. */
 const problems = (film, { held = null } = {}) => {
 	const out = [];
@@ -583,7 +593,9 @@ const problems = (film, { held = null } = {}) => {
 		// Component-owned relationships between otherwise valid fields (for
 		// example, an item referring to a category that the scene actually has).
 		if (!fieldErrors.length && OWN[scene.type]?.validate) {
-			out.push(...OWN[scene.type].validate(scene).map(message => `${where} (${scene.type}): ${message}`));
+			const found = OWN[scene.type].validate(scene);
+			out.push(...found.map(message => `${where} (${scene.type}): ${message}`));
+			if (!found.length && typeof scene.draw === "string") out.push(...drawProblems(scene.draw, `${where} (${scene.type}) draw`));
 		}
 		if (!fieldErrors.length && retime && (scene.timing !== undefined || scene.speed !== undefined)) {
 			const beat = 60 / (bpm ?? 120) * pace.speed;
@@ -687,7 +699,7 @@ for (const [type, def] of Object.entries(OWN)) {
 	if (def.typeOnly) TYPE_ONLY.add(type);
 }
 const BUZZWORD = /\b(revolutionary|seamless(ly)?|leverage|unlock|supercharge|game[- ]?changer|cutting[- ]edge|next[- ]level|synerg\w*|empower\w*|world[- ]class|best[- ]in[- ]class|robust)\b/i;
-const NOT_WORDS = /^(type|bg|fg|in|look|place|metalVariant|image|images|video|videos|path|tiles|mark|pill|kind|variant|shapes|axis|id|ease|sel|html|css|voice)$/;
+const NOT_WORDS = /^(type|bg|fg|in|look|place|metalVariant|image|images|video|videos|draw|path|tiles|mark|pill|kind|variant|shapes|axis|id|ease|sel|html|css|voice)$/;
 
 /** Every text of a scene a viewer reads. */
 const wordsOf = (scene) => {

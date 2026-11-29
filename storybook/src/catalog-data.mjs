@@ -29,6 +29,17 @@ const timingExamples = {
 // A scene that takes a picture or a video of the user's is also shown with one: named examples with the
 // Storybook's own sample files (src/preview.mjs loads them from our public CDN).
 export const MEDIA_EXAMPLES = {
+  // A device's screen: what it shows is the film's picture, its video, or a module that draws it (examples/drawn-screen.mjs).
+  laptop3d: [
+    {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 10, video: 'assets/glass-street.mp4'}},
+    {exportName: 'ExampleDrawn', name: 'Drawn by a module', args: {beats: 12, draw: 'assets/drawn-screen.mjs'}},
+  ],
+  ipad3d: [
+    {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 12, video: 'assets/glass-street.mp4'}},
+    {exportName: 'ExampleImage', name: 'With a picture', args: {beats: 12, image: 'assets/glass-bahamas.webp'}},
+    {exportName: 'ExampleDrawn', name: 'Drawn by a module', args: {beats: 14, draw: 'assets/drawn-screen.mjs'}},
+    {exportName: 'ExampleDrawnPortrait', name: 'Drawn by a module, upright', args: {beats: 14, held: 'portrait', draw: 'assets/drawn-screen.mjs'}},
+  ],
   'kinetic-swap-words': [
     {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 8, video: 'assets/talking-head.mp4'}},
     {exportName: 'ExampleImage', name: 'With a picture', args: {beats: 8, image: 'assets/glass-bahamas.webp'}},
