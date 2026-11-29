@@ -78,6 +78,15 @@ fs.writeFileSync(path.join(generated, 'brandbooks.json'), JSON.stringify(brandbo
 fs.writeFileSync(path.join(generated, 'brandbooks.mjs'), 'export default '+JSON.stringify(brandbooks)+';\n');
 fs.writeFileSync(path.join(generated, 'themes.json'), JSON.stringify(themes, null, 2)+'\n');
 const sequences = [...prepareSequences(output), await prepareFolio(output)];
+// The film of the skill music-sync, its track's map and its cut: the page as it is, and the two as data.
+// After the sequences, which write the compositions folder anew.
+{
+  const example = path.resolve(here, '../skills/music-sync/example');
+  fs.copyFileSync(path.join(example, 'index.html'), path.join(output, 'music-sync.html'));
+  fs.cpSync(path.join(example, 'compositions'), path.join(output, 'compositions'), {recursive: true});
+  const cut = JSON.parse(fs.readFileSync(path.join(example, 'cut.js'), 'utf8').match(/window\.beatCut = (.*);/)[1]);
+  fs.writeFileSync(path.join(generated, 'music-sync.json'), JSON.stringify({map: JSON.parse(fs.readFileSync(path.join(example, 'map.json'), 'utf8')), cut}));
+}
 fs.writeFileSync(path.join(generated, 'sequences.json'), JSON.stringify(sequences, null, 2)+'\n');
 // A specimen copied by an earlier build is not served any more.
 for (const file of ['dark-button-glass.html', 'dark-button-glass.mjs']) fs.rmSync(path.join(output, file), {force: true});

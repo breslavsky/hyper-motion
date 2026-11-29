@@ -66,7 +66,8 @@ const MUSIC_KEYS = ["track", "bpm", "kit", "volume", "file", "from", "lay", "off
 
 // A film on a track of its own: a file the user uploaded or a tool made (`music.file`). The film
 // takes the track's tempo and starts on its first beat, both read from the track's map, which the
-// worker makes when a sound arrives (`harness track-map <file>` for any other file). The writer
+// worker makes when a sound arrives (`harness track-map <file>` for any other file; outside Motion Fab
+// the skill music-sync makes it: skills/music-sync/scripts/music.py map <file>). The writer
 // names the file; nothing about the track is worked out by hand.
 const TRACK_FILE = /^(inputs|assets|media|derived)\/[\w./-]+\.(mp3|wav|m4a|aac|flac|ogg|opus|mp4|mov|m4v|webm)$/i;
 const WORKSPACE = path.resolve(SOURCE, "..");
@@ -525,7 +526,7 @@ const problems = (film, { held = null } = {}) => {
 		else if (!trackPath(own)) out.push(`"music.file": there is no ${own} in the project`);
 		else {
 			const track = trackOf(film);
-			if (!track.map) out.push(`"music.file": ${own} is not mapped yet. Run: harness track-map ${own}`);
+			if (!track.map) out.push(`"music.file": ${own} is not mapped yet. Run: harness track-map ${own} (outside Motion Fab: python3 <hyper-motion>/skills/music-sync/scripts/music.py map ${own})`);
 			else if (!track.bpm) out.push(`"music.file": ${own} has no steady tempo to stand the scenes on; give "music.bpm" (60-180) yourself`);
 		}
 		if (film.music.track !== undefined) out.push('"music" names a file and a track: "file" for the user\'s or a generated track, or "track" for one of the kit\'s');

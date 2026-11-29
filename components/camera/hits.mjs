@@ -5,7 +5,7 @@
 //
 //   node hits.mjs <track map .json> [--start S] [--duration D] [--apart 0.3]
 //
-// The map is what `harness track-map --json` writes: `accents`, each with its
+// The map is what `harness track-map --json` or the skill music-sync (`music.py map`) writes: `accents`, each with its
 // time `t`, its `strength` and whether it is a `key` hit. Prints
 // {"hits": [...]} for mountCamera's `hits`.
 import fs from 'node:fs';

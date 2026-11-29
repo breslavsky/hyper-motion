@@ -443,8 +443,8 @@
       "note": "A kit, not one composition: import camera.mjs in the page, give the world's things data-cam names and mount the camera with its stops on the page's own GSAP timeline (USAGE.md shows the whole page). The returned command prints the hits the camera takes from a track map (harness track-map --json). All files are local; no npm install is needed.",
       "files": {
         "camera.mjs": "e79fdcddf4abce7374516814187db483bcab67bfe297f9f1591214f3c8ce53e3",
-        "hits.mjs": "adbb75dc588c6ad1055e2dafdd23f1238e5e71d4286a5c92fb4e8fd336c6a9b6",
-        "USAGE.md": "a462b1540cc2d39ef7904faf9bbb529949c1c962ccbe9367356d06d847ff488f",
+        "hits.mjs": "f2b7f73a55df42592ecd56171e6e89eb91c677a8aebce3c14214363c87939e88",
+        "USAGE.md": "01f8af5fdcbb562ba8830989e61fc0dc886cf334facf05d57f037d1f62cdeca7",
         "SOURCE.json": "146694bdaad39605c5c3b614e2d0b7c5890b759b57c9354340f9398a789f5702"
       }
     },
@@ -910,7 +910,7 @@
         "components/upstream/simple-icons/icons/youtube.svg": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c",
         "components/upstream/simple-icons/icons.mjs": "81951a349b5ff8cf7348e3e2df7d391b52b3c34287c7d335589226a6089c53f8",
         "emoji.json.gz": "a674f39a78b68ee929a410e8c341746ee3a70990be84a54a9d13d7a2c8a9529c",
-        "film.cjs": "dffb045ea61cb552084045fb705233340ed8b7dfd6b7c173e1cda7c1821a5dce",
+        "film.cjs": "af61f847f86a21737435edc3a2d8a38c66ebf84888a1d111d91bd6b11ac52d4d",
         "fonts/Archivo-Variable.woff2": "84a4b5315da059d24d1580569992302ceb15e714c080686364decc486efad9e3",
         "fonts/Geist-Variable.woff2": "2ffebe993e969069a9789d15164b7715d42491b5835516c5e3b935d5f81b05f1",
         "fonts/GeistMono-Variable.woff2": "afaacc4c5fbba89d2ebf7a02dc4070208540874592a5504d57175782fe893101",

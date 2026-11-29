@@ -1,0 +1,104 @@
+---
+name: music-sync
+description: Cuts a film to a music track by code. Measures the track (key hits, loud and quiet parts, where its parts begin, where it stops), lays the film's shots on it as ordered places with times, and checks the rendered film against them. Use it whenever a film has music, before you set the time of any shot; never place shots by the tempo alone.
+---
+
+# Music sync
+
+You cannot hear, and a tempo is not enough to cut to: a beat grid says where
+hits may be, not where they are. A script reads the track and gives you the
+**places** your shots stand on. You decide what goes on each place. You never
+work out a time yourself, and you are not done until the film is checked.
+
+```sh
+pip install -r <skill>/requirements.txt          # numpy and scipy, once; ffmpeg must be on PATH
+M="python3 <skill>/scripts/music.py"             # run it in the project's folder
+
+$M map assets/track.mp3                          # 1. what is in the music
+$M lay assets/track.mp3 --places 16 --length 15 --js cut.js   # 2. the places of a 15 s film
+$M check out.mp4 assets/track.mp3                # 3. after the render: does the film stand on them
+```
+
+Everything runs on this machine: nothing is uploaded and nothing is paid.
+
+## 1. Map
+
+`map` prints the tempo, the key hits, the loud and quiet parts, where the
+music comes in and stops, and where its parts begin, and keeps it in
+`derived/track/<name>.json`. Read it once to see the track's shape: where it
+is loud, where it opens. Do not cut by it: that is what the places are for.
+
+## 2. Lay
+
+`--places` is how many shots you have, `--from` where the film starts in the
+track, `--length` how long it is, `--fps` its frame rate (30). One line a
+place, with times of the **film**:
+
+- `hit`: a place in a loud part. It starts on a key hit: cut on it.
+- `hold`: a place in a quiet part. One calm shot, held.
+- `build`: the quiet before the music comes in. A shot that gathers speed
+  into the next place.
+- `entry` and `drop` in the last column: where the music comes in, and the
+  first key hit after it. Your strongest pictures go there.
+- `kicks`: accents inside a place. A small kick of the picture (a zoom of two
+  to four percent that comes back), never a cut, and not all of them.
+- `stops`: the music stops. Black, or hold still; the next place starts with
+  the hit that ends it.
+
+When the track has no room for that many places the command says how many it
+has and fails: cut the list, do not squeeze.
+
+`--js cut.js` writes `window.beatCut` for the page: `places` (`n`, `start`,
+`end`, `role`, `on`, `strength`), `kicks`, `gaps`, `from`, `length`, `bpm`.
+Set every time of the page from it: no number that says when something happens
+is written by hand. [example/build.mjs](example/build.mjs) builds a whole film
+so, a scene of the kit on every place. For a page of your own, loop over
+`beatCut.places` and cut to the next shot at `place.start`.
+A scene made for whole beats is asked for a little longer than its place, and
+the next one covers what is over.
+
+## 3. Check
+
+`check` reads the rendered film and says how many places are answered by the
+picture (a cut, a pop, or a move that starts or lands within a frame and a
+half), beside what the same film gets on places slid at random. It also holds
+the film's sound against the track: a track that plays from another second is
+told first. It fails (exit 1) until four places of five are answered and that
+is clearly more than chance, and names every miss with the nearest change.
+
+- A miss with a change just beside it: the move lands early or late. Move the
+  landing onto the place, not the place.
+- A miss with nothing near it: the two shots look alike there. Change the
+  ground, the size or the side of the picture.
+- "The picture changes so often...": hold still between the places.
+
+Fix, render, check again. Say the numbers to the user only if they ask.
+
+## Rules
+
+- A move lands on the start of its place, so it starts before it. A cut is on
+  it.
+- Every move speeds up and slows down again.
+- Never move a place to make a shot longer: give the shot two places, or ask
+  for fewer.
+- A changed track, start, length or frame rate: `lay` again, set the page
+  from the new cut, check again. `check` refuses a cut made for another
+  version of the track.
+- A slow track with no steady beat still has its hits and parts: lay it the
+  same way, with fewer places.
+
+## With the rest of Hyper Motion
+
+- A film of the kit on a track of its own (`"music": {"file": ...}` in
+  `film.json`) reads this map: run `map` on the file, then `film.cjs fit`
+  stands its scenes on it.
+- The camera takes its hits from it:
+  `node components/camera/hits.mjs derived/track/<name>.json --start S --duration D`.
+
+## What it knows and what it does not
+
+Measured on 48 tracks of 22 genres. The hits and the tempo are the sound's
+own. Where a part begins is found within 1.5 s for 7 borders of 10, and 2 of
+3 it names are there (beats thrown at random: 1 to 2 of 10). What a part is
+called, which instrument plays and what is sung it does not know: do not
+write a drop or a verse into the film because of it.

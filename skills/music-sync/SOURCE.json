@@ -1,0 +1,4 @@
+{
+  "note": "Written for Motion Fab and moved here: the measurement of a track (rhythm.py, track_map.py, track_parts.py), the places of a film on it (lay.py), its parts without a listening model (sections.py) and the check of the finished film (check.py). Nothing is taken from elsewhere. The example's track (example/, on our CDN as components/music-sync/nobody.mp3) was made by the library's owner with Suno; its own tags were taken out of the public file.",
+  "sources": []
+}

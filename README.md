@@ -63,12 +63,34 @@ change.
 | `kit/AGENTS.md` | The writing guide for an agent that fills in `film.json`: every scene type with its fields and limits. |
 | `kit/tools` | The kit's tests, acceptances and generators. |
 | `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
+| `skills/music-sync/` | A skill for agents: cuts a film to a music track by code. Measures the track, lays the shots on its hits, checks the rendered film. Runs locally, with no keys. |
 | `storybook/` | A Storybook of every scene type with live controls, formats, materials and brand books. |
 | `tests/` | The kit's tests under pytest. Every push runs the quick ones before the Storybook is published. |
 | `catalog.json` | The catalogue of what can be installed, with a SHA-256 per file. |
 
 Media a component needs beyond its code (example videos, sample backgrounds)
 is loaded by link from a public CDN, never from this repository.
+
+## Cutting to music
+
+An agent cannot hear, and cutting to the tempo alone looks off the beat. The
+skill [`music-sync`](skills/music-sync/SKILL.md) reads the track and gives the
+film its times:
+
+```bash
+pip install -r skills/music-sync/requirements.txt   # numpy, scipy; ffmpeg on PATH
+python3 skills/music-sync/scripts/music.py map assets/track.mp3
+python3 skills/music-sync/scripts/music.py lay assets/track.mp3 --places 16 --length 15 --js cut.js
+# build the film on cut.js, render it, then:
+python3 skills/music-sync/scripts/music.py check out.mp4 assets/track.mp3
+```
+
+`map` finds the key hits, the loud and quiet parts and where the music comes
+in and stops; `lay` turns them into ordered places for your shots; `check`
+reads the finished film and says how many places the picture answers, beside
+what chance would give. For Claude Code copy the folder into
+`.claude/skills/`; any agent that runs a command can use it. A whole film made
+this way is in [`skills/music-sync/example`](skills/music-sync/example).
 
 ## Running it
 
