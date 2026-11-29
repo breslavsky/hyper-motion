@@ -12,10 +12,10 @@ const ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/;
 const hash = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
 const defaults = {
   'switch.on': { sound: 'switch', gain: 0.32 },
-  'actor.detach': { sound: 'pop', gain: 0.38 },
+  'actor.detach': { sound: 'wood', gain: 0.38 },
   'actor.land': { sound: 'wood', gain: 0.50 },
   'slider.tick': { sound: 'tick', gain: 0.10 },
-  'slider.complete': { sound: 'ding', gain: 0.32 },
+  'slider.complete': { sound: 'wood', gain: 0.32 },
 };
 export const DEFAULT_AUDIO_KIT = Object.freeze({
   gain: 1, mute: false,

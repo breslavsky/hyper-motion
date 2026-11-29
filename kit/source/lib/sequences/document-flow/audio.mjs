@@ -11,13 +11,13 @@ const OUTPUT = 'assets/document-flow-audio';
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$/;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export const DEFAULT_AUDIO_KIT = Object.freeze({
-  'document.arrive': Object.freeze({sound: 'pop', gain: .1}),
+  'document.arrive': Object.freeze({sound: 'wood', gain: .1}),
   'scan.start': Object.freeze({sound: 'switch', gain: .3}),
   'document.scanned': Object.freeze({sound: 'tick', gain: .16}),
   'document.sorted': Object.freeze({sound: 'wood', gain: .3}),
   'action.start': Object.freeze({sound: 'switch', gain: .24}),
   'category.ready': Object.freeze({sound: 'tick', gain: .12}),
-  'cta.reveal': Object.freeze({sound: 'ding', gain: .38}),
+  'cta.reveal': Object.freeze({sound: 'wood', gain: .38}),
 });
 
 export async function buildAudio({destination, events, kit = {}, duration, bpm}) {

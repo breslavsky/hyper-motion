@@ -18,7 +18,7 @@ test('all three formats produce the same 13 sample-accurate audio events', async
     const plan = compile({ aspect });
     const result = await buildAudio({ destination: path.join(destination, aspect.replace(':', 'x')), events: plan.events });
     assert.equal(result.clips.length, 13);
-    assert.equal(result.assets.length, 5);
+    assert.equal(result.assets.length, 3);
     for (const clip of result.clips) {
       const event = plan.events.find((candidate) => candidate.id === clip.eventId);
       assert.equal(clip.start, event.time);

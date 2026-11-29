@@ -1,5 +1,5 @@
 {
-	"note": "The sounds of the picture, by kit: for each kind of cue of the plan (lib/compiler/plan.cjs) the library sounds that play it, taken in turn, each levelled to `lufs` at strength 1, optionally repitched (`semitones`) and cut (`trim`, seconds, faded). `logo` plays as the end card lands. `looks` names the kit of each look; a film may name another (`music.kit`). Read by ../music.py and lib/film.cjs.",
+	"note": "The sounds of the picture, by kit: for each kind of cue of the plan (lib/compiler/plan.cjs) the library sounds that play it, taken in turn, each levelled to `lufs` at strength 1, optionally repitched (`semitones`) and cut (`trim`, seconds, faded). A kind with an empty list is silent. `logo` plays as the end card lands. `looks` names the kit of each look; a film may name another (`music.kit`). Read by ../music.py and lib/film.cjs.",
 	"looks": {
 		"keynote": "soft",
 		"blueprint": "soft",
@@ -79,26 +79,12 @@
 			],
 			"ping": [
 				{
-					"id": "bell-single-note-c5",
-					"lufs": -28,
-					"trim": 1.4
+					"id": "percussive-element",
+					"lufs": -28
 				}
 			],
-			"chime": [
-				{
-					"id": "shimmery-bell-single-note-c4",
-					"lufs": -27,
-					"trim": 1.8
-				}
-			],
-			"sparkle": [
-				{
-					"id": "bell-single-note-c5",
-					"lufs": -30,
-					"semitones": 7,
-					"trim": 1.2
-				}
-			],
+			"chime": [],
+			"sparkle": [],
 			"glitch": [
 				{
 					"id": "glitch-1",
@@ -128,12 +114,7 @@
 					"trim": 2.2
 				}
 			],
-			"riser": [
-				{
-					"id": "glassy-bubbles-suction",
-					"lufs": -25
-				}
-			],
+			"riser": [],
 			"logo": [
 				{
 					"id": "lush-pluck-cmaj",
@@ -177,21 +158,8 @@
 					"lufs": -25
 				}
 			],
-			"chime": [
-				{
-					"id": "bell-single-note-c5",
-					"lufs": -26,
-					"trim": 1.4
-				}
-			],
-			"sparkle": [
-				{
-					"id": "bell-single-note-c5",
-					"lufs": -28,
-					"semitones": 7,
-					"trim": 1.2
-				}
-			],
+			"chime": [],
+			"sparkle": [],
 			"glitch": [
 				{
 					"id": "glitch-1",
@@ -211,14 +179,6 @@
 				}
 			],
 			"whoosh": [
-				{
-					"id": "digital-bubbles-whoosh",
-					"lufs": -22
-				},
-				{
-					"id": "water-movement-fast",
-					"lufs": -23
-				},
 				{
 					"id": "airy-whoosh-fast",
 					"lufs": -23
@@ -270,19 +230,8 @@
 					"lufs": -25
 				}
 			],
-			"chime": [
-				{
-					"id": "elec-chime",
-					"lufs": -27
-				}
-			],
-			"sparkle": [
-				{
-					"id": "elec-chime",
-					"lufs": -29,
-					"semitones": 7
-				}
-			],
+			"chime": [],
+			"sparkle": [],
 			"glitch": [
 				{
 					"id": "glitch-1",
@@ -304,27 +253,12 @@
 			],
 			"whoosh": [
 				{
-					"id": "water-movement-fast",
-					"lufs": -23
-				},
-				{
-					"id": "digital-bubbles-whoosh",
+					"id": "organic-whoosh",
 					"lufs": -23
 				}
 			],
-			"riser": [
-				{
-					"id": "glitchy-suction",
-					"lufs": -24
-				}
-			],
-			"logo": [
-				{
-					"id": "bell-single-note-c5",
-					"lufs": -24,
-					"trim": 1.6
-				}
-			]
+			"riser": [],
+			"logo": []
 		},
 		"play": {
 			"about": "wooden taps and a mallet: a playful, hand-made film",
@@ -358,28 +292,12 @@
 			],
 			"ping": [
 				{
-					"id": "tongue-drum-single-note-c3",
-					"lufs": -26,
-					"semitones": 12,
-					"trim": 1.2
+					"id": "percussive-element",
+					"lufs": -26
 				}
 			],
-			"chime": [
-				{
-					"id": "tongue-drum-single-note-c3",
-					"lufs": -25,
-					"semitones": 12,
-					"trim": 1.6
-				}
-			],
-			"sparkle": [
-				{
-					"id": "tongue-drum-single-note-c3",
-					"lufs": -27,
-					"semitones": 19,
-					"trim": 1.2
-				}
-			],
+			"chime": [],
+			"sparkle": [],
 			"glitch": [
 				{
 					"id": "percussive-sequence-2",
@@ -408,12 +326,7 @@
 					"lufs": -24
 				}
 			],
-			"riser": [
-				{
-					"id": "digital-bubbles-suction",
-					"lufs": -25
-				}
-			],
+			"riser": [],
 			"logo": [
 				{
 					"id": "lush-pluck-cmaj",
@@ -449,26 +362,12 @@
 			],
 			"ping": [
 				{
-					"id": "bell-single-note-c5",
-					"lufs": -29,
-					"trim": 1.8
+					"id": "percussive-element",
+					"lufs": -28
 				}
 			],
-			"chime": [
-				{
-					"id": "shimmery-bell-single-note-c4",
-					"lufs": -27,
-					"trim": 2.4
-				}
-			],
-			"sparkle": [
-				{
-					"id": "bell-single-note-c5",
-					"lufs": -30,
-					"semitones": 7,
-					"trim": 1.6
-				}
-			],
+			"chime": [],
+			"sparkle": [],
 			"glitch": [
 				{
 					"id": "glitch-1",
@@ -505,12 +404,7 @@
 					"lufs": -24
 				}
 			],
-			"logo": [
-				{
-					"id": "shimmery-bell-single-note-c4",
-					"lufs": -22
-				}
-			]
+			"logo": []
 		}
 	}
 }

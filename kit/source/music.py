@@ -99,7 +99,8 @@ def space(track: Track) -> None:
 BEDS = {"pulse": pulse, "bounce": bounce, "drive": drive, "air": air, "space": space}
 
 # The sounds of the picture: the kit of the film's look (lib/sounds.json), for each kind of cue
-# the library sounds that play it, taken in turn. A kind a kit has no sound for is synthesized.
+# the library sounds that play it, taken in turn. A kind a kit leaves out is synthesized, and one
+# whose list is empty is silent.
 KITS = json.loads((HERE / "lib" / "sounds.json").read_text(encoding="utf-8"))["kits"]
 SYNTH = {
     "hit": lambda i, strength: (synth.boom(tone=52, seconds=0.7, noise=0.25), -8, "start"),
@@ -122,8 +123,10 @@ def played(kind: str, i: int, strength: float, kit: str | None = None):
     """The sound of a cue: (audio, level in dB at strength 1, the point of it that lands on the cue)."""
     kit = kit or plan["kit"]
     takes = KITS[kit].get(kind)
-    if not takes:
+    if takes is None:
         return SYNTH[kind](i, strength) if kind in SYNTH else None
+    if not takes:
+        return None
     # A strong whoosh is the kit's longest one; the others take turns, so no sound repeats in a row.
     key = f"{kit}:{kind}"
     take = takes[-1] if kind == "whoosh" and strength >= 1.15 else takes[turn.get(key, 0) % len(takes)]
@@ -171,7 +174,8 @@ def thinned(cues: list[dict]) -> list[dict]:
     return sorted(kept, key=lambda c: c["t"])
 
 
-for i, cue in enumerate(thinned(plan["cues"])):
+# A cue whose kit has silenced its kind is gone before the thinning, so it takes no other sound with it.
+for i, cue in enumerate(thinned([c for c in plan["cues"] if KITS[c.get("kit") or plan["kit"]].get(c["kind"]) != []])):
     kind, at, strength = cue["kind"], cue["t"], cue.get("strength", 1)
     if kind == "tick" and strength < 1 and music:
         continue  # the quiet ticks are the beat's own under a track

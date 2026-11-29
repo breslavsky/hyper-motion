@@ -45,11 +45,11 @@ try {
   // The scene's own sound cues (a key typed, a button clicked, a panel that
   // opens), played by small free sounds from our public CDN: one <audio> clip
   // a cue, which HyperFrames plays in step with the scene and the player's
-  // sound button turns on. In a film these cues go to its soundtrack.
-  const SOUNDS = {from: 'https://motion-fab-share.b-cdn.net/components/sounds/', as: {sparkle: 'chime'},
-    seconds: {tick: .03, type: .03, click: .12, pop: .3, ping: .3, chime: 2.3, whoosh: .65}, level: {sparkle: .6, chime: .8, whoosh: .7}};
+  // sound button turns on. A kind with no length here is silent. In a film these cues go to its soundtrack.
+  const SOUNDS = {from: 'https://motion-fab-share.b-cdn.net/components/sounds/',
+    seconds: {tick: .03, type: .03, click: .12, whoosh: .65}, level: {whoosh: .7}};
   (plan.cues ?? []).forEach((cue, i) => {
-    const name = SOUNDS.as[cue.kind] ?? cue.kind, seconds = SOUNDS.seconds[name], left = plan.duration - cue.t;
+    const name = cue.kind, seconds = SOUNDS.seconds[name], left = plan.duration - cue.t;
     if (!seconds || left < .02) return;
     const clip = Object.assign(document.createElement('audio'), {id: `pk-sound-${i}`, preload: 'auto', src: `${SOUNDS.from}${name}.mp3`});
     Object.assign(clip.dataset, {start: cue.t.toFixed(4), duration: Math.min(seconds, left).toFixed(4), trackIndex: String(40 + i),
