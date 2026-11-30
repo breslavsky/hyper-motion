@@ -1,0 +1,7 @@
+{
+ "_": "What this track is made of, for the Storybook's page: named once from its measured loudness (dB) and bass, the borders put on the map's own hits. The skill itself names no parts (SKILL.md).",
+ "parts": [
+  {"name": "Intro", "from": 0, "to": 7.1667, "says": "no bass (-19 dB, quieter from 3.2 to 4.4 s)"},
+  {"name": "Main theme", "from": 7.1667, "to": 28, "says": "the bass comes in (40 dB louder), beat and hats (-14 dB)"}
+ ]
+}

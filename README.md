@@ -90,7 +90,8 @@ in and stops; `lay` turns them into ordered places for your shots; `check`
 reads the finished film and says how many places the picture answers, beside
 what chance would give. For Claude Code copy the folder into
 `.claude/skills/`; any agent that runs a command can use it. A whole film made
-this way is in [`skills/music-sync/example`](skills/music-sync/example).
+this way is in [`skills/music-sync/example`](skills/music-sync/example), a second
+one in [`skills/music-sync/example-no`](skills/music-sync/example-no).
 
 ## Running it
 

@@ -1,0 +1,1128 @@
+{
+ "sound": true,
+ "seconds": 36.0,
+ "grid": {
+  "bpm": 150.1,
+  "beat": 0.3998,
+  "firstBeat": 0.009,
+  "fit": 0.93
+ },
+ "accents": [
+  {
+   "t": 0.0,
+   "strength": 0.11,
+   "kind": "top",
+   "key": false,
+   "beat": 0.0
+  },
+  {
+   "t": 0.614,
+   "strength": 0.15,
+   "kind": "top",
+   "key": false,
+   "beat": 1.5
+  },
+  {
+   "t": 0.799,
+   "strength": 0.53,
+   "kind": "top",
+   "key": true,
+   "beat": 2.0
+  },
+  {
+   "t": 1.217,
+   "strength": 0.17,
+   "kind": "top",
+   "key": false,
+   "beat": 3.0
+  },
+  {
+   "t": 1.821,
+   "strength": 0.08,
+   "kind": "top",
+   "key": false,
+   "beat": 4.5
+  },
+  {
+   "t": 2.019,
+   "strength": 0.09,
+   "kind": "top",
+   "key": false,
+   "beat": 5.0
+  },
+  {
+   "t": 2.402,
+   "strength": 0.55,
+   "kind": "top",
+   "key": true,
+   "beat": 6.0
+  },
+  {
+   "t": 2.82,
+   "strength": 0.13,
+   "kind": "top",
+   "key": false,
+   "beat": 7.0
+  },
+  {
+   "t": 3.017,
+   "strength": 0.09,
+   "kind": "top",
+   "key": false,
+   "beat": 7.5
+  },
+  {
+   "t": 3.214,
+   "strength": 0.15,
+   "kind": "top",
+   "key": false,
+   "beat": 8.0
+  },
+  {
+   "t": 3.609,
+   "strength": 0.23,
+   "kind": "top",
+   "key": false,
+   "beat": 9.0
+  },
+  {
+   "t": 3.806,
+   "strength": 0.09,
+   "kind": "top",
+   "key": false,
+   "beat": 9.5
+  },
+  {
+   "t": 4.004,
+   "strength": 0.7,
+   "kind": "top",
+   "key": true,
+   "beat": 10.0
+  },
+  {
+   "t": 4.41,
+   "strength": 0.32,
+   "kind": "top",
+   "key": false,
+   "beat": 11.0
+  },
+  {
+   "t": 4.817,
+   "strength": 0.14,
+   "kind": "top",
+   "key": false,
+   "beat": 12.0
+  },
+  {
+   "t": 5.014,
+   "strength": 0.11,
+   "kind": "top",
+   "key": false,
+   "beat": 12.5
+  },
+  {
+   "t": 5.409,
+   "strength": 0.16,
+   "kind": "top",
+   "key": false,
+   "beat": 13.5
+  },
+  {
+   "t": 5.606,
+   "strength": 0.79,
+   "kind": "top",
+   "key": true,
+   "beat": 14.0
+  },
+  {
+   "t": 6.012,
+   "strength": 0.35,
+   "kind": "top",
+   "key": false,
+   "beat": 15.0
+  },
+  {
+   "t": 6.2,
+   "strength": 0.08,
+   "kind": "top",
+   "key": false,
+   "beat": 15.5
+  },
+  {
+   "t": 6.407,
+   "strength": 0.22,
+   "kind": "top",
+   "key": false,
+   "beat": 16.0
+  },
+  {
+   "t": 6.594,
+   "strength": 0.11,
+   "kind": "top",
+   "key": false,
+   "beat": 16.5
+  },
+  {
+   "t": 6.813,
+   "strength": 0.26,
+   "kind": "top",
+   "key": false,
+   "beat": 17.0
+  },
+  {
+   "t": 7.011,
+   "strength": 0.18,
+   "kind": "top",
+   "key": false,
+   "beat": 17.5
+  },
+  {
+   "t": 7.187,
+   "strength": 0.55,
+   "kind": "top",
+   "key": false,
+   "beat": 18.0
+  },
+  {
+   "t": 7.615,
+   "strength": 0.13,
+   "kind": "top",
+   "key": false,
+   "beat": 19.0
+  },
+  {
+   "t": 7.812,
+   "strength": 0.21,
+   "kind": "top",
+   "key": false,
+   "beat": 19.5
+  },
+  {
+   "t": 8.218,
+   "strength": 0.11,
+   "kind": "top",
+   "key": false,
+   "beat": 20.5
+  },
+  {
+   "t": 8.416,
+   "strength": 0.19,
+   "kind": "top",
+   "key": false,
+   "beat": 21.0
+  },
+  {
+   "t": 8.81,
+   "strength": 0.84,
+   "kind": "top",
+   "key": true,
+   "beat": 22.0
+  },
+  {
+   "t": 9.205,
+   "strength": 0.24,
+   "kind": "top",
+   "key": false,
+   "beat": 23.0
+  },
+  {
+   "t": 9.414,
+   "strength": 0.22,
+   "kind": "top",
+   "key": false,
+   "beat": 23.5
+  },
+  {
+   "t": 9.611,
+   "strength": 0.09,
+   "kind": "top",
+   "key": false,
+   "beat": 24.0
+  },
+  {
+   "t": 9.809,
+   "strength": 0.09,
+   "kind": "top",
+   "key": false,
+   "beat": 24.5
+  },
+  {
+   "t": 10.006,
+   "strength": 0.32,
+   "kind": "top",
+   "key": false,
+   "beat": 25.0
+  },
+  {
+   "t": 10.215,
+   "strength": 0.21,
+   "kind": "top",
+   "key": false,
+   "beat": 25.5
+  },
+  {
+   "t": 10.391,
+   "strength": 0.78,
+   "kind": "top",
+   "key": true,
+   "beat": 26.0
+  },
+  {
+   "t": 10.807,
+   "strength": 0.36,
+   "kind": "top",
+   "key": false,
+   "beat": 27.0
+  },
+  {
+   "t": 10.971,
+   "strength": 0.35,
+   "kind": "top",
+   "key": false,
+   "beat": 27.5
+  },
+  {
+   "t": 11.192,
+   "strength": 0.3,
+   "kind": "top",
+   "key": false,
+   "beat": 28.0
+  },
+  {
+   "t": 11.399,
+   "strength": 0.51,
+   "kind": "top",
+   "key": false,
+   "beat": 28.5
+  },
+  {
+   "t": 11.562,
+   "strength": 0.23,
+   "kind": "top",
+   "key": false,
+   "beat": 29.0
+  },
+  {
+   "t": 11.98,
+   "strength": 1.33,
+   "kind": "top",
+   "key": true,
+   "beat": 30.0
+  },
+  {
+   "t": 12.386,
+   "strength": 0.66,
+   "kind": "top",
+   "key": true,
+   "beat": 31.0
+  },
+  {
+   "t": 12.793,
+   "strength": 1.11,
+   "kind": "full",
+   "key": true,
+   "beat": 32.0
+  },
+  {
+   "t": 12.98,
+   "strength": 0.27,
+   "kind": "top",
+   "key": false,
+   "beat": 32.5
+  },
+  {
+   "t": 13.199,
+   "strength": 0.3,
+   "kind": "top",
+   "key": false,
+   "beat": 33.0
+  },
+  {
+   "t": 13.396,
+   "strength": 0.39,
+   "kind": "top",
+   "key": false,
+   "beat": 33.5
+  },
+  {
+   "t": 13.594,
+   "strength": 0.87,
+   "kind": "top",
+   "key": true,
+   "beat": 34.0
+  },
+  {
+   "t": 13.988,
+   "strength": 0.57,
+   "kind": "top",
+   "key": false,
+   "beat": 35.0
+  },
+  {
+   "t": 14.176,
+   "strength": 0.53,
+   "kind": "top",
+   "key": false,
+   "beat": 35.5
+  },
+  {
+   "t": 14.395,
+   "strength": 0.72,
+   "kind": "top",
+   "key": true,
+   "beat": 36.0
+  },
+  {
+   "t": 14.592,
+   "strength": 0.55,
+   "kind": "top",
+   "key": false,
+   "beat": 36.5
+  },
+  {
+   "t": 14.79,
+   "strength": 0.73,
+   "kind": "top",
+   "key": true,
+   "beat": 37.0
+  },
+  {
+   "t": 14.987,
+   "strength": 0.51,
+   "kind": "top",
+   "key": false,
+   "beat": 37.5
+  },
+  {
+   "t": 15.174,
+   "strength": 1.31,
+   "kind": "top",
+   "key": true,
+   "beat": 38.0
+  },
+  {
+   "t": 15.393,
+   "strength": 0.21,
+   "kind": "low",
+   "key": false,
+   "beat": 38.5
+  },
+  {
+   "t": 15.591,
+   "strength": 0.87,
+   "kind": "top",
+   "key": true,
+   "beat": 39.0
+  },
+  {
+   "t": 15.788,
+   "strength": 0.49,
+   "kind": "top",
+   "key": false,
+   "beat": 39.5
+  },
+  {
+   "t": 15.985,
+   "strength": 0.91,
+   "kind": "full",
+   "key": true,
+   "beat": 40.0
+  },
+  {
+   "t": 16.125,
+   "strength": 0.34,
+   "kind": "top",
+   "key": false,
+   "beat": 40.25
+  },
+  {
+   "t": 16.392,
+   "strength": 0.7,
+   "kind": "top",
+   "key": true,
+   "beat": 41.0
+  },
+  {
+   "t": 16.589,
+   "strength": 0.47,
+   "kind": "top",
+   "key": false,
+   "beat": 41.5
+  },
+  {
+   "t": 16.776,
+   "strength": 1.23,
+   "kind": "top",
+   "key": true,
+   "beat": 42.0
+  },
+  {
+   "t": 16.995,
+   "strength": 0.23,
+   "kind": "low",
+   "key": false,
+   "beat": 42.5
+  },
+  {
+   "t": 17.193,
+   "strength": 0.66,
+   "kind": "top",
+   "key": true,
+   "beat": 43.0
+  },
+  {
+   "t": 17.39,
+   "strength": 0.57,
+   "kind": "low",
+   "key": false,
+   "beat": 43.5
+  },
+  {
+   "t": 17.588,
+   "strength": 0.92,
+   "kind": "top",
+   "key": true,
+   "beat": 44.0
+  },
+  {
+   "t": 17.796,
+   "strength": 0.39,
+   "kind": "top",
+   "key": false,
+   "beat": 44.5
+  },
+  {
+   "t": 17.994,
+   "strength": 0.88,
+   "kind": "full",
+   "key": true,
+   "beat": 45.0
+  },
+  {
+   "t": 18.191,
+   "strength": 0.42,
+   "kind": "top",
+   "key": false,
+   "beat": 45.5
+  },
+  {
+   "t": 18.389,
+   "strength": 1.19,
+   "kind": "top",
+   "key": true,
+   "beat": 46.0
+  },
+  {
+   "t": 18.598,
+   "strength": 0.17,
+   "kind": "low",
+   "key": false,
+   "beat": 46.5
+  },
+  {
+   "t": 18.795,
+   "strength": 0.72,
+   "kind": "top",
+   "key": true,
+   "beat": 47.0
+  },
+  {
+   "t": 18.992,
+   "strength": 0.56,
+   "kind": "top",
+   "key": false,
+   "beat": 47.5
+  },
+  {
+   "t": 19.19,
+   "strength": 0.8,
+   "kind": "top",
+   "key": true,
+   "beat": 48.0
+  },
+  {
+   "t": 19.377,
+   "strength": 0.57,
+   "kind": "top",
+   "key": false,
+   "beat": 48.5
+  },
+  {
+   "t": 19.586,
+   "strength": 0.32,
+   "kind": "top",
+   "key": false,
+   "beat": 49.0
+  },
+  {
+   "t": 19.991,
+   "strength": 0.99,
+   "kind": "top",
+   "key": true,
+   "beat": 50.0
+  },
+  {
+   "t": 20.397,
+   "strength": 0.7,
+   "kind": "top",
+   "key": true,
+   "beat": 51.0
+  },
+  {
+   "t": 20.594,
+   "strength": 0.56,
+   "kind": "low",
+   "key": false,
+   "beat": 51.5
+  },
+  {
+   "t": 20.792,
+   "strength": 0.68,
+   "kind": "top",
+   "key": true,
+   "beat": 52.0
+  },
+  {
+   "t": 20.991,
+   "strength": 0.31,
+   "kind": "top",
+   "key": false,
+   "beat": 52.5
+  },
+  {
+   "t": 21.198,
+   "strength": 0.7,
+   "kind": "low",
+   "key": true,
+   "beat": 53.0
+  },
+  {
+   "t": 21.593,
+   "strength": 1.18,
+   "kind": "top",
+   "key": true,
+   "beat": 54.0
+  },
+  {
+   "t": 21.999,
+   "strength": 0.57,
+   "kind": "top",
+   "key": false,
+   "beat": 55.0
+  },
+  {
+   "t": 22.197,
+   "strength": 0.52,
+   "kind": "top",
+   "key": false,
+   "beat": 55.5
+  },
+  {
+   "t": 22.394,
+   "strength": 0.66,
+   "kind": "top",
+   "key": true,
+   "beat": 56.0
+  },
+  {
+   "t": 22.591,
+   "strength": 0.42,
+   "kind": "top",
+   "key": false,
+   "beat": 56.5
+  },
+  {
+   "t": 22.779,
+   "strength": 0.84,
+   "kind": "top",
+   "key": true,
+   "beat": 57.0
+  },
+  {
+   "t": 22.998,
+   "strength": 0.48,
+   "kind": "top",
+   "key": false,
+   "beat": 57.5
+  },
+  {
+   "t": 23.174,
+   "strength": 1.02,
+   "kind": "top",
+   "key": true,
+   "beat": 58.0
+  },
+  {
+   "t": 23.601,
+   "strength": 0.49,
+   "kind": "top",
+   "key": false,
+   "beat": 59.0
+  },
+  {
+   "t": 23.799,
+   "strength": 0.67,
+   "kind": "low",
+   "key": true,
+   "beat": 59.5
+  },
+  {
+   "t": 23.996,
+   "strength": 0.83,
+   "kind": "top",
+   "key": true,
+   "beat": 60.0
+  },
+  {
+   "t": 24.194,
+   "strength": 0.36,
+   "kind": "top",
+   "key": false,
+   "beat": 60.5
+  },
+  {
+   "t": 24.391,
+   "strength": 0.68,
+   "kind": "low",
+   "key": true,
+   "beat": 61.0
+  },
+  {
+   "t": 24.6,
+   "strength": 0.61,
+   "kind": "top",
+   "key": true,
+   "beat": 61.5
+  },
+  {
+   "t": 24.786,
+   "strength": 1.05,
+   "kind": "top",
+   "key": true,
+   "beat": 62.0
+  },
+  {
+   "t": 24.995,
+   "strength": 0.28,
+   "kind": "low",
+   "key": false,
+   "beat": 62.5
+  },
+  {
+   "t": 25.204,
+   "strength": 0.57,
+   "kind": "top",
+   "key": false,
+   "beat": 63.0
+  },
+  {
+   "t": 25.368,
+   "strength": 0.35,
+   "kind": "top",
+   "key": false,
+   "beat": 63.5
+  },
+  {
+   "t": 25.598,
+   "strength": 0.52,
+   "kind": "top",
+   "key": false,
+   "beat": 64.0
+  },
+  {
+   "t": 25.738,
+   "strength": 0.19,
+   "kind": "top",
+   "key": false
+  },
+  {
+   "t": 25.97,
+   "strength": 0.2,
+   "kind": "top",
+   "key": false,
+   "beat": 65.0
+  },
+  {
+   "t": 26.18,
+   "strength": 0.17,
+   "kind": "top",
+   "key": false,
+   "beat": 65.5
+  },
+  {
+   "t": 26.388,
+   "strength": 0.52,
+   "kind": "top",
+   "key": false,
+   "beat": 66.0
+  },
+  {
+   "t": 26.597,
+   "strength": 0.15,
+   "kind": "top",
+   "key": false,
+   "beat": 66.5
+  },
+  {
+   "t": 26.794,
+   "strength": 0.39,
+   "kind": "low",
+   "key": false,
+   "beat": 67.0
+  },
+  {
+   "t": 27.003,
+   "strength": 0.3,
+   "kind": "top",
+   "key": false,
+   "beat": 67.5
+  },
+  {
+   "t": 27.201,
+   "strength": 0.52,
+   "kind": "top",
+   "key": false,
+   "beat": 68.0
+  },
+  {
+   "t": 27.398,
+   "strength": 0.16,
+   "kind": "top",
+   "key": false,
+   "beat": 68.5
+  },
+  {
+   "t": 27.595,
+   "strength": 0.32,
+   "kind": "top",
+   "key": false,
+   "beat": 69.0
+  },
+  {
+   "t": 27.793,
+   "strength": 0.36,
+   "kind": "top",
+   "key": false,
+   "beat": 69.5
+  },
+  {
+   "t": 27.99,
+   "strength": 0.83,
+   "kind": "top",
+   "key": true,
+   "beat": 70.0
+  },
+  {
+   "t": 28.396,
+   "strength": 0.41,
+   "kind": "top",
+   "key": false,
+   "beat": 71.0
+  },
+  {
+   "t": 28.594,
+   "strength": 0.42,
+   "kind": "top",
+   "key": false,
+   "beat": 71.5
+  },
+  {
+   "t": 28.791,
+   "strength": 0.55,
+   "kind": "top",
+   "key": false,
+   "beat": 72.0
+  },
+  {
+   "t": 28.979,
+   "strength": 0.3,
+   "kind": "top",
+   "key": false,
+   "beat": 72.5
+  },
+  {
+   "t": 29.197,
+   "strength": 0.76,
+   "kind": "low",
+   "key": true,
+   "beat": 73.0
+  },
+  {
+   "t": 29.592,
+   "strength": 0.95,
+   "kind": "top",
+   "key": true,
+   "beat": 74.0
+  },
+  {
+   "t": 29.999,
+   "strength": 0.27,
+   "kind": "top",
+   "key": false,
+   "beat": 75.0
+  },
+  {
+   "t": 30.196,
+   "strength": 0.47,
+   "kind": "low",
+   "key": false,
+   "beat": 75.5
+  },
+  {
+   "t": 30.393,
+   "strength": 0.62,
+   "kind": "top",
+   "key": true,
+   "beat": 76.0
+  },
+  {
+   "t": 30.778,
+   "strength": 0.42,
+   "kind": "low",
+   "key": false,
+   "beat": 77.0
+  },
+  {
+   "t": 31.173,
+   "strength": 0.85,
+   "kind": "top",
+   "key": true,
+   "beat": 78.0
+  },
+  {
+   "t": 31.589,
+   "strength": 0.51,
+   "kind": "top",
+   "key": false,
+   "beat": 79.0
+  },
+  {
+   "t": 31.777,
+   "strength": 0.56,
+   "kind": "top",
+   "key": false,
+   "beat": 79.5
+  },
+  {
+   "t": 31.995,
+   "strength": 0.45,
+   "kind": "top",
+   "key": false,
+   "beat": 80.0
+  },
+  {
+   "t": 32.171,
+   "strength": 0.29,
+   "kind": "top",
+   "key": false,
+   "beat": 80.5
+  },
+  {
+   "t": 32.38,
+   "strength": 0.37,
+   "kind": "top",
+   "key": false,
+   "beat": 81.0
+  },
+  {
+   "t": 32.588,
+   "strength": 0.11,
+   "kind": "top",
+   "key": false,
+   "beat": 81.5
+  },
+  {
+   "t": 32.727,
+   "strength": 0.66,
+   "kind": "top",
+   "key": true,
+   "beat": 81.75
+  },
+  {
+   "t": 32.994,
+   "strength": 0.08,
+   "kind": "top",
+   "key": false,
+   "beat": 82.5
+  },
+  {
+   "t": 33.191,
+   "strength": 0.29,
+   "kind": "top",
+   "key": false,
+   "beat": 83.0
+  },
+  {
+   "t": 33.355,
+   "strength": 0.24,
+   "kind": "top",
+   "key": false,
+   "beat": 83.5
+  },
+  {
+   "t": 33.598,
+   "strength": 0.53,
+   "kind": "top",
+   "key": false,
+   "beat": 84.0
+  },
+  {
+   "t": 33.795,
+   "strength": 0.24,
+   "kind": "top",
+   "key": false,
+   "beat": 84.5
+  },
+  {
+   "t": 33.971,
+   "strength": 0.34,
+   "kind": "top",
+   "key": false,
+   "beat": 85.0
+  },
+  {
+   "t": 34.213,
+   "strength": 0.25,
+   "kind": "top",
+   "key": false,
+   "beat": 85.5
+  },
+  {
+   "t": 34.387,
+   "strength": 0.89,
+   "kind": "top",
+   "key": true,
+   "beat": 86.0
+  },
+  {
+   "t": 34.793,
+   "strength": 0.25,
+   "kind": "top",
+   "key": false,
+   "beat": 87.0
+  },
+  {
+   "t": 34.991,
+   "strength": 0.19,
+   "kind": "top",
+   "key": false,
+   "beat": 87.5
+  },
+  {
+   "t": 35.178,
+   "strength": 0.67,
+   "kind": "top",
+   "key": true,
+   "beat": 88.0
+  },
+  {
+   "t": 35.397,
+   "strength": 0.23,
+   "kind": "top",
+   "key": false,
+   "beat": 88.5
+  },
+  {
+   "t": 35.595,
+   "strength": 0.72,
+   "kind": "low",
+   "key": true,
+   "beat": 89.0
+  },
+  {
+   "t": 35.944,
+   "strength": 0.34,
+   "kind": "top",
+   "key": false
+  }
+ ],
+ "parts": [
+  {
+   "from": 0.0,
+   "to": 5.6,
+   "level": "quiet",
+   "rise": false
+  },
+  {
+   "from": 5.6,
+   "to": 8.85,
+   "level": "loud",
+   "rise": false
+  },
+  {
+   "from": 8.85,
+   "to": 10.0,
+   "level": "quiet",
+   "rise": false
+  },
+  {
+   "from": 10.0,
+   "to": 36.0,
+   "level": "loud",
+   "rise": false
+  }
+ ],
+ "entries": [
+  {
+   "t": 5.6,
+   "hit": 5.606
+  },
+  {
+   "t": 10.0,
+   "hit": 10.391
+  }
+ ],
+ "gaps": [],
+ "sections": [
+  {
+   "from": 0.0,
+   "to": 5.61,
+   "kind": "part",
+   "energy": 2,
+   "drums": true,
+   "bass": false,
+   "change": "",
+   "sure": false,
+   "border": false,
+   "by": "measured"
+  },
+  {
+   "from": 5.61,
+   "to": 8.8,
+   "kind": "part",
+   "energy": 3,
+   "drums": true,
+   "bass": false,
+   "change": "",
+   "sure": false,
+   "border": true,
+   "by": "measured"
+  },
+  {
+   "from": 8.8,
+   "to": 12.8,
+   "kind": "part",
+   "energy": 3,
+   "drums": true,
+   "bass": false,
+   "change": "",
+   "sure": false,
+   "border": true,
+   "by": "measured"
+  },
+  {
+   "from": 12.8,
+   "to": 36.0,
+   "kind": "part",
+   "energy": 5,
+   "drums": true,
+   "bass": false,
+   "change": "",
+   "sure": false,
+   "border": true,
+   "by": "measured"
+  }
+ ],
+ "of": "assets/clean-hit.mp3",
+ "sha1": "69eed9ebcd5570a156a4faa7627516890d1650b8"
+}

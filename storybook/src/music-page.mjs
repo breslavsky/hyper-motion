@@ -1,24 +1,27 @@
-// "Music": the film of the skill music-sync (skills/music-sync/example) over
+// "Music": a film of the skill music-sync (skills/music-sync/example and the folders beside it) over
 // what the skill read in its track: every hit, and the places the shots stand
 // on. The playhead follows the film; a click on a place goes to it.
 import {element} from './render.mjs';
 import {filmPlayer} from './film.mjs';
-import {INSPIRED_BY} from './film-credit.mjs';
+import {FILMS} from './film-credit.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
 const W = 1200, H = 268, MID = 152, BARS = 34;
 // A part of the track has a colour of its own, whatever the track.
 const TINTS = {Intro: '#5b6cff', 'Main theme': '#1fbf75', Break: '#b06cff', Build: '#f0a020', Drop: '#ff5a36', Stop: '#6b7180', Outro: '#3aa0d8'};
 
-export function renderMusic({map, cut, parts, film}) {
+export function renderMusic({map, cut, parts, film}, page = 'music-sync') {
+  const about = FILMS[page];
+  // What of the track the film plays.
+  const heard = map.accents.filter(hit => hit.t >= cut.from - .05 && hit.t < cut.from + cut.length);
   // The film goes on for a moment after its track.
   const seconds = film, x = t => t / seconds * W;
   const shell = element('main', 'pk-story pk-story-sequence'), heading = element('header', 'pk-heading'), title = element('div');
-  title.append(element('h1', '', 'Cut to a track'), element('p', '', `Skill music-sync · ${cut.bpm} BPM · ${cut.places.length} places · ${map.accents.filter(hit => hit.key).length} key hits`));
+  title.append(element('h1', '', about.title), element('p', '', `Skill music-sync · ${cut.bpm} BPM · ${cut.places.length} places · ${heard.filter(hit => hit.key).length} key hits`));
   const status = element('span', 'pk-status', 'Loading…');
   status.setAttribute('role', 'status');
   heading.append(title, status);
-  shell.append(heading, element('p', 'pk-description', 'An agent cannot hear. The skill reads the track, gives every shot its place on a hit, and checks the rendered film. No time in this film was written by hand. It has a look and colours of its own.'));
+  shell.append(heading, element('p', 'pk-description', 'An agent cannot hear. The skill reads the track, gives every shot its place on a hit, and checks the rendered film. No time in this film was written by hand. ' + about.says));
 
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -32,16 +35,16 @@ export function renderMusic({map, cut, parts, film}) {
     const left = x(part.from), wide = x(part.to - part.from), tint = TINTS[part.name] ?? '#5b6170';
     draw('rect', {x: left, y: BARS, width: wide, height: MID + 6 - BARS, fill: tint, opacity: .1});
     const bar = draw('rect', {x: left + 1, y: 6, width: Math.max(1, wide - 2), height: BARS - 8, rx: 5, fill: tint, opacity: .6});
-    const about = document.createElementNS(NS, 'title');
-    about.textContent = `${part.name}, ${part.from.toFixed(2)} to ${part.to.toFixed(2)} s: ${part.says}`;
-    bar.append(about);
+    const tip = document.createElementNS(NS, 'title');
+    tip.textContent = `${part.name}, ${part.from.toFixed(2)} to ${part.to.toFixed(2)} s: ${part.says}`;
+    bar.append(tip);
     // A part too short for its name has it standing beside its bar, turned.
     const fits = part.name.length * 8.2 + 8 <= wide;
     write(part.name, fits ? {x: left + wide / 2, y: 24, 'font-size': 14, 'font-weight': 600, 'text-anchor': 'middle'}
       : {x: left + wide / 2, y: BARS + 8, 'font-size': 12, 'font-weight': 600, fill: '#c9cfdb', transform: `rotate(90 ${left + wide / 2} ${BARS + 8})`, 'dominant-baseline': 'central'});
     return bar;
   });
-  for (const hit of map.accents) {
+  for (const hit of heard) {
     const high = 10 + 74 * Math.min(1, hit.strength);
     draw('rect', {x: x(hit.t - cut.from) - 1.5, y: MID - high, width: 3, height: high, rx: 1.5, fill: hit.key ? '#ff5a36' : '#6b7180'});
   }
@@ -66,7 +69,7 @@ export function renderMusic({map, cut, parts, film}) {
   const head = draw('rect', {x: 0, y: 4, width: 2, height: MID + 58, fill: '#fff'});
 
   // With its sound: the track is what this page is about.
-  filmPlayer().then(player => {
+  filmPlayer({page}).then(player => {
     const screen = element('div', 'pk-screen');
     player.style.setProperty('--pk-player-width', `min(1280px, calc(max(240px, calc(100vh - var(--pk-preview-reserve, 420px))) * ${16 / 9}))`);
     player.addEventListener('ready', () => {
@@ -95,13 +98,12 @@ export function renderMusic({map, cut, parts, film}) {
     const details = element('details', 'pk-recipe');
     details.open = true;
     details.append(element('summary', '', 'The three commands'), element('p', '', 'Measure the track, lay the film on it, check the film that came out. They run on your machine and cost nothing. See skills/music-sync/SKILL.md.'),
-      element('pre', '', 'python3 music.py map assets/nobody.mp3\npython3 music.py lay assets/nobody.mp3 --places 12 --js cut.js\npython3 music.py check out.mp4 assets/nobody.mp3\n\n9 of 11 places are answered by the picture (82%; the same film on places slid at random: 31%)\ngood: the film stands on its track'));
-    const credit = element('p', 'pk-credit', 'Inspired by '), link = element('a', '', INSPIRED_BY.name);
-    Object.assign(link, {href: INSPIRED_BY.url, target: '_blank', rel: 'noopener'});
-    credit.append(link);
+      element('pre', '', about.commands));
+    const credit = element('p', 'pk-credit', about.note ?? 'Inspired by ');
+    if (about.credit) credit.append(Object.assign(element('a', '', about.credit.name), {href: about.credit.url, target: '_blank', rel: 'noopener'}));
     shell.append(screen, credit, svg, details);
   }).catch(error => { status.textContent = error.message; shell.dataset.state = 'error'; });
-  const page = element('div', 'pk-page');
-  page.append(shell);
-  return page;
+  const root = element('div', 'pk-page');
+  root.append(shell);
+  return root;
 }

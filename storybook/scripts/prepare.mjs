@@ -92,14 +92,14 @@ fs.writeFileSync(path.join(generated, 'brandbooks.json'), JSON.stringify(brandbo
 fs.writeFileSync(path.join(generated, 'brandbooks.mjs'), 'export default '+JSON.stringify(brandbooks)+';\n');
 fs.writeFileSync(path.join(generated, 'themes.json'), JSON.stringify(themes, null, 2)+'\n');
 const sequences = [...prepareSequences(output), await prepareFolio(output)];
-// The film of the skill music-sync, its track's map and its cut: the page as it is, and the two as data.
+// The films of the skill music-sync, their tracks' maps and their cuts: each page as it is, and the two as data.
 // After the sequences, which write the compositions folder anew.
-{
-  const example = path.resolve(here, '../skills/music-sync/example');
-  fs.copyFileSync(path.join(example, 'index.html'), path.join(output, 'music-sync.html'));
+for (const [folder, page] of [['example', 'music-sync'], ['example-no', 'music-sync-no']]) {
+  const example = path.resolve(here, '../skills/music-sync', folder);
+  fs.copyFileSync(path.join(example, 'index.html'), path.join(output, `${page}.html`));
   fs.cpSync(path.join(example, 'compositions'), path.join(output, 'compositions'), {recursive: true});
   const cut = JSON.parse(fs.readFileSync(path.join(example, 'cut.js'), 'utf8').match(/window\.beatCut = (.*);/)[1]);
-  fs.writeFileSync(path.join(generated, 'music-sync.json'), JSON.stringify({map: JSON.parse(fs.readFileSync(path.join(example, 'map.json'), 'utf8')), cut,
+  fs.writeFileSync(path.join(generated, `${page}.json`), JSON.stringify({map: JSON.parse(fs.readFileSync(path.join(example, 'map.json'), 'utf8')), cut,
     parts: JSON.parse(fs.readFileSync(path.join(example, 'parts.json'), 'utf8')).parts,
     film: Number(fs.readFileSync(path.join(example, 'index.html'), 'utf8').match(/data-composition-id="main"[^>]*data-duration="([\d.]+)"/)[1])}));
 }
