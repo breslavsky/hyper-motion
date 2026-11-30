@@ -5,7 +5,6 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {catalog,createComponentLibrary} from '../source/lib/components/index.mjs';
-import {resolveContent} from '../source/lib/components/timing.mjs';
 import browserDefinitions from '../source/lib/components/metadata.mjs';
 import * as maths from '../source/lib/components/maths.mjs';
 import {createDom} from '../source/lib/components/dom.mjs';

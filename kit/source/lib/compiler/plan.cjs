@@ -8,16 +8,10 @@ const LOOKS = Object.fromEntries(Object.entries(ALL_LOOKS).flatMap(([id, look]) 
 const {METAL_VARIANTS,resolveMetalLook}=require('./metal.cjs');
 const {MATERIALS,materialProblems,resolveMaterialLook}=require('./material.cjs');
 const ours = () => require('./definitions.cjs');
-const sceneAliases = new Map(Object.entries(require('../components/scene-aliases.json')));
-// Normalize saved recipes at the input boundary. Authored data remains untouched.
-function canonicalScene(scene) {
-  const type = sceneAliases.get(scene?.type);
-  return type ? {...scene, type} : scene;
-}
 // The scenes as they are played: two neighbours whose definitions say they are one (`pair`: a device the picture
 // goes into and the dock launched after it) share what either says of it, and nothing is written twice.
 function playedScenes(scenes) {
-  const played = scenes.map(canonicalScene), own = ours();
+  const played = [...scenes], own = ours();
   for (let i = 0; i < played.length - 1; i++) {
     const paired = Object.hasOwn(own, played[i]?.type ?? '') ? own[played[i].type].pair?.(played[i], played[i + 1]) : null;
     if (paired) [played[i], played[i + 1]] = paired;
@@ -542,4 +536,4 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 		};
 	};
 
-module.exports = { compile, canonicalScene, playedScenes, looks: LOOKS, materials: MATERIALS, metalVariants: METAL_VARIANTS, aspects: ASPECTS, safe: SAFE, type: TYPE, typeOf, paces: PACES, transitions: TRANSITIONS };
+module.exports = { compile, playedScenes, looks: LOOKS, materials: MATERIALS, metalVariants: METAL_VARIANTS, aspects: ASPECTS, safe: SAFE, type: TYPE, typeOf, paces: PACES, transitions: TRANSITIONS };

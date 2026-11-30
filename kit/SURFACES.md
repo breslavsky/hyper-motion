@@ -139,7 +139,6 @@ node tools/typing-motion-native.mjs --out /tmp/pk-surfaces-typing-motion
 node tools/typing-ui-native.mjs --out /tmp/pk-surfaces-typing-ui
 node tools/ellipsis-fitter-native.mjs --out /tmp/pk-surfaces-ellipsis
 node tools/canvas-ellipsis-native.mjs --out /tmp/pk-surfaces-canvas-ellipsis
-node tools/catalog-design-gallery.mjs BEFORE AFTER OUTPUT --surfaces
 ```
 
 The inventory contract test verifies exact catalog coverage, unique types,
@@ -154,45 +153,9 @@ gate complements the full catalog's surface, clipping and collision checks;
 an inventory entry alone is not evidence of a successful native test.
 
 Receipts record the actual tested source hash and whether source remained
-unchanged throughout the run. The before/after gallery keeps copy, font,
-brand and animation time identical. It includes unchanged non-UI components
-so the complete catalog can be reviewed rather than only favourable examples.
+unchanged throughout the run.
 
-## Motion comparison
-
-`tools/surface-motion-demo.json` is a fixed eight-scene comparison recipe.
-Its chapter file records the exact baseline and current revisions, timings,
-and sound-event parity. The selected scenes exercise expanding surfaces,
-nested menus, multiline typing, scrolling single-line input, dragged cards,
-badges, nested miniature screens, and a scaling selection card. This motion
-reel complements the full 105-type catalog gate; it does not replace it.
-
-Both revisions are built from isolated `git archive` source trees. Only the
-aspect differs between the three formats. Run each tree's `film.cjs fit`,
-verify identical plans/sound marks, generate the matching native soundtrack,
-then use the pinned HyperFrames 0.9.19 CLI for checks and full-resolution
-30 fps rendering. Do not modify the baseline to hide its layout defects.
-
-Given the six native exports named `before-9x16.mp4`, `after-9x16.mp4`, and
-likewise `1x1` and `16x9`, generate the comparisons and portable viewer:
-
-```sh
-python3 tools/surface-motion-compare.py --media-dir /path/to/motion \
-  --source-receipt tools/surface-motion-acceptance.json
-node tools/surface-motion-gallery.mjs --manifest /path/to/motion/manifest.json
-```
-
-Comparisons place complete, uncropped frames together in one video stream,
-with one copy of the shared soundtrack. The viewer has chapter navigation,
-half-speed playback, and separate full-resolution before/after views that
-retain the current time. Links accept `?format=9:16&view=after&t=16.5`.
-Serve the output directory with HTTP byte-range support for reliable seeking.
-The output `REVIEW.md` and integrity receipts state the actual verification
-scope and remaining visual limitations.
-
-The source receipt must identify both source hashes and bind all six originals
-to their SHA256 hashes. A new render needs its own receipt; an older receipt
-cannot silently label different video bytes as the original revision.
+## Motion regressions
 
 `tools/surface-motion-regressions-native.mjs` specifically checks single-line
 filename truncation, original text retention and visible bounds/gaps during
@@ -208,11 +171,3 @@ second lines and flex containers where the browser does not paint an ellipsis.
 It preserves the complete label footprint for camera fitting; ancestor clipping
 and off-frame placement remain visible to the audit. Short and long filename
 fixtures must produce the same scene fit, without reducing the shared font size.
-
-The catalog-wide delivery receipt is `tools/ellipsis-acceptance.json`. It binds
-the 45-type, three-format normal/maximum matrices, dense motion/reverse checks,
-typing, canvas and HUD canaries to their tested source hashes. The final chart
-and dense pricing corrections have scoped native reruns; unchanged files and
-functions are checked byte-for-byte, rather than relabeling earlier reports as
-tests of a later source. The gallery records each image's actual source and
-retains original images when a scoped correction replaces a frame.

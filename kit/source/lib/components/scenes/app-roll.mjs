@@ -2,7 +2,6 @@ import metadata from '../metadata.mjs';
 import {DOCK_COLOURS, dockIcon} from '../dock-icons.mjs';
 import {coloursOf, tileGlass} from '../dock.mjs';
 
-const soft = (x) => x * x * (3 - 2 * x);
 // The angle between two rows of the drum, and how fast what turns away grows small.
 // The size the rows are measured at, before they are all made one size that fits.
 const STEP_SIZE = 4;

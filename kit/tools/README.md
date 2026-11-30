@@ -3,15 +3,12 @@
 Only `source/` is the renderable template. Its `lib/compiler/` compiles recipe
 data and `lib/components/` contains native HyperFrames components. There is no
 whole-film engine in the shipped source. The `native-*` tools draw films through
-the pinned HyperFrames itself (they were named `migration-*` while the old
-engine was being replaced); they test the current components and are not a
+the pinned HyperFrames itself; they test the current components and are not a
 second playback path.
 
 ## Current maintenance
 
 Start with the [maintained test entrypoints](#maintained-test-entrypoints) below.
-Historical acceptance documents and JSON receipts retain their tested source and
-scope; a later source edit does not make their results current again.
 
 - `checks.py` checks a saved project's recipe, compiled page and soundtrack.
   Its older-page branches preserve saved-project compatibility.
@@ -85,15 +82,8 @@ scope; a later source edit does not make their results current again.
 
 ## Maintained test entrypoints
 
-The [2026-11-21 closure receipt](closing-acceptance.json) records 921 passing
-native cases on code commit `9d249e6f`, plus the two pixel canaries, 150 Node
-contracts and the current fast pytest run. It includes exact report checksums,
-source identity, the expected-failure calibration and retained demo warnings.
-This is a local acceptance snapshot; subsequent changes need fresh receipts.
-
-None of these tests run in CI, or in a plain `uv run pytest`: `tests/conftest.py`
-leaves them out unless `PURE_KINETIC_TESTS=1`, which this command sets. Run
-them by hand from the repository root:
+CI runs the node suites, the quick tests and the Storybook's own; what draws in
+Chrome is run by hand from the repository root:
 
 ```sh
 kit/tools/test.sh            # everything
@@ -121,8 +111,7 @@ an explicit source snapshot. Each subreport retains its own source evidence.
 `tests/test_pure_kinetic_typing.py` owns the per-key builtin (27), motion (18) and
 UI (42) matrices. `tests/test_pure_kinetic_typing_edges.py` owns the targeted RTL
 and terminal-newline gate. All use 9:16, 1:1 and 16:9
-and deterministic forward/reverse seeks. The original stable-layout receipts
-may report 24 builtin cases; those are historical, not the current default matrix.
+and deterministic forward/reverse seeks.
 
 `PURE_KINETIC_ARTIFACT_DIR` preserves supported gate outputs outside pytest's
 temporary directories; the ellipsis suite writes its reports under `ellipsis/`.
@@ -132,21 +121,6 @@ The design-system and typing wrappers likewise preserve `catalog-design/`,
 `typing-edges/` when those gates run.
 `test.sh` sets it to `data/qa/pure-kinetic/<time>/` unless it is given.
 
-The archive includes `index.html`; verification recomputes every SHA-256 and
-checks the complete file inventory. Packaging preserves report scope and
-provenance; it does not turn partial or failed runs into acceptance. CI writes
-to `qa-artifacts/pure-kinetic/$CI_JOB_ID` and the sibling `$CI_JOB_ID.zip`, so retries
-cannot reuse older evidence. This directory is outside the preserved `data/`
-tree: the next CI checkout removes old local copies. GitLab retains the archive
-and JUnit results for 30 days, including on failure. The successful test path
-requires packaging to pass; `after_script` also packages failed/partial runs.
-The archive contains reports and native images once, avoiding duplicate media
-in the upload. The test job has a three-hour timeout for the full native matrices
-plus the rest of the repository suite on the shared worker.
-The existing protected main-only CI policy is unchanged.
-Feature-branch local results do not imply a hosted gallery, deployment or a
-completed remote CI run.
-
 Native browser hosting and seeking deliberately depend on private HyperFrames
 0.9.19 chunks through `native-hyperframes-adapter.mjs`. Its contract tests reject
 unsupported versions, missing/ambiguous chunks and changed callable exports with
@@ -154,9 +128,8 @@ an actionable error. This is a pinned QA boundary, not a public vendor API or
 production dependency; see [the compatibility policy](native-README.md).
 The sequence probes share that adapter. The two contrast probes also use the
 pinned vendor's browser audit asset; vendor-private QA coupling remains explicit.
-Restore missing dependencies from the template directory with
-`../../core/tools/node_modules/.bin/pnpm install --frozen-lockfile` (the same
-package manager as CI). Do not upgrade the vendor as a routine test repair.
+Restore missing dependencies in `kit/` with `pnpm install --frozen-lockfile`.
+Do not upgrade the vendor as a routine test repair.
 
 ## Frozen references and import tools
 
@@ -169,8 +142,7 @@ package manager as CI). Do not upgrade the vendor as a routine test repair.
 used by `kinetic/plans.test.js`; its raw drawing files are used by
 `kinetic/frames.mjs`. `kinetic/templates.json` and `kinetic/samples.json` also
 supply regression films. Do not replace these files with current native output
-or delete them as unused runtime code. The dated acceptance JSON files retain
-their original tested scope, including when the live catalogue grows.
+or delete them as unused runtime code.
 
 The upstream extraction utility now requires a new output directory:
 
@@ -186,8 +158,3 @@ them would discard those fixes. Review the import and deliberately port wanted
 changes, then regenerate the guide and run affected checks. A failed extraction
 can leave an incomplete review directory; inspect or remove that directory
 before choosing a fresh destination.
-
-`native-components.mjs` is the one-time mechanical converter. Its explicit
-frozen input and fresh output safeguards remain; maintained native factories
-must be edited directly. It is retained to reproduce the migration method,
-not run as a template update command.

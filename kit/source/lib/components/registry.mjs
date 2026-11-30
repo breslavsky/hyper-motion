@@ -1,7 +1,6 @@
 // Lifecycle rendezvous only. Components remain independently clocked by HyperFrames.
 const instances=new Map(),failures=new Map(),listeners=new Set();
 const notify=()=>{for(const fn of listeners)fn();};
-export const sceneInstances=instances;
 export function registerScene(id,instance) {
   if(instances.has(id))throw new Error(`Duplicate mounted component id: ${id}`);
   failures.delete(id);

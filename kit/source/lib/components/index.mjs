@@ -2,8 +2,6 @@
 import {createBuiltin} from './builtin.mjs';
 import metadata from './metadata.mjs';
 import catalog from './catalog.mjs';
-import {canonicalType} from './timing.mjs';
-import aliases from './scene-aliases.json' with {type:'json'};
 import {plain as ownPlain,made as ownMade} from './scenes/folders.mjs';
 import {sceneFactories as text} from './scenes/text.mjs';
 import {sceneFactories as ui} from './scenes/ui.mjs';
@@ -15,7 +13,7 @@ const opticalTypes=new Set(Object.keys(catalog).filter(type=>catalog[type].famil
  *  (six of the metal look) kept a glass scene's modules from arriving in time
  *  for the film to be ready. */
 export async function preloadFamilies(types){
- if(types.some(type=>opticalTypes.has(canonicalType(type))))await import('./glass/components.mjs');
+ if(types.some(type=>opticalTypes.has(type)))await import('./glass/components.mjs');
 }
 export function createComponentLibrary(K){
  const builtin=createBuiltin(K);
@@ -24,10 +22,8 @@ export function createComponentLibrary(K){
   ...ownPlain,...Object.fromEntries(Object.entries(ownMade).map(([type,create])=>[type,create(K)]))};
  const types=Object.keys(catalog);
  const selfCamera=new Set([...builtin.SELF_CAMERA,...opticalTypes]);
- for(const [alias,type] of Object.entries(aliases))if(selfCamera.has(type))selfCamera.add(alias);
- return {types,selfCamera,logoNode:builtin.logoNode,definitions:metadata,has:type=>Object.hasOwn(catalog,canonicalType(type)),
+ return {types,selfCamera,logoNode:builtin.logoNode,definitions:metadata,has:type=>Object.hasOwn(catalog,type),
   async get(type){
-   type=canonicalType(type);
    if(!Object.hasOwn(catalog,type))throw new Error('Unknown component: '+type);
    if(opticalTypes.has(type)){const {factories}=await import('./glass/components.mjs');return factories[type];}
    if(catalog[type].family==='three'){const {sceneFactories}=await import('./scenes/three.mjs');return sceneFactories[type];}

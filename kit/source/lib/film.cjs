@@ -26,7 +26,7 @@ const crypto = require("crypto");
 const path = require("path");
 const zlib = require("zlib");
 const { buildProject, nativeClips, buildMark } = require("./build.cjs");
-const { compile: compileRecipe, canonicalScene, playedScenes, looks, metalVariants, aspects, paces, transitions } = require("./compiler/plan.cjs");
+const { compile: compileRecipe, playedScenes, looks, metalVariants, aspects, paces, transitions } = require("./compiler/plan.cjs");
 const { materialProblems } = require("./compiler/material.cjs");
 const CATALOG = require("./components/catalog.json");
 const { surfaceForeground } = require("./components/brand-tokens.cjs");
@@ -258,7 +258,7 @@ const laid = (film, track) => {
 	const map = track?.map?.grid && track.bpm ? track.map : null;
 	const runs = voiceRuns(voicesOf(film));
 	if (!map && asked === null && !runs.length) return null;
-	const scenes = film.scenes.map(canonicalScene), wish = scenes.map((scene) => scene.beats);
+	const scenes = [...film.scenes], wish = scenes.map((scene) => scene.beats);
 	if (!wish.every((beats) => Number.isInteger(beats) && beats >= 1)) return null;
 	const total = wish.reduce((sum, beats) => sum + beats, 0);
 	// The film's beat, and what it runs past its scenes' beats, as the recipe compiler has them.
@@ -355,7 +355,7 @@ const layOf = (film) => {
 		from: track ? track.from : null,
 		asked: lay.asked,
 		voiced: voiceRuns(voicesOf(film)).length > 0,
-		changed: lay.beats.map((beats, i) => (beats === lay.wish[i] ? null : { scene: i + 1, type: canonicalScene(film.scenes[i]).type, from: lay.wish[i], to: beats })).filter(Boolean),
+		changed: lay.beats.map((beats, i) => (beats === lay.wish[i] ? null : { scene: i + 1, type: film.scenes[i].type, from: lay.wish[i], to: beats })).filter(Boolean),
 		on: lay.said,
 	};
 };

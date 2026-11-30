@@ -1,5 +1,5 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
-import {SVG, svgEl} from '../_shared/charts.mjs';
+import {svgEl} from '../_shared/charts.mjs';
 /** A dotted globe turning, with arcs drawing between points. */
 export const factory = ({ p, cam, fg, accent, K }) => {
 	const { W, H, S, el, set, px, expoOut, prog, clamp, spring, alpha, hash } = K;

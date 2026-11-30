@@ -1,5 +1,5 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
-import {SVG, svgEl, compact} from '../_shared/charts.mjs';
+import {svgEl, compact} from '../_shared/charts.mjs';
 const fmt = (v, decimals = 0) => {
 	const fixed = Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(decimals);
 	return fixed;

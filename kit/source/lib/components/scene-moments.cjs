@@ -7,7 +7,7 @@
 // the scene's length): a film on a track has its beat from the track, and a scene whose moments
 // stand on beats follows the music all the way through. How long a move takes is the scene's own
 // matter and stays in seconds, in the scene's file.
-const {onBeat, nearBeat, lastBeat} = require('./beat-grid.cjs');
+const {onBeat, nearBeat} = require('./beat-grid.cjs');
 
 /**
  * `count` parts landing one after another: the first on beat `lead`, the next a beat later each; half

@@ -553,14 +553,9 @@ brand-coloured abstract artwork.
 
 `tools/technique.py accept <name>` checks the definition, validates its sample,
 runs five looks in all three formats with repeated seeks, regenerates the guide
-and writes the provenance record. The five additions have no pre-migration
-engine implementation; their acceptance is native-only, with the same clock,
-state, geometry, fit and content checks. The historical migration receipt still
-describes its original 95-component scope.
+and writes the provenance record.
 
-The preserved visual source and licence provenance are in `SOURCE.json`.
-`tools/native-components.mjs` records the one-time mechanical conversion; do
-not rerun it over maintained component sources. Acceptance uses the native
+The preserved visual source and licence provenance are in `SOURCE.json`. Acceptance uses the native
 HyperFrames bundler, loader and seek API, including three aspect ratios, backward
 seeks and independent text measurements. Generic layout-allow annotations in the
 preserved drawing helpers are not proof that text is readable.

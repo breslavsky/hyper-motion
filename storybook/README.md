@@ -132,10 +132,10 @@ ignored build directories. Rebuild when changing the selection.
   switch and slider example. Glass traces every panel as a thick slab with a
   fully rounded edge; it shows best over a photo or a video background.
   The kit documents the shared spacing, camera and material rules in its
-  [optical glass component guide](../../kit/source/lib/components/README.md#optical-glass).
+  [optical glass component guide](../kit/source/lib/components/README.md#optical-glass).
   In the Lens and Send-prompt previews, lettering stays sharp as the lens
   or wave crosses the frame. To check a change at preview and export
-  resolution, follow the [Glass text sharpness checks](../../kit/source/lib/components/README.md#text-sharpness).
+  resolution, follow the [Glass text sharpness checks](../kit/source/lib/components/README.md#text-sharpness).
 - Material comparisons use the shared 3D Liquid Glass components. Copy,
   brandbook and aspect remain editable. The material selector does not apply
   the finish to ordinary DOM text or UI surfaces.
