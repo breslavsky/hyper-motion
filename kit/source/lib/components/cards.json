@@ -1088,5 +1088,14 @@
       "many tools in one",
       "an intro or an outro with a name"
     ]
+  },
+  "kinetic-dock-words": {
+    "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes through its icon to a line of text.",
+    "for": [
+      "launching an app among others",
+      "the way into a product demonstration",
+      "all your tools in one place",
+      "an app icon of your own opened"
+    ]
   }
 }

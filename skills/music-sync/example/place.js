@@ -2,7 +2,7 @@
 // and in the middle stands the place the film is on. build.mjs puts the track in and writes
 // compositions/place-clip.mjs, which the scene calls for every frame it shows.
 const TRACK = __TRACK__;
-const PAPER = '#06110a', INK = '#45ff86', KEY = '#ff5a36', WHITE = '#eafff1';
+const PAPER = '#071436', INK = '#35d6ff', KEY = '#ff3d9a', WHITE = '#ffffff';
 const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const clamp = x => Math.min(1, Math.max(0, x));
 const LIFE = 1.1;

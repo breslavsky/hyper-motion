@@ -1630,6 +1630,20 @@
       }
     },
     {
+      "type": "kinetic-dock-words",
+      "file": "source/lib/components/scenes/kinetic-dock-words.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "text"
+        ],
+        "reason": "One short line of one to four words read inside the icon, wrapped between words and fitted whole."
+      }
+    },
+    {
       "type": "kinetic-burst-words",
       "file": "source/lib/components/scenes/kinetic3d.mjs",
       "renderMode": "webgl",

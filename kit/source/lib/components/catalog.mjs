@@ -554,6 +554,12 @@ export const catalog={
     "renderMode": "canvas",
     "owned": true,
     "ground": "kinetic"
+  },
+  "kinetic-dock-words": {
+    "family": "text",
+    "renderMode": "dom",
+    "owned": true,
+    "ground": "kinetic"
   }
 };
 export default catalog;

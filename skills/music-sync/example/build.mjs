@@ -39,17 +39,17 @@ drawn('place.js', 'place-clip', cut.places[5].start + definitions[SWAP.type].tim
 // least as many beats as its places are long; the next one covers what is over.
 const SCENES = [
   [{type: 'ipad3d', draw: screen, beats: TABLET.beats}, {places: 2, bpm: TABLET.bpm}],
-  [{type: 'kinetic-comic-words', text: 'An agent cannot hear, so it always misses.', bg: '#45ff86', fg: '#06110a'}, {near: 3}],
+  [{type: 'kinetic-comic-words', text: 'An agent cannot hear, so it always misses.', bg: '#ffd23f', fg: '#1a1330'}, {near: 3}],
   [{type: 'lens-wall', path: 'wave', tiles: 'landscape'}],
-  [{type: 'beatwords', words: ['THIS', 'ONE', 'READS', 'HITS'], beats: 4}],
+  [{type: 'beatwords', words: ['THIS', 'ONE', 'READS', 'HITS'], beats: 4, bg: '#2f5bff', fg: '#ffffff'}],
   // The line goes on under the fingers: the machine comes in on the key hit nearest to 8 s and is played on the hits at 8.4, 8.9 and 9.2 s.
   [{type: 'synth3d', words: ['ONE', 'READS', 'HITS'], hits: [1, 2, 2.5], beats: 4}, {places: 0, near: 8}],
   // The words drop on a hit, the clip opens between them on the second place and goes out to the whole frame.
   [SWAP, {places: 2}],
-  [{type: 'slam', lines: ['ON THE HIT', 'NOT NEAR IT']}],
+  [{type: 'slam', lines: ['ON THE HIT', 'NOT NEAR IT'], bg: '#6a2bff', fg: '#ffffff'}],
   [{type: 'kinetic-burst-words', text: 'Boom!'}],
-  [{type: 'gather', word: 'HITS'}],
-  [{type: 'impact', lead: 'and when it', text: 'STOPS', bg: '#45ff86', fg: '#06110a'}],
+  [{type: 'gather', word: 'HITS', bg: '#04353f', fg: '#ffe9a8'}],
+  [{type: 'impact', lead: 'and when it', text: 'STOPS', bg: '#ff5a1f', fg: '#1d0700'}],
 ];
 // The last place is the stop: black, then the name, dressed when the music is back, plain as it ends, and a
 // moment to read it after the track.

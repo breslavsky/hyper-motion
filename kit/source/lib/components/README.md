@@ -818,6 +818,12 @@ thinning it. So any letter of any script can wear any of them; three need a
 letter of one shape (a wheel, a stick, a sound). Which tool and when is decided
 by the line alone (`dress`, `times` of the definition), the same everywhere.
 
+`kinetic-dock-words` (`scenes/kinetic-dock-words.mjs`) is a dock of apps that
+opens, is run along, launches one and is gone into, to a line. All of it is
+elements and SVG: the icons are Phosphor's duotone ones (`dock-icons.mjs`) in two
+colours each, and the launched app's icon may be the film's own picture, whose
+strongest colour then lights the way through it.
+
 `kinetic-spin-words` is the family's second scene: a line that spins in real
 space. Every letter (`units`: a letter, a space, or a whole word of a script
 whose letters join) is a plane standing on a ring, turned to face outwards

@@ -26,7 +26,7 @@ test('every scene of ours has had its part decided', () => {
 });
 
 test('the kit\'s strongest scenes are signature moments, and the ones that hook open a film', () => {
-  for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-burst-words', 'kinetic-comic-words', 'kinetic-craft-words', 'lens-wall', 'laptop3d', 'ipad3d', 'synth3d', 'ride', 'glass-ride', 'impact', 'gather']) {
+  for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-burst-words', 'kinetic-comic-words', 'kinetic-craft-words', 'kinetic-dock-words', 'lens-wall', 'laptop3d', 'ipad3d', 'synth3d', 'ride', 'glass-ride', 'impact', 'gather']) {
     assert.ok(F.SIGNATURE.has(type), `${type} is a signature moment`);
   }
   for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-craft-words', 'lens-wall', 'laptop3d', 'ipad3d', 'impact', 'letterflip', 'beatwords']) assert.ok(F.OPENERS.has(type), `${type} opens a film`);
@@ -52,7 +52,7 @@ test('the guide lists scenes by their part, signature moments first and ours bef
   assert.deepEqual(listed.openers.filter(type => !F.OPENERS.has(type) || F.SIGNATURE.has(type)), []);
   assert.deepEqual(listed.rest.filter(type => F.OPENERS.has(type) || F.SIGNATURE.has(type)), []);
   // The newest of ours stand at the very top.
-  assert.deepEqual(listed.signature.slice(0, 3), ['kinetic-craft-words', 'kinetic-burst-words', 'kinetic-spin-words']);
+  assert.deepEqual(listed.signature.slice(0, 3), ['kinetic-dock-words', 'kinetic-craft-words', 'kinetic-burst-words']);
   assert.ok(listed.signature.indexOf('lens-wall') < listed.signature.indexOf('pullback'));
   // A signature moment that opens a film says so on its line.
   assert.match(library, /^- kinetic-spin-words .* Opens a film too\.$/m);
