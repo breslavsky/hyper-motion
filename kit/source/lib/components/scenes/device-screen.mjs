@@ -77,7 +77,8 @@ export function wallpaper(colours, bg, w, h) {
 // The camera, standing where its scene put it, is taken into the screen: `x` 0 leaves it there, 1 puts it
 // where the frame is all screen. It comes as much nearer every moment as it is far, so the screen grows
 // evenly, and turns to face it on the way. Returns how far it has gone.
-export function goInto(camera, plane, {W, H, x}) {
+// `nearer`: how many times nearer than that it ends, for a picture that goes on into a thing on the screen.
+export function goInto(camera, plane, {W, H, x, nearer = 1}) {
   const gone = inOut(x);
   if (!gone) return 0;
   const {mesh} = plane;
@@ -86,7 +87,7 @@ export function goInto(camera, plane, {W, H, x}) {
   const corner = world(plane.corner), right = world(plane.corner.clone().add(plane.right)).sub(corner), down = world(plane.corner.clone().add(plane.down)).sub(corner);
   const centre = corner.clone().addScaledVector(right, .5).addScaledVector(down, .5), w = right.length(), h = down.length();
   const across = right.clone().normalize(), up = down.clone().normalize().negate(), face = new THREE.Vector3().crossVectors(across, up);
-  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), end = Math.min(h / (2 * tan), w / (2 * tan * W / H));
+  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), end = Math.min(h / (2 * tan), w / (2 * tan * W / H)) / nearer;
   const from = camera.position.clone().sub(centre), far = from.length();
   const turn = new THREE.Quaternion().setFromUnitVectors(from.clone().divideScalar(far), face), facing = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(across, up, face));
   from.applyQuaternion(new THREE.Quaternion().slerp(turn, gone)).setLength(far * (end / far) ** gone);

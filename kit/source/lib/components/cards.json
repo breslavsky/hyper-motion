@@ -893,13 +893,12 @@
     ]
   },
   "phone3d": {
-    "shows": "A hand takes a real 3D phone lying on a dark table, turns it upright and holds it, the user's picture, video or a dock of apps on its screen, then takes it down or the picture goes into the screen; alone one to three phones turn round from their backs.",
+    "shows": "A hand takes a real 3D phone lying on a dark table, turns it upright and holds it, the user's picture or video on its screen, or a home screen whose app is gone into; alone one to three phones turn round from their backs.",
     "for": [
       "a mobile app on a 3D phone",
       "a hand holding a phone",
-      "a reel or a chat on a phone",
-      "app screens on devices",
-      "a phone turning to the camera"
+      "an app opened from the home screen",
+      "a reel or a chat on a phone"
     ]
   },
   "field": {

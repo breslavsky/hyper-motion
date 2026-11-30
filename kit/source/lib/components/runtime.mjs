@@ -132,6 +132,8 @@ export async function mountScene(host,config,variables={},gsap){
       const list=ps.scene.videos??[],named=typeof which==='string';
       const path=named?which:(list[which]??ps.scene.video),index=named?Math.max(0,list.indexOf(which)):which;
       const source=loadVideoSource(ctx,{path,inputId:`pk-video-${id}-${index}`,width,height,whole});K.sceneVideos.push(source);return source;};
+    // The font of the film's words, for what a scene writes on a canvas of its own.
+    K.fontFamily=plan.look?.display?.family;
     // A device's screen drawn by a module of the film's own (drawn-screen.mjs).
     K.drawnScreen=given=>loadDrawnScreen(ctx,{beat:sourcePlan.beat*(ps.speed??1),colours:{...(ps.palette??sourcePlan.palette),bg:ps.bg,fg:foreground,accent:ps.accent},font:plan.look?.display?.family,brand:plan.brand,app:plan.app,...given});
     const sceneRoot=el('div',`scene on look-${plan.look?.id??'editorial'}`,stage);

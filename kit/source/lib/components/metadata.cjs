@@ -64,6 +64,20 @@ function deviceProblems(s){
     ...(s.comesTo&&!into?['comesTo: where the dock comes as the picture goes into the screen; give exit "into"']:[]),
     ...dockProblems(s)];
 }
+// A phone's home screen: its icons and the app that opens.
+function menuProblems(s,menu,into){
+  const errors=[];
+  if(Number.isFinite(s.full)){
+    if(!into)errors.push('full: the beat the screen is the whole frame on; give exit "into"');
+    else if(Number.isFinite(s.beats)&&s.full>s.beats)errors.push(`full: ${s.full}; the scene has ${s.beats} beats`);
+  }
+  if(!menu)return [...errors,...['apps','icon','tile','tap'].filter(field=>s[field]!==undefined).map(field=>`${field}: the home screen's; give menu: true`)];
+  errors.push(...dockIconProblems(s));
+  if(Array.isArray(s.apps)&&new Set(s.apps).size!==s.apps.length)errors.push('apps: every icon once');
+  if(s.icon&&s.image)errors.push('the middle app has one icon: give image or icon');
+  if(s.tile&&!s.image)errors.push('tile: how the picture stands in its tile; give image');
+  return errors;
+}
 // A device the picture goes into and the dock launched after it are one dock: what either says of it, both
 // have, and the second goes on where the first ended. [this scene, the next] as they are played.
 const DOCK_SHARED=['apps','open','image','tile'];
@@ -2064,7 +2078,7 @@ validate(s){
 ,"phone3d":{
 "opener":true,
 // A real phone, a model from a file (SOURCE.json): it lies on its side on a dark table, a hand takes it, turns it upright
-// and holds it to the viewer with the film's pictures, video, drawing or dock; then both go down out of the frame. With
+// and holds it to the viewer with the film's pictures, video, drawing or a home screen from which an app opens; then both go down out of the frame. With
 // nobody seen (`hand` false, several pictures, the dot screen) it turns round from its back instead; up to three of them.
 "signature":true,
 "fields":{
@@ -2077,9 +2091,15 @@ validate(s){
   "finish":{"kind":"enum","values":["silver","graphite","orange","blue"],"optional":true},
   "land":{"kind":"number","min":1,"max":8,"optional":true},
   "halftone":{"kind":"bool","optional":true},
-  ...deviceFields(["away","hold","into"])
+  "exit":{"kind":"enum","values":["away","hold","into"],"optional":true},
+  "full":{"kind":"number","min":1,"max":32,"optional":true},
+  "menu":{"kind":"bool","optional":true},
+  "apps":{"kind":"array","min":1,"max":20,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
+  "icon":{"kind":"enum","values":DOCK_APPS,"optional":true},
+  "tile":{"kind":"enum","values":["glass","full"],"optional":true},
+  "tap":{"kind":"number","min":1,"max":14,"optional":true}
 },
-"guide":"phone3d {images?, image?, video?, draw?, hand?, caption?, finish?, land?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?, halftone?}: a real 3D phone (an iPhone 17 Pro) lies on its side on a dark table, seen straight from above; a woman's hand comes in from the bottom right, takes it, turns it upright and holds it to the viewer; at the end the hand takes it down out of the frame. Its screen, on from the first frame, is tall, 9:19.5. image, video or draw (one of them): what it shows, cropped to the screen; a video plays by the film's clock; draw is a module of yours that draws the screen, 662 x 1436 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false, or a scene shorter than 5 beats, and nobody is seen: the phone is seen from its back first, near its cameras, turns round as the camera pulls away and faces the viewer, then sways a little. images = 1 to 3 pictures in place of one, a phone for each: with two or three there is no hand, and they come out from behind the first as it faces the viewer. caption = a line over the phone, up to 36 characters. finish: \"silver\" (default), \"graphite\", \"orange\" or \"blue\", best seen without the hand. land: the beat from the scene's start it stands upright on, facing the viewer (any number, such as a hit of the music; by default a beat about two seconds in). exit: how it ends. \"away\" (default with the hand): it goes down out of the frame, with the hand that holds it. \"hold\" (default without the hand): it stays. "+DEVICE_GUIDE+" With \"into\" there is one phone and no caption. halftone: true prints it as a one-colour dot screen, without the hand. Use for a mobile app, a chat, a reel or a site on a phone, upright pictures above all. 4-8 beats without the hand, with it 6-10 beats.",
+"guide":"phone3d {images?, image?, video?, draw?, hand?, caption?, finish?, land?, exit?, full?, menu?, icon?, apps?, tile?, tap?, halftone?}: a real 3D phone (an iPhone 17 Pro) lies on its side on a dark table, seen straight from above; a woman's hand comes in from the bottom right, takes it, turns it upright and holds it to the viewer; at the end the hand takes it down out of the frame. Its screen, on from the first frame, is tall, 9:19.5. image, video or draw (one of them): what it shows, cropped to the screen; a video plays by the film's clock; draw is a module of yours that draws the screen, 662 x 1436 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false, or a scene shorter than 5 beats, and nobody is seen: the phone is seen from its back first, near its cameras, turns round as the camera pulls away and faces the viewer, then sways a little. images = 1 to 3 pictures in place of one, a phone for each: with two or three there is no hand, and they come out from behind the first as it faces the viewer. caption = a line over the phone, up to 36 characters. finish: \"silver\" (default), \"graphite\", \"orange\" or \"blue\", best seen without the hand. land: the beat from the scene's start it stands upright on, facing the viewer (any number, such as a hit of the music; by default a beat about two seconds in). exit: how it ends. \"away\" (default with the hand): it goes down out of the frame, with the hand that holds it. \"hold\" (default without the hand): it stays. \"into\": the picture goes into the screen until the screen is the whole frame, and the next scene begins there: the same picture or video as footage, or what the app does next. full, with \"into\": the beat from the scene's start the screen is the whole frame on (any number; by default as the scene ends). menu: true: the screen is the phone's home screen, all drawn in vectors, with no names: rows of app icons, two widgets, a dock, and one app large in the middle, the film's own. Once the phone stands upright the thumb of the hand reaches over and taps that app (without the hand a spot of light does), and it is the way out: the picture goes into its icon, through a ring of its light, to black, and the scene after it is what the app shows (exit \"into\", the default with menu). With a video or a draw module the app opens on the phone instead and shows it, and exit is \"away\" by default. image, with menu, is the middle app's icon: the user's logo or app icon, or an SVG you draw (a vector stays sharp as the picture goes into it); tile: \"glass\" (default) stands it in a tile of dark glass, \"full\" fills the tile, for a finished app icon. icon: one of the kit's own in its place. apps: the other icons, in order, filled up with more; icon and apps are named of "+DOCK_APPS.join(", ")+". tap: the beat the app is touched on (by default a beat after it stands upright). With \"into\" there is one phone and no caption. halftone: true prints it as a one-colour dot screen, without the hand. Use for a mobile app, a chat, a reel or a site on a phone, upright pictures above all. 4-8 beats without the hand, with it 6-10 beats.",
 "sample":{"type":"phone3d","beats":8},
 // The model and the hand's take at their public address, as every file a component needs beyond its code.
 "public":"https://motion-fab-share.b-cdn.net/components/phone3d",
@@ -2087,42 +2107,49 @@ validate(s){
 // The hand: a take kept as frames on a sheet with their matte, cells of one size (`cell`) each with its own place on the
 // take's picture (`plate`, `at`), the middle and the width of the phone's screen there (`screen`), how the phone lies in
 // every frame against where it ends (`moves`: to the right, down, turned, larger), and the frame it is upright from
-// (`settled`).
-"take":{"file":"hand.webp","frames":63,"settled":56,"cols":7,"rows":9,"cell":[1030,719],"plate":[1920,1080],"screen":[958.75,480.07,313.09],"at":[[1308,361],[1203,361],[1146,361],[1107,361],[1071,361],[1035,361],[1009,361],[986,361],[966,361],[942,361],[937,361],[933,361],[925,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[892,361],[888,361],[883,361],[873,361],[867,361],[853,361],[815,361],[804,361],[793,361],[725,361],[715,361],[704,361],[700,361],[696,361],[692,361],[692,361],[692,361],[692,361],[692,361],[693,361],[694,361],[698,361],[701,361],[702,361],[704,361],[706,361],[708,361],[709,361],[709,361],[708,361],[709,361],[708,361],[707,361]],"moves":[[-78.67,96.18,-1.2635,0.925],[-78.68,96.19,-1.2636,0.925],[-78.68,96.2,-1.2636,0.9249],[-78.68,96.22,-1.2636,0.9251],[-78.68,96.22,-1.2636,0.9253],[-78.68,96.18,-1.2636,0.9255],[-78.69,96.14,-1.2637,0.9256],[-78.7,96.12,-1.2637,0.9257],[-78.71,96.13,-1.2637,0.9259],[-78.69,96.14,-1.2637,0.926],[-78.67,96.15,-1.2638,0.926],[-78.67,96.15,-1.2639,0.9259],[-78.66,96.14,-1.264,0.9258],[-78.65,96.15,-1.264,0.9259],[-78.63,96.17,-1.2639,0.9261],[-78.64,96.17,-1.2639,0.9263],[-78.68,96.09,-1.264,0.9261],[-78.77,95.88,-1.2644,0.926],[-78.88,95.56,-1.2651,0.9259],[-79.0,95.23,-1.2658,0.926],[-79.09,95.07,-1.2663,0.926],[-79.13,95.09,-1.2669,0.9261],[-79.15,95.22,-1.2677,0.9264],[-79.09,95.34,-1.2676,0.9265],[-78.97,95.38,-1.2655,0.9263],[-78.77,95.26,-1.2608,0.9263],[-78.36,94.79,-1.2511,0.927],[-77.57,93.76,-1.2332,0.9289],[-76.45,92.18,-1.2064,0.9327],[-75.57,90.67,-1.1823,0.9365],[-74.71,88.91,-1.1574,0.9399],[-72.97,85.74,-1.1155,0.9441],[-69.83,80.62,-1.0503,0.9511],[-66.37,75.5,-0.9864,0.9593],[-62.9,71.05,-0.9303,0.9662],[-59.18,67.14,-0.8761,0.9692],[-54.08,62.13,-0.8003,0.9699],[-47.89,55.79,-0.7043,0.9725],[-40.99,48.12,-0.5945,0.9807],[-35.71,41.45,-0.5108,0.9896],[-31.85,36.16,-0.4535,0.9932],[-27.38,30.65,-0.3926,0.9929],[-21.19,23.8,-0.3089,0.9931],[-15.64,17.87,-0.2334,0.9965],[-12.01,14.07,-0.1846,0.9995],[-9.25,11.19,-0.1473,1.0003],[-6.83,8.35,-0.1096,1.0002],[-4.88,5.77,-0.0755,1.0008],[-3.28,3.65,-0.0474,1.0019],[-2.09,2.41,-0.0301,1.0023],[-1.11,1.58,-0.0187,1.0021],[-0.42,0.93,-0.0108,1.0019],[0.0,0.37,-0.0047,1.0015],[0.06,0.07,-0.0015,1.0007],[0.02,-0.01,-0.0004,1.0002],[0.0,-0.0,-0.0001,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0]]},
+// (`settled`). `tap`: a second take that begins and ends on the first one's last frame, the thumb touching the middle of
+// the screen (`touch`) and going back; its cells stand on one place.
+"take":{"file":"hand.webp","frames":63,"settled":56,"cols":7,"rows":9,"cell":[1030,719],"plate":[1920,1080],"screen":[958.75,480.07,313.09],"at":[[1308,361],[1203,361],[1146,361],[1107,361],[1071,361],[1035,361],[1009,361],[986,361],[966,361],[942,361],[937,361],[933,361],[925,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[890,361],[892,361],[888,361],[883,361],[873,361],[867,361],[853,361],[815,361],[804,361],[793,361],[725,361],[715,361],[704,361],[700,361],[696,361],[692,361],[692,361],[692,361],[692,361],[692,361],[693,361],[694,361],[698,361],[701,361],[702,361],[704,361],[706,361],[708,361],[709,361],[709,361],[708,361],[709,361],[708,361],[707,361]],"moves":[[-78.67,96.18,-1.2635,0.925],[-78.68,96.19,-1.2636,0.925],[-78.68,96.2,-1.2636,0.9249],[-78.68,96.22,-1.2636,0.9251],[-78.68,96.22,-1.2636,0.9253],[-78.68,96.18,-1.2636,0.9255],[-78.69,96.14,-1.2637,0.9256],[-78.7,96.12,-1.2637,0.9257],[-78.71,96.13,-1.2637,0.9259],[-78.69,96.14,-1.2637,0.926],[-78.67,96.15,-1.2638,0.926],[-78.67,96.15,-1.2639,0.9259],[-78.66,96.14,-1.264,0.9258],[-78.65,96.15,-1.264,0.9259],[-78.63,96.17,-1.2639,0.9261],[-78.64,96.17,-1.2639,0.9263],[-78.68,96.09,-1.264,0.9261],[-78.77,95.88,-1.2644,0.926],[-78.88,95.56,-1.2651,0.9259],[-79.0,95.23,-1.2658,0.926],[-79.09,95.07,-1.2663,0.926],[-79.13,95.09,-1.2669,0.9261],[-79.15,95.22,-1.2677,0.9264],[-79.09,95.34,-1.2676,0.9265],[-78.97,95.38,-1.2655,0.9263],[-78.77,95.26,-1.2608,0.9263],[-78.36,94.79,-1.2511,0.927],[-77.57,93.76,-1.2332,0.9289],[-76.45,92.18,-1.2064,0.9327],[-75.57,90.67,-1.1823,0.9365],[-74.71,88.91,-1.1574,0.9399],[-72.97,85.74,-1.1155,0.9441],[-69.83,80.62,-1.0503,0.9511],[-66.37,75.5,-0.9864,0.9593],[-62.9,71.05,-0.9303,0.9662],[-59.18,67.14,-0.8761,0.9692],[-54.08,62.13,-0.8003,0.9699],[-47.89,55.79,-0.7043,0.9725],[-40.99,48.12,-0.5945,0.9807],[-35.71,41.45,-0.5108,0.9896],[-31.85,36.16,-0.4535,0.9932],[-27.38,30.65,-0.3926,0.9929],[-21.19,23.8,-0.3089,0.9931],[-15.64,17.87,-0.2334,0.9965],[-12.01,14.07,-0.1846,0.9995],[-9.25,11.19,-0.1473,1.0003],[-6.83,8.35,-0.1096,1.0002],[-4.88,5.77,-0.0755,1.0008],[-3.28,3.65,-0.0474,1.0019],[-2.09,2.41,-0.0301,1.0023],[-1.11,1.58,-0.0187,1.0021],[-0.42,0.93,-0.0108,1.0019],[0.0,0.37,-0.0047,1.0015],[0.06,0.07,-0.0015,1.0007],[0.02,-0.01,-0.0004,1.0002],[0.0,-0.0,-0.0001,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0],[0.0,0.0,0.0,1.0]],
+"tap":{"file":"tap.webp","frames":57,"touch":25,"cols":7,"rows":9,"cell":[756,704],"at":[[701,376]],"moves":[[-0.0,0.0,0.0,1],[-0.02,0.02,0.0,1],[-0.06,0.07,0.0001,1],[-0.13,0.13,0.0005,1],[-0.3,0.06,0.001,1],[-0.75,-0.12,-0.0004,1],[-1.26,-0.18,-0.0038,1],[-1.56,-0.16,-0.0072,1],[-1.8,-0.27,-0.0101,1],[-2.0,-0.78,-0.0121,1],[-2.13,-1.5,-0.011,1],[-2.29,-1.92,-0.0071,1],[-2.51,-1.95,-0.0026,1],[-2.77,-1.82,0.0006,1],[-3.15,-1.46,0.0018,1],[-3.53,-0.9,0.0015,1],[-3.43,-0.53,0.0016,1],[-2.96,-0.39,0.0028,1],[-2.65,-0.27,0.0044,1],[-2.08,-0.16,0.0067,1],[-0.98,-0.06,0.0107,1],[0.11,-0.06,0.0151,1],[1.03,-0.2,0.019,1],[1.58,-0.34,0.0217,1],[1.58,-0.32,0.0222,1],[1.25,-0.13,0.0212,1],[0.65,0.24,0.02,1],[0.1,0.63,0.0192,1],[0.04,0.76,0.0187,1],[0.2,0.67,0.0175,1],[0.14,0.6,0.0159,1],[-0.31,0.48,0.0132,1],[-1.46,0.25,0.0073,1],[-3.49,0.29,-0.0032,1],[-5.8,0.69,-0.0153,1],[-7.2,0.99,-0.0222,1],[-7.66,1.09,-0.0243,1],[-7.81,1.19,-0.0256,1],[-7.61,1.19,-0.0252,1],[-7.03,1.07,-0.0226,1],[-6.56,1.0,-0.0197,1],[-6.28,1.02,-0.0177,1],[-6.08,1.05,-0.0161,1],[-5.81,1.02,-0.0139,1],[-5.41,0.95,-0.0109,1],[-5.13,0.93,-0.0088,1],[-5.01,0.96,-0.0078,1],[-4.92,0.98,-0.0072,1],[-4.58,0.95,-0.0068,1],[-3.92,0.87,-0.006,1],[-3.41,0.76,-0.0047,1],[-3.0,0.67,-0.0037,1],[-2.17,0.53,-0.0029,1],[-1.27,0.31,-0.0017,1],[-0.62,0.14,-0.0006,1],[-0.17,0.04,-0.0001,1],[-0.0,0.0,-0.0,1]]}},
 // How many phones there are: one for each picture of the list.
 "count":function count(s){return Math.max(1,Math.min(3,Array.isArray(s.images)?s.images.length:1));},
 "handFor":function handFor(s){return s.hand!==false&&!s.halftone&&this.count(s)===1&&!(s.beats<5)?this.take:null;},
-"exitFor":function exitFor(s){return s.exit??(this.handFor(s)?'away':'hold');},
+"exitFor":function exitFor(s){return s.exit??(this.menuFor(s)&&!s.video&&!s.draw?'into':this.handFor(s)?'away':'hold');},
+// The home screen on its screen: asked for, or said by its apps.
+"menuFor":function menuFor(s){return (s.menu??(s.apps!==undefined||s.icon!==undefined||s.tap!==undefined))?true:null;},
 // It faces the viewer on a beat (`land`): the hand comes at `start` and has turned it upright by then, or it has turned
 // round by itself; the other phones come out round that moment. Then it leaves until the scene ends (`leave`), or the
 // picture goes into the screen until the scene ends or the film's own beat.
 "times":function times(s,len,beat){
-      const hand=this.handFor(s),exit=this.exitFor(s),into=exit==='into';
+      const hand=this.handFor(s),exit=this.exitFor(s),into=exit==='into',menu=this.menuFor(s);
       const b=beat>0?beat:len/5,full=Math.min(len,Number.isFinite(s.full)?s.full*b:len-Math.min(.06,b*.1));
       const leaves=Math.min(len*.3,b*Math.max(1,Math.round(.85/b))),leave=exit==='away'?len-leaves:len,until=into?full-.4:exit==='away'?leave:len*.85;
-      const [want,least]=hand?[2.1,1.5]:[1.5,.9];
-      const land=Number.isFinite(s.land)?Math.min(s.land*b,until-.1):onBeat(Math.min(want,until*.7,Math.max(least,until*.6)),beat,until*.8);
+      const [want,least]=hand?menu?[1.6,1.4]:[2.1,1.5]:[1.5,.9],through=menu&&into&&!s.video&&!s.draw,by=menu?Math.max(until*.5,until-(hand?1.6:1.1)):until;
+      const land=Number.isFinite(s.land)?Math.min(s.land*b,by-.1):onBeat(Math.min(want,by*(menu?1:.7),Math.max(least,until*.6)),beat,by*(menu?1:.8));
+      const last=into?full:until,rest=into?through?hand?1.4:1.2:1:hand?.9:.6,lead=hand?.85:.5;
+      const tap=Math.max(Math.min(land+.3,last-.45),Number.isFinite(s.tap)?Math.min(s.tap*b,last-.45):onBeat(Math.max(Math.min(land+lead,last-rest),through?last-rest:0),beat/2,last-rest*.7)),opened=Math.min(tap+.6,into?full-.35:until);
       const come=b*Math.max(1,Math.round(2/b)),start=!hand?0:come<land?land-come:land*.06,spread=Math.max(0,land-.42);
-      return {start,land,spread,spreadFor:Math.min(.85,Math.max(.4,len-spread-.1)),leave,gone:leave+leaves,go:Math.max(land-.04,full-1.25),full};
+      return {start,land,spread,spreadFor:Math.min(.85,Math.max(.4,len-spread-.1)),leave,gone:leave+leaves,go:Math.max(through?tap+(hand?.2:.06):menu?opened-.15:land-.04,full-1.25),full,tap,opened};
     },
+"videoFrom":function videoFrom(s,len,beat){return this.menuFor(s)?this.times(s,len,beat).tap:0;},
 "validateMedia":function(s){return [...screenPaths(s),...(s.images===undefined?[]:registryMediaProblems(s.images))];},
 "validate":function validate(s){
-      const errors=[...this.validateMedia(s),...screenProblems(s),...deviceProblems(s)],hand=this.handFor(s);
-      if(s.images!==undefined&&(s.image!==undefined||s.video!==undefined||s.draw!==undefined||s.dock))errors.push('images: one phone for each picture; give them, or one image, video, draw or dock');
+      const errors=[...this.validateMedia(s),...screenProblems(this.menuFor(s)?{...s,image:undefined}:s),...menuProblems(s,this.menuFor(s),this.exitFor(s)==='into')],hand=this.handFor(s);
+      if(s.images!==undefined&&(s.image!==undefined||s.video!==undefined||s.draw!==undefined||this.menuFor(s)))errors.push('images: one phone for each picture; give them, or one image, video, draw or menu');
       if(s.hand===true&&!hand)errors.push('hand: it holds one phone in a scene of 5 beats or more; give one picture and no halftone');
-      if(s.exit==='into'&&this.count(s)>1)errors.push('exit "into": one phone; give one picture');
-      if(s.exit==='into'&&s.caption!==undefined)errors.push('exit "into": the picture goes into the screen; give no caption');
-      if(s.halftone&&s.exit==='into')errors.push('halftone: not with exit "into"');
+      if(this.exitFor(s)==='into'&&this.count(s)>1)errors.push('exit "into": one phone; give one picture');
+      if(this.exitFor(s)==='into'&&s.caption!==undefined)errors.push('exit "into": the picture goes into the screen; give no caption');
+      if(s.halftone&&this.exitFor(s)==='into')errors.push('halftone: not with exit "into"');
       if(Number.isFinite(s.beats)&&(s.beats<3||s.beats>14))errors.push('beats: 3 to 14');
       if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-1)errors.push(`land: ${s.land}; at least a beat before the scene's end (${s.beats} beats)`);
+      if(this.menuFor(s)&&Number.isFinite(s.beats)&&s.beats<6)errors.push('menu: 6 beats or more');
+      if(Number.isFinite(s.tap)&&Number.isFinite(s.land)&&s.tap<s.land)errors.push(`tap: ${s.tap}; once it stands upright (land: ${s.land})`);
+      if(Number.isFinite(s.tap)&&Number.isFinite(s.beats)&&s.tap>s.beats-1.5)errors.push(`tap: ${s.tap}; at least a beat and a half before the scene's end (${s.beats} beats)`);
       if(Number.isFinite(s.land)&&Number.isFinite(s.full)&&s.full<s.land+.5)errors.push(`full: ${s.full}; at least half a beat after land (${s.land})`);
       return errors;
     },
-"pair":devicePair,
-"note":deviceNote,
-"groundOf":deviceGround,
-"still":deviceStill,
-"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat),exit=this.exitFor(s);cue(t.start,'whoosh',.35);cue(t.land,'pop',.4);if(exit==='into')cue(t.go,'whoosh',.35);if(exit==='away')cue(t.leave,'whoosh',.35);}}
+"still":function still(s){return this.exitFor(s)==='into';},
+"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat),exit=this.exitFor(s);cue(t.start,'whoosh',.35);cue(t.land,'pop',.4);if(this.menuFor(s)){cue(t.tap,'click',.55);cue(t.tap+.08,'whoosh',.3);}if(exit==='into')cue(t.go,'whoosh',.35);if(exit==='away')cue(t.leave,'whoosh',.35);}}
 ,"ipad3d":{
 "opener":true,
 // A real tablet, a model from a file (SOURCE.json): a hand brings it in

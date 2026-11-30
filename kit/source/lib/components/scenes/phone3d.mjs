@@ -6,13 +6,15 @@
 // frame as it lay in the take (metadata `take`). With nobody seen it turns
 // round from its back instead and faces the viewer on the same beat; two more
 // may come out from behind it. Its screen shows the film's pictures, a video, a
-// drawing of the film's own or a dock. The model and the hand are loaded from
+// drawing of the film's own, or a home screen from which an app opens
+// (phone-menu.mjs). The model and the hand are loaded from
 // our public address (metadata `public`, SOURCE.json). Every frame is a pure
 // function of the scene's clock (metadata `times`).
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
-import {coverOf, dockOnScreen, goInto, groundUnder, screenFace, screenPlane, wallpaper} from './device-screen.mjs';
+import {POINTS, drawOver, heroOf, menuOf, phoneMenu} from '../phone-menu.mjs';
+import {coverOf, goInto, groundUnder, screenFace, screenPlane, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The phone's long side in the scene's units, and its screen's width by its height.
@@ -106,12 +108,12 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   const camera = new THREE.PerspectiveCamera(FOV, W / H, .02, 200), tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2)), ratio = W / H;
 
   const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
-  const [sw, sh] = [662, 1436], single = s.image && !s.dock ? K.images[s.image] : null;
+  const [sw, sh] = [662, 1436], menu = definition.menuFor(s), single = s.image && !menu ? K.images[s.image] : null;
   const flat = map => { if (map) map.flipY = false; return map; };
   const screens = Array.from({length: n}, (_, i) => {
     // The first stands in the middle.
     const picture = pictures.length ? pictures[i % pictures.length] : single;
-    const map = flat(picture ? imageTexture(K, picture, SCREEN_ASPECT) : i === 0 && (s.video || s.draw || s.dock) ? null : wallpaper(colours.length ? colours : [fg], bg === 'sky' ? '#0b0d14' : bg, sw, sh));
+    const map = flat(picture ? imageTexture(K, picture, SCREEN_ASPECT) : i === 0 && (s.video || s.draw || menu) ? null : wallpaper(colours.length ? colours : [fg], bg === 'sky' ? '#0b0d14' : bg, sw, sh));
     return new THREE.MeshBasicMaterial({map, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide});
   });
   const lit = screens[0];
@@ -121,10 +123,18 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   };
   // A video that fills the frame in the end is taken as large as the frame.
   const grown = into ? Math.max(1, coverOf(W, H, SCREEN_ASPECT).width / sw) : 1;
-  if (s.video) K.defer(K.videoSource(0, Math.round(sw * grown), Math.round(sh * grown)).then(video => shown(video.element)));
-  let drawn = null;
-  if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: sw, height: sh, len, seen: t.land}).then(screen => { drawn = screen; shown(screen.element); }));
-  const dock = s.dock ? dockOnScreen({K, s, W, H, aspect: SCREEN_ASPECT, bg, material: lit}) : null;
+  // What a home screen's app shows, or the screen itself.
+  let drawn = null, home = null, content = null;
+  const given = element => { if (menu) content = element; else shown(element); };
+  if (s.video) K.defer(K.videoSource(0, Math.round(sw * grown), Math.round(sh * grown)).then(video => given(video.element)));
+  if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: sw, height: sh, len, seen: menu ? t.tap : t.land}).then(screen => { drawn = screen; given(screen.element); }));
+  let face = null, leaf = null;
+  if (menu) K.defer(phoneMenu({doc: cam.ownerDocument, aspect: SCREEN_ASPECT, ...menuOf(s), image: s.image ? K.images[s.image] : null, tile: s.tile, colours, font: K.fontFamily}).then(made => {
+    home = made;
+    face = cam.ownerDocument.createElement('canvas');
+    face.width = sw * 2; face.height = sh * 2;
+    shown(face);
+  }));
 
   // carried: the phone and the hand, moved as one.
   const carried = new THREE.Group();
@@ -134,17 +144,32 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
     carried.add(group);
     return {group, side};
   });
-  let size = null, pane = null, glasses = [], under = null, glove = null, unit = 1;
-  if (take) K.defer(new THREE.TextureLoader().loadAsync(`${definition.public}/${take.file}`).then(texture => {
-    const [w, h] = take.cell;
-    texture.colorSpace = THREE.SRGBColorSpace;
-    // Half a pixel in from the frame's edges, so its neighbour on the sheet is never seen.
-    texture.repeat.set((1 - 1 / w) / take.cols, (1 - 1 / h) / take.rows);
-    texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter;
-    glove = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: texture, transparent: true, toneMapped: false, depthTest: false, depthWrite: false, color: new THREE.Color().setScalar(HAND)}));
-    glove.renderOrder = 999; glove.frustumCulled = false;
-    carried.add(glove);
-  }));
+  let size = null, pane = null, glasses = [], under = null, hand = null, unit = 1;
+  // A sheet of the hand's frames: the frame that is shown, in the plane of the screen, where the take has it.
+  const gloves = take ? [take, ...(menu ? [{...take.tap, screen: take.screen}] : [])].map(sheet => {
+    const glove = {sheet, mesh: null, seen: 0};
+    K.defer(new THREE.TextureLoader().loadAsync(`${definition.public}/${sheet.file}`).then(texture => {
+      const [w, h] = sheet.cell;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      // Half a pixel in from the frame's edges, so its neighbour on the sheet is never seen.
+      texture.repeat.set((1 - 1 / w) / sheet.cols, (1 - 1 / h) / sheet.rows);
+      texture.generateMipmaps = false; texture.minFilter = THREE.LinearFilter;
+      glove.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: texture, transparent: true, toneMapped: false, depthTest: false, depthWrite: false, color: new THREE.Color().setScalar(HAND)}));
+      glove.mesh.renderOrder = 999; glove.mesh.frustumCulled = false;
+      carried.add(glove.mesh);
+    }));
+    return glove;
+  }) : [];
+  const gloveAt = ({sheet, mesh}, frame, visible) => {
+    if (!mesh) return;
+    mesh.visible = visible;
+    if (!visible) return;
+    const [w, h] = sheet.cell, [x, y] = sheet.at[frame] ?? sheet.at[0], [cx, cy] = sheet.screen;
+    mesh.scale.setScalar(unit);
+    mesh.position.set((x + w / 2 - cx) * unit, -(y + h / 2 - cy) * unit, size.d / 2);
+    mesh.material.map.offset.set((frame % sheet.cols + .5 / w) / sheet.cols, 1 - (Math.floor(frame / sheet.cols) + 1 - .5 / h) / sheet.rows);
+    hand = {sheet, mesh, frame};
+  };
   K.defer(modelAt(`${definition.public}/${definition.model}`).then(source => {
     phones.forEach(({group}, i) => {
       const model = source.clone(true);
@@ -178,11 +203,16 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
 
   const stage = K.el('div', '', cam);
   K.set(stage, {position: 'absolute', inset: '0'});
-  stage.dataset.phone3d = s.dock ? 'dock' : s.draw ? 'draw' : s.video ? 'video' : pictures.length || single ? 'image' : 'wallpaper';
+  stage.dataset.phone3d = menu ? 'menu' : s.draw ? 'draw' : s.video ? 'video' : pictures.length || single ? 'image' : 'wallpaper';
   if (take) stage.dataset.phone3dHand = take.file;
   // A dot screen is printed on the film's own ground.
   if (!s.halftone) groundUnder(K, stage);
   const paint = output3d(K, stage, s.halftone ? accent : null);
+  if (menu) {
+    leaf = K.el('canvas', '', stage);
+    leaf.width = Math.round(W * (K.previewScale ?? 1)); leaf.height = Math.round(H * (K.previewScale ?? 1));
+    K.set(leaf, {position: 'absolute', left: '0', top: '0', width: K.px(W), height: K.px(H), visibility: 'hidden'});
+  }
   let glyphs = [];
   if (s.caption) {
     const line = K.el('div', 'display', stage);
@@ -193,20 +223,56 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
     K.design.fitSize(line, beside ? W * BESIDE.wide : W * .86, K.design.type('sceneTitle').lineHeight * 3, 'sceneTitle');
   }
   const look = new THREE.Vector3();
+  // Through the middle app's icon: how much nearer than the whole screen the picture ends, the icon larger than the frame.
+  const through = menu && into && !s.video && !s.draw;
+  const tallest = POINTS / SCREEN_ASPECT, cover = coverOf(W, H, SCREEN_ASPECT).width;
+  const nearer = through ? Math.hypot(W, H) * 1.7 / (heroOf(tallest).side / POINTS * cover) : 1;
   // What its screen shows at this moment, the camera in its place.
+  const corners = new THREE.Vector3();
   const shows = l => {
-    if (lit.map?.isCanvasTexture && s.video) lit.map.needsUpdate = true;
-    if (drawn?.at(l)) lit.map.needsUpdate = true;
+    if (lit.map?.isCanvasTexture && (s.video || menu)) lit.map.needsUpdate = true;
+    if (drawn?.at(l) && lit.map) lit.map.needsUpdate = true;
+    const x = into ? span(l, t.go, t.full - t.go) : 0, state = home ? {
+      // Nobody's thumb: a spot of light.
+      touch: take ? 0 : soft(span(l, t.tap - .26, .16)) * (1 - soft(span(l, t.tap, .2))), press: soft(span(l, t.tap - .12, .12)) * (1 - soft(span(l, t.tap + .04, .2))),
+      opened: span(l, t.tap, t.opened - t.tap), dive: through ? x : 0, content,
+    } : null;
+    if (home) {
+      const g = face.getContext('2d', {alpha: false});
+      g.setTransform(2 * sw / POINTS, 0, 0, 2 * sh / tallest, 0, 0);
+      home(g, {...state, dive: 0});
+    }
     if (into) {
-      const gone = goInto(camera, pane, {W, H, x: span(l, t.go, t.full - t.go)});
+      const gone = goInto(camera, pane, {W, H, x, nearer});
       // Near the screen there is nothing left for the glass to reflect: the picture is the film's own.
-      glasses[0].opacity = 1 - soft(gone);
-      dock?.(gone);
-    } else dock?.(0);
+      glasses[0].opacity = through ? 1 - soft(span(l, t.go - .3, .3)) : 1 - soft(gone);
+    }
     paint(scene, camera);
+    if (!through) return;
+    // The icon is gone into sharp: the screen is drawn in the frame itself, where the phone's screen stands in it.
+    leaf.style.visibility = x > 0 ? 'visible' : 'hidden';
+    if (x <= 0 || !home) return;
+    camera.updateMatrixWorld(); pane.mesh.updateWorldMatrix(true, false);
+    const at = local => { corners.copy(local).applyMatrix4(pane.mesh.matrixWorld).project(camera); return [(corners.x + 1) / 2 * W, (1 - corners.y) / 2 * H]; };
+    const corner = at(pane.corner), right = at(pane.corner.clone().add(pane.right)), down = at(pane.corner.clone().add(pane.down)), g = leaf.getContext('2d'), k = leaf.width / W;
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.clearRect(0, 0, W, H);
+    drawOver(g, home, SCREEN_ASPECT, {corner, right: [right[0] - corner[0], right[1] - corner[1]], down: [down[0] - corner[0], down[1] - corner[1]]}, state);
+    // The hand stays over it.
+    if (!hand?.mesh.visible) return;
+    const {sheet, mesh, frame} = hand, [w, h] = sheet.cell;
+    const put = ([px, py]) => { corners.set(px, py, 0).applyMatrix4(mesh.matrixWorld).project(camera); return [(corners.x + 1) / 2 * W, (1 - corners.y) / 2 * H]; };
+    mesh.updateWorldMatrix(true, false);
+    const a = put([-w / 2, h / 2]), b = put([w / 2, h / 2]), c = put([-w / 2, -h / 2]);
+    g.save();
+    g.transform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (c[0] - a[0]) / h, (c[1] - a[1]) / h, a[0], a[1]);
+    // As dark as it is under the scene's light (HAND is a linear share).
+    g.filter = `brightness(${(HAND ** (1 / 2.2)).toFixed(4)})`;
+    g.drawImage(mesh.material.map.image, frame % sheet.cols * w + .5, Math.floor(frame / sheet.cols) * h + .5, w - 1, h - 1, 0, 0, w, h);
+    g.restore();
   };
   // It never stands quite still once it faces the viewer, and stands still before the picture goes into it.
-  const aliveAt = l => soft(span(l, t.land - .1, .9)) * (into ? 1 - soft(span(l, t.go - .3, .5)) : 1);
+  const aliveAt = l => soft(span(l, t.land - .1, .9)) * (into ? 1 - soft(span(l, t.go - .5, .5)) : 1);
   // Going down out of the frame, from 0 to 1.
   const awayAt = l => inOut(span(l, t.leave, t.gone - t.leave));
 
@@ -233,19 +299,18 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   // In the hand: frame by frame as the take has it, until it is upright; then the take's last frames and a slow sway.
   const inHand = l => {
     const frame = Math.min(take.frames - 1, l < t.land ? Math.max(0, (l - t.start) / (t.land - t.start)) * take.settled : take.settled + (l - t.land) * 30);
-    const i = Math.floor(frame), k = frame - i, next = take.moves[Math.min(take.frames - 1, i + 1)];
-    const [dx, dy, turn, larger] = take.moves[i].map((v, at) => v + (next[at] - v) * k), {group} = phones[0];
+    // Then the thumb taps: that take begins and ends on the hand as the first one leaves it.
+    const tapping = gloves[1]?.sheet, lead = tapping ? Math.min(tapping.touch / 30, t.tap - t.land) : 0;
+    const tapFrame = !tapping ? 0 : l < t.tap ? (1 - (t.tap - l) / Math.max(.01, lead)) * tapping.touch : tapping.touch + (l - t.tap) * 30, taps = tapFrame > 0 && tapFrame < (tapping?.frames ?? 0) - 1;
+    // The phone lies in the hand as that take has it, between two frames too.
+    const lies = (sheet, at) => { const i = Math.floor(at), next = sheet.moves[Math.min(sheet.frames - 1, i + 1)]; return sheet.moves[i].map((v, n) => v + (next[n] - v) * (at - i)); };
+    const [dx, dy, turn, larger] = taps ? lies(tapping, tapFrame) : lies(take, frame), {group} = phones[0];
     group.position.set(dx * unit, -dy * unit, 0);
     group.rotation.z = -turn;
     group.scale.setScalar(larger);
     const [cx, cy] = take.screen, [pw, ph] = take.plate, seen = Math.round(frame);
-    if (glove) {
-      const [w, h] = take.cell, [x, y] = take.at[seen];
-      glove.visible = l >= t.start;
-      glove.scale.setScalar(unit);
-      glove.position.set((x + w / 2 - cx) * unit, -(y + h / 2 - cy) * unit, size.d / 2);
-      glove.material.map.offset.set((seen % take.cols + .5 / w) / take.cols, 1 - (Math.floor(seen / take.cols) + 1 - .5 / h) / take.rows);
-    }
+    gloveAt(gloves[0], seen, l >= t.start && !taps);
+    if (tapping) gloveAt(gloves[1], Math.round(Math.max(0, taps ? tapFrame : 0)), taps);
     // Held, it is as tall as the frame lets it be; lying, it is never wider than a narrow frame, and grows as it turns.
     const up = inOut(span(l, t.start + (t.land - t.start) * .45, (t.land - t.start) * .5));
     const lying = take.moves[0][3] * Math.abs(Math.sin(take.moves[0][2])) * size.h + size.w * .25;
