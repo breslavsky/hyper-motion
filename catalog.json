@@ -683,7 +683,7 @@
         "components/drawn-screen.mjs": "00e52d960dd345c912d1be950aa8613b092888212b23c1280ab19d7a88dc35e3",
         "components/fit.mjs": "fd6c695bde168dcd6a9a08b23bcb1a03f4e72a6ad9f363cbca934297b7c30e28",
         "components/folders.json": "803c167b42947a4feee660206420f5eef1d0eefff10861fcf73e304e12a02525",
-        "components/glass/background.mjs": "05e9eab049607eab420d12200870392cf876997d805f3c98e27af732b2f5e350",
+        "components/glass/background.mjs": "b4a17a783585bddde8509c8c738abad406d790dc90d37eb839fee14185bd8cb4",
         "components/glass/components.mjs": "1cafcc412e0bc4142c710fd576c59ff50cf29c11935a1bb00630dc8e9a5c15f6",
         "components/glass/controls.mjs": "03f1b0ac53f3c67b032ea0c4ceec955929a151348094e6e5814ada65ccdb0e8d",
         "components/glass/geometry.mjs": "2965136f62a921f52928d7e1e66918684a4dafec4516e811113ecf46d1e536cb",

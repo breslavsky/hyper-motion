@@ -29,6 +29,10 @@ export async function loadGlassBackground(context,id){
 // own shape instead (its longer side the longer of the two) and nothing is cut,
 // for a scene that crops the picture itself, to one box and then to another. `inputId` names the <video> the film's
 // page declares for it (build.cjs), which is what HyperFrames decodes offline.
+// A video is asked for a little past the film's moment. A moment of the film is most often the very border of
+// two frames of the video, and a number a hair short of it shows the frame before: a frame seen twice, the next
+// never. A scene's start is written to a ten thousandth of a second; the same lead as HyperFrames' own, that long.
+const LEAD=1e-4;
 export async function loadVideoSource(context,{path,inputId,width,height,whole=false,label='Scene video'}){
   const {K,stage,options}=context;
   const doc=stage.ownerDocument;
@@ -96,7 +100,7 @@ export async function loadVideoSource(context,{path,inputId,width,height,whole=f
   }
   function seek(time){
     if(abort.signal.aborted||injectedFrame()||held)return;
-    wanted=time%decoder.duration;
+    wanted=(time+LEAD)%decoder.duration;
     if(pending||painted===wanted)return;
     pending=decode().finally(()=>{pending=null;});
     K.waitFrame(pending);
