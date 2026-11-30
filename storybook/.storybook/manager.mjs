@@ -3,15 +3,17 @@ import {create} from 'storybook/theming';
 import {isSceneName, words} from '../src/names.mjs';
 
 addons.setConfig({
-  // The sidebar shows a scene's or a family's name as words (src/names.mjs).
-  sidebar: {renderLabel: item => ['component', 'group'].includes(item.type) && isSceneName(item.name) ? words(item.name) : item.name},
+  // The sidebar shows a scene's or a family's name as words (src/names.mjs). Its sections are closed
+  // until they are opened; the one with the page on screen opens by itself.
+  sidebar: {collapsedRoots: ['glass', 'rides', 'b-rolls', '3d', 'kinetic-text', 'pure-kinetic'], renderLabel: item => ['component', 'group'].includes(item.type) && isSceneName(item.name) ? words(item.name) : item.name},
   theme: create({base: 'light', brandTitle: 'Hyper Motion', brandUrl: './', brandTarget: '_self'}),
   panelPosition: 'bottom',
   layoutCustomisations: {
     // A sequence and the first page have no controls to show.
-    showPanel: ({storyId}, current) => storyId?.startsWith('pure-kinetic-sequences-') || storyId?.startsWith('hyper-motion-') ? false : current,
-    // The first page is a page, not a component: it has no format, brandbook or material to choose.
-    showToolbar: ({storyId}, current) => storyId?.startsWith('hyper-motion-') ? false : current,
+    showPanel: ({storyId}, current) => storyId?.startsWith('pure-kinetic-sequences-') || /^(hyper-motion|music)-/.test(storyId ?? '') ? false : current,
+    // The first page is a page, not a component, and the film of Music is as it was made: neither has a
+    // format, brandbook or material to choose.
+    showToolbar: ({storyId}, current) => /^(hyper-motion|music)-/.test(storyId ?? '') ? false : current,
   },
 });
 

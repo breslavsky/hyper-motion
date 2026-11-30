@@ -1,5 +1,5 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
-import metadata from '../../metadata.mjs';
+import metadata from '../metadata.mjs';
 /**
  * Comic Glitch Text: a paragraph that glitches in word by word through comic
  * panels, torn colour slices and print misregistration. Ported from Pixel UI's
@@ -54,7 +54,7 @@ export const comicFx = (word, frame, t) => {
 export const factory = ({ p, cam, fg, K }) => {
 	const { el, set, px, glyphText } = K;
 	const s = p.scene;
-	const t = metadata.comic.times(s, p.ldur ?? p.dur, p.beatLen);
+	const t = metadata["kinetic-comic-words"].times(s, p.ldur ?? p.dur, p.beatLen);
 	const wrap = el("div", "center", cam);
 	const line = el("div", "bold", wrap);
 	set(line, { color: fg, textAlign: "left", position: "relative", maxWidth: px(K.safe.w * 0.9) });

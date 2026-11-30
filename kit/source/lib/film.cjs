@@ -726,7 +726,11 @@ const notes = (film) => {
 	const types = scenes.map((s) => s.type);
 	const out = [];
 	if (!OPENERS.has(types[0])) out.push(`Scene 1 (${types[0]}) is a weak opener: open with a hook that moves or asks in the first second: one of the scenes the guide marks as opening a film.`);
-	if (types[types.length - 1] !== "endcard") out.push("The film should end on an endcard.");
+	const edges = (type) => OWN[type]?.edges === true, end = types.length - 1;
+	if (types[end] !== "endcard" && !edges(types[end])) out.push("The film should end on an endcard.");
+	// An intro or an outro in the middle of a film is neither.
+	types.forEach((type, i) => { if (edges(type) && i > 0 && i < end && !(i === end - 1 && types[end] === "endcard")) out.push(`Scene ${i + 1} (${type}) is an intro or an outro: make it the film's first scene, its last, or the one before the endcard.`); });
+	if (types.filter(edges).length > 1) out.push(`${types.filter(edges).join(", ")}: one intro or outro of this kind is enough.`);
 	// A film longer than what is left of its own track ends in silence.
 	const own = trackOf(film);
 	if (own?.seconds) {
@@ -1105,7 +1109,7 @@ const changed = (film, change) => {
 	return { film: next, said: said.length ? said.join(", ") : "the brand's colours" };
 };
 
-module.exports = { BUNDLED_FONTS, problems, notes, review, pictures, videos, planOf, summary, soundMark, fitted, book, paletteOf, brandOf, changed, emojiOf, layOf, TRACKS, OPENERS, SIGNATURE };
+module.exports = { BUNDLED_FONTS, problems, notes, review, pictures, videos, planOf, wallExamples, summary, soundMark, fitted, book, paletteOf, brandOf, changed, emojiOf, layOf, TRACKS, OPENERS, SIGNATURE };
 
 if (require.main === module) {
 	const [command = "fit", file = path.join(SOURCE, "film.json")] = process.argv.slice(2);

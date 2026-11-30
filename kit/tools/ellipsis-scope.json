@@ -1574,8 +1574,8 @@
       }
     },
     {
-      "type": "comic",
-      "file": "source/lib/components/scenes/sentences/comic.mjs",
+      "type": "kinetic-comic-words",
+      "file": "source/lib/components/scenes/kinetic-comic-words.mjs",
       "renderMode": "dom",
       "policy": "preserved",
       "singleLine": [],
@@ -1613,6 +1613,20 @@
           "text"
         ],
         "reason": "One short line of one to four words, fitted to its width in one piece: every letter is a plane on the ring, so none can be cut."
+      }
+    },
+    {
+      "type": "kinetic-craft-words",
+      "file": "source/lib/components/scenes/kinetic-craft-words.mjs",
+      "renderMode": "canvas",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "text"
+        ],
+        "reason": "One short line of one to four words, wrapped between words and fitted whole: every letter is drawn by its own craft, so none can be cut."
       }
     },
     {

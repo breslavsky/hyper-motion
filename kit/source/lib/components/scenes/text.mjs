@@ -1,7 +1,9 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
 import metadata from '../metadata.mjs';
 import {swift} from './_shared/ease.mjs';
-const sceneFactories = {};
+import {factory as craft} from './kinetic-craft-words.mjs';
+import {factory as comic} from './kinetic-comic-words.mjs';
+const sceneFactories = {"kinetic-comic-words": comic, "kinetic-craft-words": craft};
 // Every move speeds up and then slows down. `inOut` is even; `swift` gets up to speed in its first part and
 // takes the rest of its time to stop.
 const inOut = (k) => k * k * (3 - 2 * k);
@@ -30,7 +32,8 @@ const kineticSign = (K, palette, accent, em) => {
  * are out of place are selected (they take the other light and lift off the
  * line), carried over the rest behind a caret and dropped where
  * they belong; then, with a picture or a video, a strip of that clip grows
- * out of a caret between the words, and the words leave to the sides. Ours, after one move of Apple's
+ * out of a caret between the words, and the words leave to the sides. The clip can also be drawn by a
+ * module of the film's own (`draw`). Ours, after one move of Apple's
  * Creator Studio film (SOURCE.json). Every frame comes from the scene's time
  * alone: the two orders are measured once, and the words move between them.
  */
@@ -41,7 +44,7 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 	const length = p.ldur ?? p.dur;
 	const t = def.times(s, length, p.beatLen);
 	const { moved, rest, first } = def.parts(s);
-	const hasClip = Boolean(s.image || s.video);
+	const hasClip = def.clip(s);
 	const smooth = inOut;
 	const at = (from, to, l) => clamp((l - from) / Math.max(1e-6, to - from), 0, 1);
 
@@ -129,11 +132,16 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 			K.defer(im.decode ? im.decode().then(() => paint(im)).catch(() => {}) : Promise.resolve());
 		}
 	}
-	let video = null, still = null;
+	let video = null, still = null, drawn = null;
 	// The video whole, in its own shape: the scene crops it itself, to a frame of the strip and, handed over,
 	// to the place it goes to, so it is asked for as large as it will be shown.
 	const large = s.to ? Math.max(s.to.w * W, s.to.h * K.H) : stripW * sharp / 2;
 	if (s.video) K.defer(K.videoSource(0, large, large, { whole: true }).then((source) => { video = source.element; }));
+	// Drawn by the film's own module, in the shape of the place it goes to, from the moment the line opens.
+	if (s.draw) {
+		const [dw, dh] = s.to ? [s.to.w * W, s.to.h * K.H] : [1280, 720];
+		K.defer(K.drawnScreen({ path: s.draw, width: Math.round(dw), height: Math.round(dh), len: length - t.open, seen: t.placed - t.open }).then((screen) => { drawn = screen; }));
+	}
 
 	// Handing the clip over: with `to` the scene ends with the clip standing in that part of the frame, as one
 	// picture, for what follows to take it up there. The picture is never bent to fit: it is cropped.
@@ -210,7 +218,8 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 			const lightsRound = `conic-gradient(from ${turn}deg, ${lights[0]}, ${lights[1]}, #fff 52%, ${lights[1]}, ${lights[0]})`;
 			for (const [node, grow] of [[ring, edge], [halo, edge * 2.2]]) set(node, { left: px(between - wide / 2 - grow), top: px((high - tall) / 2 - grow), width: px(wide + 2 * grow), height: px(tall + 2 * grow),
 				borderRadius: px(em * 0.12 + grow), background: lightsRound, opacity: opened > 0.001 ? (node === halo ? "0.9" : "1") : "0" });
-			if (video && opened > 0.001 && !(out && leaving > 0)) paint(video);
+			if (drawn) drawn.at(l - t.open);
+			if ((video || drawn) && opened > 0.001 && !(out && leaving > 0)) paint(video ?? drawn.element);
 			if (out) {
 				const on = leaving > 0;
 				out.style.display = on ? "block" : "none";
@@ -228,7 +237,7 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 					set(out, { left: px(mix(from.x, to.x) - w / 2), top: px(mix(from.y, to.y) - h / 2), width: px(w), height: px(h), borderRadius: px(em * 0.12 * k0 * (1 - gone)) });
 					const cw = Math.max(2, Math.round(w)), ch = Math.max(2, Math.round(h));
 					if (outCanvas.width !== cw || outCanvas.height !== ch) { outCanvas.width = cw; outCanvas.height = ch; }
-					const g = outCanvas.getContext("2d"), source = video ?? still;
+					const g = outCanvas.getContext("2d"), source = video ?? drawn?.element ?? still;
 					g.fillStyle = "#101a33"; g.fillRect(0, 0, cw, ch);
 					// The band of sound goes down out of the window; the frames widen from a quarter of it to all of it,
 					// the second of them coming to the middle.

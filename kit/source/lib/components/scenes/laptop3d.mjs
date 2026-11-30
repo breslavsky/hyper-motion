@@ -22,7 +22,6 @@ export const GROUND = 'radial-gradient(70% 90% at 82% 38%, rgba(91,91,255,.2), r
 const FILL = [.84, .8];
 
 const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-const out = x => 1 - (1 - x) ** 3;
 const span = (t, at, d) => Math.min(1, Math.max(0, (t - at) / d));
 
 // One model for every laptop on a page: parsed once, cloned per scene.
@@ -117,7 +116,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw ? null : wallpaper(colours.length ? colours : [fg], bg);
     // The screen's own coordinates run from its top, as a picture's rows do.
     if (texture) texture.flipY = false;
-    const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
+    const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
     if (s.video) K.defer(K.videoSource(0, 1280, 800).then(video => {
       lit.map = new THREE.CanvasTexture(video.element);
       lit.map.colorSpace = THREE.SRGBColorSpace;
@@ -125,7 +124,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
       lit.needsUpdate = true;
     }));
     let drawn = null;
-    if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: 1280, height: 800, len: len - t.wake}).then(screen => {
+    if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: 1280, height: 800, len: len - t.open, seen: t.seen - t.open}).then(screen => {
       drawn = screen;
       lit.map = new THREE.CanvasTexture(screen.element);
       lit.map.colorSpace = THREE.SRGBColorSpace;
@@ -211,10 +210,9 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
       const lifted = angles[i] + ((angles[Math.min(angles.length - 1, i + 1)] ?? held) - angles[i]) * k;
       const degrees = lifted + (OPEN - held) * inOut(span(l, t.release, t.finish - t.release));
       lid.quaternion.setFromAxisAngle(axis, THREE.MathUtils.degToRad(degrees));
-      // The screen wakes once there is room to see it.
-      lit.color.setScalar(out(span(l, t.wake, .5)));
+      // The screen is on before the lid moves: what it shows is seen as soon as there is room to see it.
       if (lit.map?.isCanvasTexture && s.video) lit.map.needsUpdate = true;
-      if (drawn?.at(l - t.wake)) lit.map.needsUpdate = true;
+      if (drawn?.at(l - t.open)) lit.map.needsUpdate = true;
       if (glove) {
         glove.visible = l < t.clip;
         glove.material.map.needsUpdate = glove.material.alphaMap.needsUpdate = true;

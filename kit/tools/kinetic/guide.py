@@ -32,8 +32,8 @@ A short motion-graphics film (a launch film, an ad, an announcement, an
 explainer) written as data. You write one small file, `source/film.json`: a
 look, and scenes of a type with their words and a length in beats. The kit
 draws everything, sets every time and colour and writes the soundtrack. You
-never write HTML, CSS or animation (the one exception: a device's screen you
-draw yourself, `draw`). Everything you need is on this page;
+never write HTML, CSS or animation (the one exception: a device's screen or a
+clip you draw yourself, `draw`). Everything you need is on this page;
 do not search `source/lib/` to discover parameters.
 
 ### Keep the request intact
@@ -290,18 +290,24 @@ A recording of the user's own voice is written into its scene the same way.
   (`harness assets`), as seen from `source/`: the end card and the logo
   scenes (`logo3d`, `hive`, `web`) show it in place of the drawn mark. Only
   a file the user gave: never fetch a logo from the web, and never draw one.
-- `draw` of `laptop3d` and `ipad3d`: the path of a module of yours, such as
-  `"assets/screen.mjs"`, that draws what the device's screen shows when there
-  is no picture or video of the product, or when the screen should live: a
-  chart that grows, a counter, a line being typed, a list filling up. It
+- `draw` of `laptop3d`, `ipad3d` and `kinetic-swap-words`: the path of a
+  module of yours, such as `"assets/screen.mjs"`, that draws what the device's
+  screen, or the clip put between the words, shows when there is no picture or
+  video of the product, or when it should live: a chart that grows, a counter,
+  a line being typed, a list filling up. It
   exports one function, called for every frame of the scene:
-  `export function draw(ctx, {t, len, w, h, beat, font, colours, brand, app}) {}`.
+  `export function draw(ctx, {t, seen, len, w, h, beat, font, colours, brand, app}) {}`.
   `ctx` is a 2D canvas context, reset before every call: paint the whole
-  screen, `w` x `h`, every time. `t` is seconds since the screen woke, `len`
-  how long it is seen, `beat` a beat in seconds. Set text in `font`
+  screen, `w` x `h`, every time. `t` is seconds since anything
+  of it could be seen, `seen` when the device lies or stands open (or the clip
+  has opened), `len` how long it runs, `beat` a beat in seconds, all four on
+  the scene's own clock, which a look's pace may run faster: what
+  falls on the music is said by `t / beat`, the beats gone by. Set text in `font`
   (`ctx.font = `600 ${h * .06}px ${font}``), sizes as shares of `w` and `h`,
   nothing smaller than `h / 24` lying or `w / 24` upright. `colours` has `bg`,
   `fg`, `accent` and the look's palette; `brand` and `app` are the film's own.
+  The screen is on from the first frame, so
+  paint the whole picture at `t` 0 too; what grows or counts starts at `seen`.
   Every move speeds up and slows down again. A frame depends on `t` alone:
   no chance, clock, timer, import, loading, page, or variable kept between
   calls (refused). Only words and figures the user gave.
@@ -492,7 +498,7 @@ OPENER_HEAD = "\n**Openers**: a film begins with one of these, or with a signatu
 REST_HEAD = "\n**Every other scene**: what carries the film from one moment to the next.\n"
 
 
-def by_role(kinetic: list[str], own: list[str], openers: list[str], signature: list[str]) -> str:
+def by_role(kinetic: list[str], own: list[str], openers: list[str], signature: list[str], edges: list[str]) -> str:
     """The scene lines by the part a scene plays in a film, the strongest first. A flat list in the
     order scenes were written put the kit's newest and strongest a hundred and fifty lines down,
     and a writer took what stood first (HISTORY 395). The roles are the kit's own
@@ -505,7 +511,7 @@ def by_role(kinetic: list[str], own: list[str], openers: list[str], signature: l
     for line in lines:
         kind = "signature" if name(line) in signature else "opener" if name(line) in openers else "rest"
         if kind == "signature" and name(line) in openers:
-            line += " Opens a film too."
+            line += " Opens or ends a film, nothing else." if name(line) in edges else " Opens a film too."
         groups[kind].append(line)
     return (SIGNATURE_HEAD + "\n".join(groups["signature"]) + "\n" + OPENER_HEAD + "\n".join(groups["opener"]) + "\n"
             + REST_HEAD + "\n".join(groups["rest"]))
@@ -515,7 +521,7 @@ def guide() -> str:
     # The looks and the scenes of ours as the engine has them: Kinetic's looks and ours
     # (looks-own.cjs), and what each scene of ours says of itself (components/metadata.cjs).
     run = subprocess.run(
-        ["node", "-e", "const e = process.argv[1], f = require(e + '/../film.cjs'); process.stdout.write(JSON.stringify({ looks: require(e + '/plan.cjs').looks, own: Object.values(require(e + '/definitions.cjs')).map((d) => d.guide), openers: [...f.OPENERS], signature: [...f.SIGNATURE] }))", str(TEMPLATE / "source" / "lib" / "compiler")],
+        ["node", "-e", "const e = process.argv[1], f = require(e + '/../film.cjs'); process.stdout.write(JSON.stringify({ looks: require(e + '/plan.cjs').looks, own: Object.values(require(e + '/definitions.cjs')).map((d) => d.guide), openers: [...f.OPENERS], signature: [...f.SIGNATURE], edges: Object.entries(require(e + '/definitions.cjs')).filter(([, d]) => d.edges).map(([type]) => type) }))", str(TEMPLATE / "source" / "lib" / "compiler")],
         capture_output=True, text=True, check=True,
     )
     engine = json.loads(run.stdout)
@@ -527,7 +533,7 @@ def guide() -> str:
     common = [line for line in lines if line.startswith(("COMMON FIELDS", "Usually OMIT", "PALETTE names", "TRANSITIONS:", "3D HALFTONE"))]
     beyond = [line for line in _section(lines, "BRIEFS BEYOND") if not line.startswith('- A cinematic, realistic or "footage" request')]
     parts = [
-        HEAD.replace("### Looks\n", shapes + "\n### Looks\n") + table + LIBRARY + by_role(scenes(lines), own, engine["openers"], engine["signature"]) + OWN + "\n\n" + "\n".join(common),
+        HEAD.replace("### Looks\n", shapes + "\n### Looks\n") + table + LIBRARY + by_role(scenes(lines), own, engine["openers"], engine["signature"], engine["edges"]) + OWN + "\n\n" + "\n".join(common),
         "### Rhythm\n\n" + "\n".join(_section(lines, "RHYTHM RULES")),
         "### Words\n\n" + "\n".join(_section(lines, "COPY RULES")),
         "### Films that are not a product launch\n\n" + "\n".join(beyond).replace("Long films have more scenes and hold each one longer.", "Long films have more scenes, each at its usual length.") + TAIL,

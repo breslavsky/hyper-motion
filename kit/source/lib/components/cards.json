@@ -1020,7 +1020,7 @@
     ]
   },
   "laptop3d": {
-    "shows": "A real 3D laptop lies closed, a hand lifts its lid, the screen wakes with the user's picture or video and the camera pulls back.",
+    "shows": "A real 3D laptop lies closed, a hand lifts its lid, the screen already shows the user's picture or video, and the camera pulls back.",
     "for": [
       "a product opened on a laptop",
       "a website or an app on a real device",
@@ -1028,7 +1028,7 @@
     ]
   },
   "ipad3d": {
-    "shows": "A hand lays a real 3D tablet on a dark table, its screen wakes with the user's picture or video, and the hand comes back and takes it away.",
+    "shows": "A hand lays a real 3D tablet on a dark table, its screen already showing the user's picture or video, and the hand comes back and takes it away.",
     "for": [
       "an app or a site on a tablet",
       "a recording of the product on a real device",
@@ -1044,7 +1044,7 @@
       "three words struck like notes"
     ]
   },
-  "comic": {
+  "kinetic-comic-words": {
     "shows": "A paragraph glitches in word by word like a comic on the press: each word flickers through colour panels and halftone dots, its colours out of register, then settles into the line.",
     "for": [
       "a quote or a manifesto read whole",
@@ -1078,6 +1078,15 @@
       "the last words before a cut to black",
       "a call such as Share it",
       "letters shattering in 3D"
+    ]
+  },
+  "kinetic-craft-words": {
+    "shows": "Every letter of a short line is made by a different creative tool (a pencil, clay, a sticker, a brush, a colour wheel, a sound wave), then one after another they turn into plain type on a beat.",
+    "for": [
+      "a product or studio name revealed",
+      "a line about making things",
+      "many tools in one",
+      "an intro or an outro with a name"
     ]
   }
 }

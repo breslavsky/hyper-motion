@@ -85,7 +85,9 @@ const sequences = [...prepareSequences(output), await prepareFolio(output)];
   fs.copyFileSync(path.join(example, 'index.html'), path.join(output, 'music-sync.html'));
   fs.cpSync(path.join(example, 'compositions'), path.join(output, 'compositions'), {recursive: true});
   const cut = JSON.parse(fs.readFileSync(path.join(example, 'cut.js'), 'utf8').match(/window\.beatCut = (.*);/)[1]);
-  fs.writeFileSync(path.join(generated, 'music-sync.json'), JSON.stringify({map: JSON.parse(fs.readFileSync(path.join(example, 'map.json'), 'utf8')), cut}));
+  fs.writeFileSync(path.join(generated, 'music-sync.json'), JSON.stringify({map: JSON.parse(fs.readFileSync(path.join(example, 'map.json'), 'utf8')), cut,
+    parts: JSON.parse(fs.readFileSync(path.join(example, 'parts.json'), 'utf8')).parts,
+    film: Number(fs.readFileSync(path.join(example, 'index.html'), 'utf8').match(/data-composition-id="main"[^>]*data-duration="([\d.]+)"/)[1])}));
 }
 fs.writeFileSync(path.join(generated, 'sequences.json'), JSON.stringify(sequences, null, 2)+'\n');
 // A specimen copied by an earlier build is not served any more.

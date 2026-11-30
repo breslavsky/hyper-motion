@@ -85,7 +85,7 @@ Fifty-one scenes were moved onto beats in one pass; what is left:
   each of their actions (`timing`), and without it they run in seconds. Their
   default has not been decided.
 - `laptop3d`: its two sounds come from frames of the hand's clip, which starts
-  with the scene; putting the wake on a beat means starting the clip later.
+  with the scene; putting the screen's chime on a beat means starting the clip later.
 - `underline` and `dot` are on beats and the measure calls them mixed: the first
   hits another half beat at another tempo, the second leaves a phase out in a
   short scene, so its moments are not the same count at both tempos.

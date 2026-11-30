@@ -82,10 +82,11 @@
     "ipad3d"
   ],
   "noSurface": [
-    "comic",
+    "kinetic-comic-words",
     "kinetic-swap-words",
     "kinetic-spin-words",
     "kinetic-burst-words",
+    "kinetic-craft-words",
     "lens-wall",
     "laptop3d",
     "ipad3d",

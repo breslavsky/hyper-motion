@@ -11,7 +11,7 @@ import pytest
 SKILL = Path(__file__).resolve().parents[1] / "skills/music-sync"
 sys.path.insert(0, str(SKILL / "scripts"))
 
-from music_sync import check, lay, sections, track_map  # noqa: E402
+from music_sync import check, lay, sections, track_map, track_parts  # noqa: E402
 from music_sync.rhythm import SR  # noqa: E402
 
 
@@ -50,6 +50,13 @@ def test_the_grid_goes_to_the_kicks_and_stays_when_they_are_on_it() -> None:
     hits = [{"t": 0.25 + 0.5 * n, "kind": "full", "strength": 0.9} for n in range(20)]
     assert sections.on_the_low_hits({"grid": {"beat": 0.5, "firstBeat": 0.0}, "accents": hits})["firstBeat"] == pytest.approx(0.25)
     assert sections.on_the_low_hits({"grid": {"beat": 0.5, "firstBeat": 0.25}, "accents": hits})["firstBeat"] == 0.25
+
+
+def test_the_beats_of_the_hits_are_counted_from_the_grid_that_was_moved() -> None:
+    old, new = {"beat": 0.5, "firstBeat": 0.19}, {"beat": 0.5, "firstBeat": 0.44}
+    hits = [{"t": 0.44, "beat": 0.5}, {"t": 1.44, "beat": 2.5}, {"t": 1.1}]
+    assert track_parts.relabelled(hits, old, new) == [{"t": 0.44, "beat": 0.0}, {"t": 1.44, "beat": 2.0}, {"t": 1.1}]
+    assert track_parts.relabelled(hits, old, old) == hits and track_parts.relabelled(hits, None, new) == hits
 
 
 def test_the_silences_of_a_pumping_track_are_no_stops() -> None:

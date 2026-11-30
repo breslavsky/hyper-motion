@@ -297,11 +297,22 @@ def on_the_borders(grid: dict[str, Any] | None, sections: list[dict[str, Any]] |
     return {**grid, "firstBeat": round(moved, 3)}
 
 
+def relabelled(accents: list[dict[str, Any]], old: dict[str, Any] | None, new: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """The accents with the beat each one is on counted from the grid's new first beat: a grid that was
+    moved half a beat left every label half a beat off (the example of music-sync, 67 of 67 hits)."""
+    if not old or not new or old["firstBeat"] == new["firstBeat"]:
+        return accents
+    by = round((old["firstBeat"] - new["firstBeat"]) / new["beat"] * 4) / 4
+    return [{**hit, "beat": hit["beat"] + by} if "beat" in hit else hit for hit in accents]
+
+
 def with_parts(track: dict[str, Any], sections: list[dict[str, Any]] | None, stems: dict[str, Any] | None) -> dict[str, Any]:
     """The map with its sections and its instruments, whichever were made."""
     out = dict(track)
     if track.get("grid"):
         out["grid"] = on_the_borders(on_the_drums(track["grid"], stems), sections)
+        if track.get("accents"):
+            out["accents"] = relabelled(track["accents"], track["grid"], out["grid"])
     if sections:
         out["sections"] = sections
     if stems:

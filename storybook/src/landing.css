@@ -46,6 +46,15 @@ a.hm-shield:hover { filter: brightness(1.12); }
 .hm-drawing { margin: -4px -4px 14px; border-radius: 10px; background: #f6f7f9; }
 .hm-drawing svg { display: block; width: 100%; height: auto; }
 .hm-made { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; color: #596275; font-size: 15px; }
+.hm-film { position: relative; overflow: hidden; margin: 28px 0 0; aspect-ratio: 16 / 9; border-radius: 16px; background: #101318; box-shadow: 0 4px 24px #171c2914; }
+.hm-film hyperframes-player { display: block; width: 100%; height: 100%; }
+.hm-film button { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: rgba(8, 10, 16, .38); color: #14161c; font: 700 18px/1 system-ui, sans-serif; cursor: pointer; transition: background .25s ease-in-out; }
+.hm-film button:hover { background: rgba(8, 10, 16, .22); }
+.hm-film button span { display: inline-flex; align-items: center; gap: 12px; padding: 18px 32px 18px 26px; border-radius: 999px; background: #fff; }
+.hm-film button:focus-visible { outline: 3px solid #2463eb; outline-offset: -6px; }
+.hm-film[data-state="loading"] button { cursor: progress; }
+.hm-film[data-state="loading"] button span { opacity: .6; }
+.hm-film[data-state="playing"] button { display: none; }
 .hm-logo { display: inline-flex; }
 .hm-logo img { display: block; height: 22px; width: auto; }
 .hm-quiet { background: #fff; color: #14161c; box-shadow: inset 0 0 0 1px #b9c3d6; }

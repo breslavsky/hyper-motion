@@ -25,8 +25,13 @@ test('the words that move stand at one end of the line, as written, and are neve
   assert.match(problems({text: 'One two three four five six seven', move: 'One'}).join(), /7 words/);
 });
 
-test('a clip is one picture or one video, and takes longer', () => {
-  assert.match(problems({image: 'a.png', video: 'b.mp4'}).join(), /image, video: one of them/);
+test('a clip is one picture, one video or one module that draws it, and takes longer', () => {
+  assert.match(problems({image: 'a.png', video: 'b.mp4'}).join(), /image, video, draw: one of them/);
+  assert.match(problems({video: 'b.mp4', draw: 'assets/clip.mjs'}).join(), /image, video, draw: one of them/);
+  assert.match(problems({beats: 8, draw: 'assets/clip.js'}).join(), /draw must be a module/);
+  assert.match(problems({beats: 8, draw: 'https://example.com/clip.mjs'}).join(), /project-relative/);
+  assert.match(problems({beats: 8, draw: 'assets/none.mjs'}).join(), /there is no file assets\/none.mjs/);
+  assert.match(problems({beats: 5, draw: 'assets/clip.mjs'}).join(), /at least 6 beats with a clip/);
   assert.match(problems({beats: 3}).join(), /at least 4 beats/);
   assert.match(problems({beats: 5, video: 'b.mp4'}).join(), /at least 6 beats with a clip/);
 });
@@ -42,6 +47,16 @@ test('the words drop on a beat, in order, and with a clip the line opens after i
     scene.sounds(s, len, (at, kind) => cues.push([at, kind]), beat);
     assert.deepEqual(cues.map(cue => cue[1]), clip ? ['click', 'whoosh', 'pop', 'whoosh', 'chime', 'whoosh'] : ['click', 'whoosh', 'pop']);
     assert.ok(cues.every(([at]) => at >= 0 && at <= len) && cues.find(cue => cue[1] === 'pop')[0] === t.drop);
+  }
+});
+
+test('a drawn clip arrives with a beat of the scene still to come, and is handed to nothing', () => {
+  const to = {x: 0, y: 0, w: 1, h: 1};
+  for (const [beats, bpm] of [[6, 120], [7, 120], [8, 96], [8, 140]]) {
+    const beat = 60 / bpm, len = beats * beat, s = {...scene.sample, beats, draw: 'assets/clip.mjs', to}, t = scene.times(s, len, beat);
+    assert.ok(t.drop < t.open && t.open < t.placed && t.placed < t.leave && t.leave < t.arrive && t.arrive < len, JSON.stringify(t));
+    if (beats > 6) assert.ok(len - t.arrive >= beat * .6, JSON.stringify(t));
+    assert.equal(scene.handoff(s, len, beat), null);
   }
 });
 
@@ -61,7 +76,7 @@ test('the sign has one look and two lights', async () => {
   // There is no ink and no wall to choose.
   assert.match(problems({ink: 'neon'}).join(), /ink/);
   assert.match(problems({wall: 'brick'}).join(), /wall/);
-  assert.deepEqual(Object.keys(scene.fields).sort(), ['image', 'move', 'text', 'to', 'video']);
+  assert.deepEqual(Object.keys(scene.fields).sort(), ['draw', 'image', 'move', 'text', 'to', 'video']);
   const {KINETIC_GROUND} = await import('../source/lib/components/kinetic-ground.mjs');
   assert.match(KINETIC_GROUND.palette.signTaken, /^#[0-9a-f]{6}$/);
   assert.match(KINETIC_GROUND.palette.signStanding, /^#[0-9a-f]{6}$/);
@@ -78,7 +93,7 @@ test('a clip handed over goes to a part of the frame that is inside it, and only
   const clip = {beats: 8, video: 'b.mp4'};
   assert.deepEqual(problems({...clip, to: {x: 0, y: 0, w: 1, h: 1}}), []);
   assert.deepEqual(problems({...clip, to: {x: .52, y: .12, w: .4, h: .76}}), []);
-  assert.match(problems({to: {x: 0, y: 0, w: 1, h: 1}}).join(), /to: a clip to hand over, an image or a video/);
+  assert.match(problems({to: {x: 0, y: 0, w: 1, h: 1}}).join(), /to: a clip to hand over, an image, a video or a module that draws it/);
   assert.match(problems({...clip, to: {x: .7, y: 0, w: .5, h: 1}}).join(), /x \+ w goes past the right edge/);
   assert.match(problems({...clip, to: {x: 0, y: .6, w: 1, h: .5}}).join(), /y \+ h goes past/);
   assert.match(problems({...clip, to: {x: 0, y: 0, w: 1}}).join(), /to/);

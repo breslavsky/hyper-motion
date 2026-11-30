@@ -1,4 +1,8 @@
 {
+ "kinetic-craft-words": [
+  2,
+  5
+ ],
  "kinetic-burst-words": [
   2,
   4
@@ -11,7 +15,7 @@
   4,
   6
  ],
- "comic": [
+ "kinetic-comic-words": [
   4,
   10
  ],

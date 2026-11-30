@@ -27,7 +27,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {compile} = require('./compiler/plan.cjs');
-const {problems, emojiOf} = require('./film.cjs');
+const {problems, emojiOf, wallExamples} = require('./film.cjs');
 const {nativeClips, sceneVariables, sceneDefinition, sceneHost} = require('./build.cjs');
 
 function buildScene(recipe, out = process.cwd()) {
@@ -55,7 +55,7 @@ function buildScene(recipe, out = process.cwd()) {
     if (Number.isFinite(below) && track <= below) return {errors: [`track: the footage "${under}" is on track ${below}; put the scene on a track above it`]};
   }
 
-  const plan = compile(film), ps = plan.scenes[0], clip = nativeClips(plan)[0];
+  const plan = wallExamples(compile(film)), ps = plan.scenes[0], clip = nativeClips(plan)[0];
   // The kit's runtime as the page sees it: this folder, from the project's source.
   const kit = path.relative(out, __dirname).split(path.sep).join('/') || '.';
   if (kit.startsWith('..')) return {errors: [`the kit (${__dirname}) must be inside the folder the page is in (${out})`]};

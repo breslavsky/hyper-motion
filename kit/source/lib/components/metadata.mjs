@@ -1968,7 +1968,7 @@ validate(s){
   "draw":{"kind":"string","min":5,"max":300,"optional":true},
   "hand":{"kind":"bool","optional":true}
 },
-"guide":"laptop3d {image?, video?, draw?, hand?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen wakes, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
+"guide":"laptop3d {image?, video?, draw?, hand?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
 "sample":{"type":"laptop3d","beats":8},
 // The model and the hand's clips at their public address, as every file a
 // component needs beyond its code.
@@ -1989,7 +1989,7 @@ validate(s){
       return hand?{...s,videos:[...(typeof s.video==='string'?[s.video]:[]),`${this.public}/${hand.file}`]}:s;
     },
 // Every time of the scene in its own clock, for the picture and for its
-// sounds: the lid's first move, the screen's waking, the hand's leaving and the
+// sounds: the lid's first move, the moment the screen is seen, the hand's leaving and the
 // camera's way back. The hand's clip plays by the film's clock, which a scene's
 // own may outrun (`speed`), so the clip's moments are carried into it.
 "times":function times(s,len,speed=1){
@@ -1998,13 +1998,13 @@ validate(s){
       const travel=Math.min(1.6,Math.max(.9,(len-clip)*.5));
       // The camera starts the moment the hand lets go of the lid and begins to leave.
       const leave=up+.25;
-      return {open,wake:up-.1,release:up+.25,finish:up+1.15,clip,leave,travel,settle:Math.min(len,leave+travel)};
+      return {open,seen:up-.1,release:up+.25,finish:up+1.15,clip,leave,travel,settle:Math.min(len,leave+travel)};
     },
 "validateMedia":function(s){
       return [...screenPaths(s),...(Array.isArray(s.videos)?s.videos.flatMap((path,i)=>this.own(path)||path===s.video?[]:[`videos[${i}]: the scene takes one video, in video`]):[])];
     },
 "validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s)];},
-"sounds":function sounds(s,len,cue,beat,speed){const t=this.times(s,len,speed);cue(t.open,'whoosh',.4);cue(t.wake,'chime',.45);}}
+"sounds":function sounds(s,len,cue,beat,speed){const t=this.times(s,len,speed);cue(t.open,'whoosh',.4);cue(t.seen,'chime',.45);}}
 ,"ipad3d":{
 "opener":true,
 // A real tablet, a model from a file (SOURCE.json): a hand brings it in
@@ -2018,7 +2018,7 @@ validate(s){
   "held":{"kind":"enum","values":["landscape","portrait"],"optional":true},
   "hand":{"kind":"bool","optional":true}
 },
-"guide":"ipad3d {image?, video?, draw?, held?, hand?}: a real 3D tablet (a space-grey iPad mini), seen straight from above: a woman's hand brings it in from the right, lays it on a dark table, lets go and leaves; its screen wakes as it is laid down and shows the film's picture or video; at the end the hand comes back, picks the tablet up and takes it away to the right. image or video (one of them): what the screen shows, cropped to the screen's 3:2; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1440 x 953 lying and 953 x 1440 upright (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. held: \"landscape\" or \"portrait\", which way the tablet lies: give the way the picture or the video was made; without it landscape in a 16:9 film and portrait in a square or 9:16 one. hand: false and nobody is seen: the tablet slides in and out by itself. The table is empty at the end: never the film's last scene. No words: put the line before or after it. Use to show an app, a site, a drawing or a recording of the product at work on a tablet. 10-18 beats.",
+"guide":"ipad3d {image?, video?, draw?, held?, hand?}: a real 3D tablet (a space-grey iPad mini), seen straight from above: a woman's hand brings it in from the right, lays it on a dark table, lets go and leaves; its screen is on from the first frame and shows the film's picture or video while it is carried in, laid down and taken away; at the end the hand comes back, picks the tablet up and takes it away to the right. image or video (one of them): what the screen shows, cropped to the screen's 3:2; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1440 x 953 lying and 953 x 1440 upright (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. held: \"landscape\" or \"portrait\", which way the tablet lies: give the way the picture or the video was made; without it landscape in a 16:9 film and portrait in a square or 9:16 one. hand: false and nobody is seen: the tablet slides in and out by itself. The table is empty at the end: never the film's last scene. No words: put the line before or after it. Use to show an app, a site, a drawing or a recording of the product at work on a tablet. 10-18 beats.",
 "sample":{"type":"ipad3d","beats":12},
 // The model at its public address, as every file a component needs beyond its code.
 "public":"https://motion-fab-share.b-cdn.net/components/ipad3d",
@@ -2039,11 +2039,11 @@ validate(s){
       const take=this.hands[s.held??'landscape']??this.hands.landscape;
       const land=onBeat(Math.min(1.75,Math.max(1.2,len*.26)),beat,len*.37);
       const lift=.05,start=land*.36,off=start+(land-start)*(take.frames-1)/take.settled;
-      return {lift,down:land*.62,start,wake:Math.max(start,land-beat/2),waking:.45,land,off,back:len-off,up:len-land};
+      return {lift,down:land*.62,start,land,off,back:len-off,up:len-land};
     },
 "validateMedia":function(s){return screenPaths(s);},
 "validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s)];},
-"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat);cue(t.lift,'whoosh',.35);cue(t.land,'pop',.4);cue(t.wake,'chime',.4);cue(t.up,'whoosh',.35);}}
+"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat);cue(t.lift,'whoosh',.35);cue(t.land,'pop',.4);cue(t.up,'whoosh',.35);}}
 ,"synth3d":{
 // A pocket beat machine of our own, built in code (scenes/synth3d.mjs): it
 // stands still and two hands play three of its pads, a word of the film with
@@ -2085,16 +2085,17 @@ validate(s){
 "sounds":function sounds(s,len,cue,beat){
       for(const hit of this.hits(s,len,beat))cue(hit.at,hit.pad===7?'ping':hit.pad===1?'pop':'tick',.75);
     }}
-,"comic":{
+,"kinetic-comic-words":{
 "signature":true,
+"section":"Kinetic Text",
 // Comic Glitch Text, ported from Pixel UI with the author's permission
-// (scenes/text.mjs, SOURCE.json): a paragraph glitches in word by word through
+// (scenes/kinetic-comic-words.mjs, SOURCE.json): a paragraph glitches in word by word through
 // comic panels, torn colour slices and print misregistration, at 24 frames a second.
 "typeOnly":true,
 "copyFields":["text"],
 "fields":{"text":{"kind":"string","min":8,"max":180}},
-"guide":"comic {text}: a paragraph (4-28 words) glitches in word by word like a comic still on the press: each word flickers through tilted colour panels with a patch of red halftone dots and torn slices of itself in cyan, magenta and yellow, stands bold with its colours out of register, then settles into the line; now and then a word that has settled glitches again. It moves in steps, 24 a second. For a quote, a manifesto line, a punchy statement that should be read whole; not for a headline of two words. Two words a beat read well, three at most: 4-10 beats.",
-"sample":{"type":"comic","beats":8,"text":"Every great launch starts as a rough sketch that somebody refused to throw away."},
+"guide":"kinetic-comic-words {text}: a paragraph (4-28 words) glitches in word by word like a comic still on the press: each word flickers through tilted colour panels with a patch of red halftone dots and torn slices of itself in cyan, magenta and yellow, stands bold with its colours out of register, then settles into the line; now and then a word that has settled glitches again. It moves in steps, 24 a second. For a quote, a manifesto line, a punchy statement that should be read whole; not for a headline of two words. Two words a beat read well, three at most: 4-10 beats.",
+"sample":{"type":"kinetic-comic-words","beats":8,"text":"Every great launch starts as a rough sketch that somebody refused to throw away."},
 "count":function count(s){return String(s.text??'').trim().split(/\s+/u).filter(Boolean).length;},
 "validate":function validate(s){
       const n=this.count(s),errors=[];
@@ -2130,9 +2131,9 @@ validate(s){
 // film's clip is put between the words. Ours, after one move of Apple's
 // Creator Studio film (SOURCE.json).
 "copyFields":["text"],
-"fields":{"text":{"kind":"string","min":5,"max":40},"move":{"kind":"string","min":1,"max":32},"image":{"kind":"string","optional":true},"video":{"kind":"string","optional":true},
+"fields":{"text":{"kind":"string","min":5,"max":40},"move":{"kind":"string","min":1,"max":32},"image":{"kind":"string","optional":true},"video":{"kind":"string","optional":true},"draw":{"kind":"string","min":5,"max":300,"optional":true},
 "to":{"kind":"object","optional":true,"fields":{"x":{"kind":"number","min":0,"max":1},"y":{"kind":"number","min":0,"max":1},"w":{"kind":"number","min":0.05,"max":1},"h":{"kind":"number","min":0.05,"max":1}}}},
-"guide":"kinetic-swap-words {text, move, image?, video?, to?}: a short line is edited before the viewer. It stands in the wrong order (\"video. Edit a\"); the words out of place take the accent colour, glow and lift off the line, are carried over the rest behind a caret and dropped where they belong (\"Edit a video.\"). text = the line as it ends, 2-6 words, up to 40 characters. move = the words that start out of place, exactly as they stand in text, at its beginning or at its end and never all of it (\"Edit a\"). With image or video (one of them, a file of the user's) the line then opens and a strip of that clip, its frames over a band of sound in a selection of the accent, grows out of a caret between the words and takes its place there; a video plays in the strip; then the words go out to the sides while the clip grows a fifth larger and the whole line fades to nothing by the end of the scene. to = {x, y, w, h}, a part of the frame in shares of it from its top left corner ({\"x\":0,\"y\":0,\"w\":1,\"h\":1} is the whole frame): with it the scene does not fade. Its clip goes to that part of the frame instead, its four frames becoming one picture that fills it, cropped and never bent, and the scene ends with the clip standing there, so that what follows (the same video as a clip of the film in that place, a screen, a card) takes it up with no cut. Only with image or video. Without either the scene ends on the line in order. The line is a sign of one tube of light, always set in the rounded one-line font Comfortaa whatever the film's font: letters nearly white at the core in a glow of one colour, another colour while they are taken, and a flicker as the sign comes on. For a line about editing, fixing, changing or putting something in its place; the drop of the words is the moment for a hit of the music. 4-6 beats, 6-8 with a clip.",
+"guide":"kinetic-swap-words {text, move, image?, video?, draw?, to?}: a short line is edited before the viewer. It stands in the wrong order (\"video. Edit a\"); the words out of place take the accent colour, glow and lift off the line, are carried over the rest behind a caret and dropped where they belong (\"Edit a video.\"). text = the line as it ends, 2-6 words, up to 40 characters. move = the words that start out of place, exactly as they stand in text, at its beginning or at its end and never all of it (\"Edit a\"). With image, video or draw (one of them) the line then opens and a strip of that clip, its frames over a band of sound in a selection of the accent, grows out of a caret between the words and takes its place there; a video plays in the strip. image and video are files of the user's; draw is a module of yours that draws the clip instead (see `draw`), when the line is about something a picture can show and there is no file of it: the middle of what it draws is what the strip's narrow frames show, so keep the one thing that matters there. Then the words go out to the sides while the clip grows a fifth larger and the whole line fades to nothing by the end of the scene. to = {x, y, w, h}, a part of the frame in shares of it from its top left corner ({\"x\":0,\"y\":0,\"w\":1,\"h\":1} is the whole frame): with it the scene does not fade. Its clip goes to that part of the frame instead, its four frames becoming one picture that fills it, cropped and never bent, and the scene ends with the clip standing there, so that what follows (the same video as a clip of the film in that place, a screen, a card) takes it up with no cut. With draw nothing has to take it up: it arrives a beat before the end and goes on drawing in that place. Only with image, video or draw. Without any the scene ends on the line in order. The line is a sign of one tube of light, always set in the rounded one-line font Comfortaa whatever the film's font: letters nearly white at the core in a glow of one colour, another colour while they are taken, and a flicker as the sign comes on. For a line about editing, fixing, changing or putting something in its place; the drop of the words is the moment for a hit of the music. 4-6 beats, 6-8 with a clip.",
 "sample":{"type":"kinetic-swap-words","beats":6,"text":"Edit a video.","move":"Edit a"},
 "words":function words(text){return String(text??'').trim().split(/\s+/u).filter(Boolean);},
 // A tube of light is bent from one line: the sign is always set in Comfortaa, a rounded
@@ -2145,17 +2146,20 @@ validate(s){
       const first=all.slice(0,n).join(' ')===moved.join(' '),last=all.slice(-n).join(' ')===moved.join(' ');
       return {moved:moved.join(' '),rest:(first?all.slice(n):all.slice(0,all.length-n)).join(' '),first,ok:n>0&&n<all.length&&(first||last)};
     },
+// Whether something is put between the words: a picture, a video, or a module that draws it.
+"clip":function clip(s){return Boolean(s.image||s.video||s.draw);},
 "validate":function validate(s){
       const errors=[],all=this.words(s.text);
       if(all.length<2||all.length>6)errors.push(`text: ${all.length} words; the line has 2 to 6`);
       if(typeof s.move!=='string'||!this.parts(s).ok)errors.push('move: the words that start out of place, exactly as they stand in text, at its beginning or at its end and not all of it');
-      if(s.image&&s.video)errors.push('image, video: one of them');
+      if([s.image,s.video,s.draw].filter(Boolean).length>1)errors.push('image, video, draw: one of them');
+      if(s.draw!==undefined)errors.push(...projectPathProblems(s.draw,'draw path'),...(typeof s.draw==='string'&&!/\.mjs$/i.test(s.draw)?['draw must be a module (.mjs) that exports draw']:[]));
       if(s.to){
-        if(!s.image&&!s.video)errors.push('to: a clip to hand over, an image or a video');
+        if(!this.clip(s))errors.push('to: a clip to hand over, an image, a video or a module that draws it');
         if(Number.isFinite(s.to.x)&&Number.isFinite(s.to.w)&&s.to.x+s.to.w>1.0001)errors.push('to: x + w goes past the right edge of the frame');
         if(Number.isFinite(s.to.y)&&Number.isFinite(s.to.h)&&s.to.y+s.to.h>1.0001)errors.push('to: y + h goes past the bottom edge of the frame');
       }
-      const clip=Boolean(s.image||s.video);
+      const clip=this.clip(s);
       if(Number.isFinite(s.beats)&&s.beats<(clip?6:4))errors.push(`beats: the line needs at least ${clip?6:4} beats${clip?' with a clip':''}`);
       return errors;
     },
@@ -2163,14 +2167,17 @@ validate(s){
 // up, dropped on a beat, and with a clip the line opens on the beat after and
 // the words leave near the end.
 "times":function times(s,len,beat){
-      const b=Number.isFinite(beat)&&beat>0?beat:len/6,clip=Boolean(s.image||s.video);
+      const b=Number.isFinite(beat)&&beat>0?beat:len/6,clip=this.clip(s);
       const select=Math.min(b*.6,len*.12),carry=select+Math.min(b*.5,len*.08);
       const drop=Math.max(carry+.3,Math.min(Math.round(len*(clip?.42:.6)/b)*b,len*(clip?.5:.7)));
       const open=clip?Math.min(drop+b,len*.72):len,placed=clip?Math.min(open+Math.max(.28,b*.6),len*.9):len;
       // With a clip the words then leave to the sides, and the clip stays.
       const leave=clip?Math.min(Math.max(placed+b*.8,len*.8),len-.3):len;
       // Handed over (`to`), the clip leaves a little sooner and stands in its place as the scene ends.
-      const handed=Boolean(clip&&s.to),left=handed?Math.min(leave,len-Math.max(.5,b)):leave;
+      const handed=Boolean(clip&&s.to);
+      // Drawn, it is taken up by nothing: it arrives a beat after it leaves, with a beat of the scene still to come.
+      if(handed&&s.draw){const gone=Math.max(placed+b*.4,Math.min(leave,len-2*b));return {select,carry,drop,open,placed,leave:gone,arrive:Math.min(gone+b,len-.02),clip};}
+      const left=handed?Math.min(leave,len-Math.max(.5,b)):leave;
       return {select,carry,drop,open,placed,leave:left,arrive:handed?len-.02:len,clip};
     },
 // What the scene leaves for what follows: where its clip stands at the end, in
@@ -2258,6 +2265,88 @@ validate(s){
       cue(t.start,'pop',.5);
       cue(t.settle,'click',.6);
       cue(t.burst,'whoosh',.9);
+    }}
+,"kinetic-craft-words":{
+"opener":true,
+// An intro or an outro: it opens a film or ends one (before the end card, or in its place), never in between.
+"edges":true,
+"signature":true,
+"section":"Kinetic Text",
+// A line whose every letter is made by a creative tool of its own and turns into
+// plain type (scenes/kinetic-craft-words.mjs; the crafts are kinetic-craft.mjs). Ours,
+// after the opening of Apple's Creator Studio film (SOURCE.json).
+"copyFields":["text"],
+"fields":{"text":{"kind":"string","min":2,"max":24},"land":{"kind":"number","min":1,"max":4.5,"optional":true}},
+"guide":"kinetic-craft-words {text, land?}: a name or a short line in which every letter is made by a different creative tool: one drawn in one line by a pencil that leaves a tube of every colour, one painted with a wet brush, one a sticker on a paper burst, one modelled in clay with a face, one selected by marching dashes, one cropped, one sprayed, one hatched, one written with a broad pen, one a colour wheel, one a sound between two handles, one a frame of a film. They come in out of order, live together for a moment, and out of order turn into the plain letters of the line, the last one on a beat. text = the line, 1-4 words, up to 24 characters of any script; 5 to 16 letters look best. Which tool a letter gets follows from its shape and its place, so the same line always looks the same and neighbours differ. In the film's own font, on the black ground of its family. An intro or an outro and nothing else: the first scene of a film, or its last one (in place of the end card, or right before it), never between other scenes. For the name of a product, a studio, a team or a course about making things: design, video, music, drawing, craft, many tools in one. The moment it turns plain is for a hit of the music: land = the beat it falls on, counted from the scene's start (halves allowed, at least half a beat before the end); without it about three quarters of the way in. 2-5 beats.",
+"sample":{"type":"kinetic-craft-words","beats":4,"text":"Creative tools"},
+// What is dressed as one: a letter, a space, or a whole word of a script whose letters join.
+"units":function units(text){
+      const joined=/[\u0590-\u08ff\u0900-\u0dff\ufb1d-\ufdff\ufe70-\ufefb]/u,segmenter=new Intl.Segmenter('und',{granularity:'grapheme'});
+      return String(text??'').trim().split(/(\s+)/u).filter(Boolean).flatMap(piece=>/^\s+$/u.test(piece)?[' ']:joined.test(piece)?[piece]:Array.from(segmenter.segment(piece),part=>part.segment));
+    },
+// The crafts any letter can wear, and those that stand for letters of one shape.
+"crafts":["tube","clay","sticker","ants","brush","grid","spray","script","rings","frame","playhead","hatch"],
+// Every unit of the line with its craft: the letter's shape first, then whatever has not been worn for longest. A seed of
+// the line itself decides, so it is the same on every frame and every machine.
+"dress":function dress(text){
+      const units=this.units(text),stick=/^[ilIj1|\u0456\u0406\u0457\u0407]$/u,narrow=/^[tfr1\u0442\u0433]$/u,round=/^[oO0\u043e\u041e\u03bf\u039f]$/u,mark=/^[\p{P}\p{S}]$/u;
+      let seed=0x811c9dc5;for(const ch of String(text))seed=Math.imul(seed^ch.codePointAt(0),0x01000193)>>>0;
+      const next=()=>{seed=(seed+0x6d2b79f5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+      const mixed=list=>list.map(value=>[next(),value]).sort((a,b)=>a[0]-b[0]).map(([,value])=>value);
+      // The three a viewer remembers come first, so a short line has them too.
+      const order=[...mixed(this.crafts.slice(0,3)),...mixed(this.crafts.slice(3))],worn={};
+      let n=0;
+      const rows=units.map(unit=>({unit,craft:null,n:unit===' '?-1:n++}));
+      const letters=rows.filter(row=>row.n>=0);
+      const wear=(row,name)=>{row.craft=name;worn[name]=(worn[name]??0)+1;};
+      // What only a letter of one shape can be, once each, then everybody else, in no order of the line.
+      for(const row of letters)if(mark.test(row.unit)&&!/[&%@#$\u20ac]/u.test(row.unit))row.craft='mark';
+      const free=letters.filter(row=>!row.craft),shaped=free.length>3?Math.ceil(free.length/4):0;
+      for(const [name,fits] of [['wheel',round],['stick',stick],['wave',letter=>narrow.test(letter)||stick.test(letter)]]){
+        if(Object.values(worn).length>=shaped)break;
+        const row=free.find(row=>!row.craft&&(typeof fits==='function'?fits(row.unit):fits.test(row.unit)));
+        if(row)wear(row,name);
+      }
+      for(const row of mixed(free.filter(row=>!row.craft))){
+        const beside=[letters[row.n-1]?.craft,letters[row.n+1]?.craft];
+        const fair=order.filter(name=>!beside.includes(name));
+        wear(row,fair.sort((x,y)=>(worn[x]??0)-(worn[y]??0)||order.indexOf(x)-order.indexOf(y))[0]);
+      }
+      return rows;
+    },
+"validate":function validate(s){
+      const errors=[],words=String(s.text??'').trim().split(/\s+/u).filter(Boolean).length;
+      if(words<1||words>4)errors.push(`text: ${words} words; the line has 1 to 4`);
+      if(Number.isFinite(s.beats)&&(s.beats<2||s.beats>5))errors.push('beats: 2 to 5');
+      if(Number.isFinite(s.land)&&Math.abs(s.land*2-Math.round(s.land*2))>1e-6)errors.push(`land: ${s.land}; it falls on a beat or a half`);
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-.5+1e-6)errors.push(`land: ${s.land}; at least half a beat before the scene's end (${s.beats} beats)`);
+      return errors;
+    },
+// The letters come in over the first part of the dressing and are undressed over its last,
+// each out of order by the same seed; the last of them stands plain on a beat (or a half),
+// with a quarter of the scene left to read the line.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/4,half=b/2;
+      const land=Number.isFinite(s.land)?Math.min(s.land*b,len-.05):Math.max(half,Math.min(Math.round(len*.72/half)*half,len-.15));
+      const letters=this.dress(s.text).filter(unit=>unit.n>=0),count=letters.length;
+      let seed=2166136261;for(const ch of String(s.text))seed=Math.imul(seed^ch.codePointAt(0),16777619)>>>0;
+      const next=()=>{seed=(seed+0x6d2b79f5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+      const shuffled=()=>letters.map((_,i)=>[next(),i]).sort((x,y)=>x[0]-y[0]).reduce((ranks,[,i],rank)=>{ranks[i]=count>1?rank/(count-1):0;return ranks;},[]);
+      const slow={tube:.3,script:.26,hatch:.22,brush:.22};
+      const come=shuffled(),go=shuffled(),undress=land*.56;
+      // What takes a hand longer begins sooner.
+      letters.forEach((unit,i)=>{if(slow[unit.craft])come[i]*=.25;if(unit.craft==='clay')go[i]=Math.max(go[i],.4);});
+      const rows=letters.map((unit,i)=>{
+        // The first of them are there, dressed, on the first frame: the scene begins with a picture, on its hit.
+        const start=land*(.36*come[i]-.17),dressed=Math.min(start+land*(slow[unit.craft]??.16),land*.52);
+        const out=undress+(land*.79-undress)*go[i];
+        return {in:start,dressed,out,plain:go[i]>=1?land:Math.min(land,out+land*.21)};
+      });
+      return {letters:rows,dressed:Math.max(...rows.map(row=>row.dressed)),undress,land};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat);
+      cue(0,'whoosh',.35);cue(t.land,'pop',.7);
     }}
 };
 export {definitions};

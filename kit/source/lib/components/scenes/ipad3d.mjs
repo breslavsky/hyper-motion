@@ -1,6 +1,6 @@
 // A real tablet from a model file: a hand brings it in from the right and lays
 // it on a dark table under a camera that looks straight down, lets go and
-// leaves; its screen wakes with the film's picture or video; the hand comes
+// leaves; its screen is on all the while, with the film's picture or video; the hand comes
 // back and takes it away. The hand is a take kept as frames on a sheet, laid
 // over the picture in the table's plane; the tablet lies in every frame as it
 // lay in the take (metadata `hands`). The model and the hand are loaded from
@@ -118,7 +118,7 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   const texture = picture ? imageTexture(K, picture, aspect) : s.video || s.draw ? null : wallpaper(colours.length ? colours : [fg], bg, sw, sh);
   // The screen's own coordinates run from its top, as a picture's rows do.
   if (texture) texture.flipY = false;
-  const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, color: 0x000000, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide});
+  const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide});
   if (s.video) K.defer(K.videoSource(0, sw, sh).then(video => {
     lit.map = new THREE.CanvasTexture(video.element);
     lit.map.colorSpace = THREE.SRGBColorSpace;
@@ -127,7 +127,7 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   }));
 
   let drawn = null;
-  if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: sw, height: sh, len: len - t.wake}).then(screen => {
+  if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: sw, height: sh, len, seen: t.land}).then(screen => {
     drawn = screen;
     lit.map = new THREE.CanvasTexture(screen.element);
     lit.map.colorSpace = THREE.SRGBColorSpace;
@@ -221,10 +221,8 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
     under.rotation.z = carried.rotation.z + device.rotation.z;
     under.scale.setScalar(1.02 + .1 * away);
     under.material.opacity = .85 - .4 * away;
-    // The screen wakes when the tablet is down.
-    lit.color.setScalar(soft(span(l, t.wake, t.waking)));
     if (lit.map?.isCanvasTexture && s.video) lit.map.needsUpdate = true;
-    if (drawn?.at(l - t.wake)) lit.map.needsUpdate = true;
+    if (drawn?.at(l)) lit.map.needsUpdate = true;
     // The camera looks straight down and comes a little nearer while the tablet lies.
     const distance = near * (1.015 - .03 * soft(span(l, t.land, Math.max(.6, len - 2 * t.land))));
     camera.position.set(0, 0, distance + size.d);

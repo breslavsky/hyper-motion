@@ -586,15 +586,15 @@
  },
  "ipad3d": {
   "clock": "beats",
-  "moments": 4,
-  "onBeats": 4
+  "moments": 3,
+  "onBeats": 3
  },
  "synth3d": {
   "clock": "beats",
   "moments": 3,
   "onBeats": 3
  },
- "comic": {
+ "kinetic-comic-words": {
   "clock": "beats",
   "moments": 14,
   "onBeats": 13
@@ -613,5 +613,10 @@
   "clock": "beats",
   "moments": 2,
   "onBeats": 2
+ },
+ "kinetic-craft-words": {
+  "clock": "beats",
+  "moments": 1,
+  "onBeats": 1
  }
 }

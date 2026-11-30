@@ -45,3 +45,23 @@ test('a missing module, one without draw, and one that is not a function of t ar
   assert.match(found('let frames = 0;\nexport function draw(ctx) { frames += 1; }').join(), /a let or var outside draw/);
   assert.match(found('import a from "./a.mjs";\nexport function draw(ctx) {}').join(), /uses import/);
 });
+
+test('a page whose clock is held fast draws the screen, and keeps its chance and clock', async () => {
+  const {loadDrawnScreen} = await import('../source/lib/components/drawn-screen.mjs');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pk-draw-')), 'screen.mjs');
+  const ctx = {reset() {}}, frames = [];
+  globalThis.drawnFrames = frames;
+  fs.writeFileSync(file, 'export function draw(ctx, {t}) { drawnFrames.push(t); let refused = ""; try { Math.random(); } catch (error) { refused = error.message; } if (!/refused/.test(refused)) throw new Error("chance is let through"); }');
+  const now = Object.getOwnPropertyDescriptor(performance, 'now'), random = Math.random, date = Date.now;
+  Object.defineProperty(performance, 'now', {value: () => 0, writable: false, configurable: true});
+  try {
+    const stage = {ownerDocument: {baseURI: `file://${file}`, fonts: {load: async () => []}, createElement: () => ({getContext: () => ctx})}};
+    await loadDrawnScreen({K: {}, options: {}, stage}, {path: `file://${file}`, width: 10, height: 10, len: 2, beat: .5, colours: {}});
+    assert.deepEqual(frames, [2, 1, 0]);
+    assert.equal(Math.random, random);
+    assert.equal(Date.now, date);
+  } finally {
+    if (now) Object.defineProperty(performance, 'now', now); else delete performance.now;
+    delete globalThis.drawnFrames;
+  }
+});

@@ -34,7 +34,7 @@ test('it is laid down on a beat, the hand leaves, comes back and lifts it on a b
   for (const bpm of [90, 120, 128, 170]) for (let count = 10; count <= 18; count++) {
     const beat = 60 / bpm, len = count * beat, t = scene.times({}, len, beat);
     assert.ok(t.lift < t.start && t.start < t.down && t.down < t.land, `it is carried, then laid down, ${count} beats at ${bpm}`);
-    assert.ok(t.start <= t.wake && t.wake < t.land && t.land < t.off && t.off <= t.back && t.back < t.up, `the hand is gone before it comes back, ${count} beats at ${bpm}`);
+    assert.ok(t.start < t.land && t.land < t.off && t.off <= t.back && t.back < t.up, `the hand is gone before it comes back, ${count} beats at ${bpm}`);
     for (const at of [t.land, t.up]) assert.ok(Math.abs(at / (beat / 4) - Math.round(at / (beat / 4))) < 1e-6, `it lies and lifts on the beats, ${count} at ${bpm}`);
   }
 });

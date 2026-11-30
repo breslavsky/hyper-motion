@@ -790,13 +790,13 @@ which otherwise had seven characters to a line. Measured in the native
 browser: a name of 16 characters takes two lines at most and a status of 14
 one, in every frame shape (`tools/glass-call.test.mjs`).
 
-## Comic
+## Kinetic Text
 
 `kinetic-swap-words` (`scenes/text.mjs`) is the first scene of the Kinetic
 Text family (its own section in the Storybook, `"section"` of its definition):
 a line whose words out of place are selected, carried on an uneven arc behind
-a caret and dropped where they belong; with a picture or a video a strip of
-that clip opens out of a caret between the words, a window over frames that
+a caret and dropped where they belong; with a picture, a video or a module that
+draws one (`draw`, drawn-screen.mjs) a strip of that clip opens out of a caret between the words, a window over frames that
 are never stretched; then the words go out to the sides, the clip grows a
 fifth larger and the whole line fades to nothing by the scene's end. Every frame comes from the scene's time alone: the two
 orders are measured once.
@@ -808,6 +808,15 @@ the first third of a second. A tube is bent from one line, so the sign has a
 font of its own whatever the film's: Comfortaa, a rounded family drawn with
 one line and bundled with the kit (the definition's `font`; `fonts()` is what
 the runtime loads for a scene before it is measured).
+
+`kinetic-craft-words` (`scenes/kinetic-craft-words.mjs`) is a line whose every
+letter is made by a creative tool and then turns plain. The line is text of the
+film's font, fitted and measured as any other; the tools (`kinetic-craft.mjs`)
+are painted on one canvas under it, from each glyph's own picture: how deep
+inside every point is, its outline, and the line a pen would follow, found by
+thinning it. So any letter of any script can wear any of them; three need a
+letter of one shape (a wheel, a stick, a sound). Which tool and when is decided
+by the line alone (`dress`, `times` of the definition), the same everywhere.
 
 `kinetic-spin-words` is the family's second scene: a line that spins in real
 space. Every letter (`units`: a letter, a space, or a whole word of a script
@@ -848,7 +857,7 @@ The family has a ground of its own (`kinetic-ground.mjs`, `"ground":
 of the look's decoration, whatever the film's style, unless the scene's or the
 brand's colours were chosen, as for Glass.
 
-`comic` (`scenes/text.mjs`) is Pixel UI's Comic Glitch Text, ported with its
+`kinetic-comic-words` (`scenes/kinetic-comic-words.mjs`) is Pixel UI's Comic Glitch Text, ported with its
 author's permission (`SOURCE.json`: the commit, the file and what was kept):
 a paragraph glitches in word by word through tilted colour panels with a
 shard and a hatch, a patch of red halftone dots, torn slices of the word in

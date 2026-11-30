@@ -526,8 +526,8 @@ export const catalog={
     "family": "three",
     "renderMode": "webgl"
   },
-  "comic": {
-    "family": "sentences",
+  "kinetic-comic-words": {
+    "family": "text",
     "renderMode": "dom",
     "owned": true
   },
@@ -546,6 +546,12 @@ export const catalog={
   "kinetic-burst-words": {
     "family": "kinetic3d",
     "renderMode": "webgl",
+    "owned": true,
+    "ground": "kinetic"
+  },
+  "kinetic-craft-words": {
+    "family": "text",
+    "renderMode": "canvas",
     "owned": true,
     "ground": "kinetic"
   }

@@ -1,20 +1,26 @@
 // A screen of a device drawn by a module of the film's own: the file exports
-// draw(ctx, {t, len, w, h, beat, font, colours, brand, app}), one frame of the
+// draw(ctx, {t, seen, len, w, h, beat, font, colours, brand, app}), one frame of the
 // screen at its moment, and the scene calls it for every frame it shows. `t`
-// is in seconds from the screen's waking, so it waits dark for nothing. The
+// is in seconds from the moment anything of the screen can be seen, `seen` when
+// it lies or stands open: the screen is drawn from the first frame. The
 // context is reset before every call: a frame is drawn whole and depends on
 // `t` alone. Chance and clocks are refused while it draws: a render's workers
 // take frames in no order, and the same moment must be the same picture.
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя0123456789.,:;!?%$€£+-';
 
 function still(path, draw) {
-  const random = Math.random, now = Date.now, tick = performance.now;
-  const refuse = name => () => { throw new Error(`${path}: ${name} is refused, a frame depends on t alone`); };
-  Math.random = refuse('Math.random()'); Date.now = refuse('Date.now()'); performance.now = refuse('performance.now()');
-  try { draw(); } finally { Math.random = random; Date.now = now; performance.now = tick; }
+  const held = [];
+  try {
+    // A render holds its page's clock fast, and what is read-only there is left as it is.
+    for (const [owner, name, said] of [[Math, 'random', 'Math.random()'], [Date, 'now', 'Date.now()'], [performance, 'now', 'performance.now()']]) {
+      const own = owner[name];
+      if (Reflect.set(owner, name, () => { throw new Error(`${path}: ${said} is refused, a frame depends on t alone`); })) held.push([owner, name, own]);
+    }
+    draw();
+  } finally { for (const [owner, name, own] of held) owner[name] = own; }
 }
 
-export async function loadDrawnScreen({K, options, stage}, {path, width, height, len, beat, colours, font, brand, app}) {
+export async function loadDrawnScreen({K, options, stage}, {path, width, height, len, seen = 0, beat, colours, font, brand, app}) {
   const doc = stage.ownerDocument;
   const url = new URL(options.assetUrls?.[path] ?? path, doc.baseURI).href;
   let module;
@@ -29,7 +35,7 @@ export async function loadDrawnScreen({K, options, stage}, {path, width, height,
     const t = Math.min(len, Math.max(0, time));
     if (t === drawn) return false;
     ctx.reset();
-    still(path, () => module.draw(ctx, {t, len, w: width, h: height, beat, font, colours, brand, app}));
+    still(path, () => module.draw(ctx, {t, seen, len, w: width, h: height, beat, font, colours, brand, app}));
     drawn = t;
     return true;
   };

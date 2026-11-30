@@ -122,7 +122,7 @@ each part.
   and the engine the kit's compiler and many scenes were rewritten from.
 - [motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing)
   (Apache-2.0).
-- [Pixel UI](https://pixelui.dev) by Kislay: the `comic` text scene is a port
+- [Pixel UI](https://pixelui.dev) by Kislay: the `kinetic-comic-words` scene is a port
   of its Comic Glitch Text; its Poster Sphere was the idea behind the lens
   wall, which is written from scratch.
 - [Libraries.dev](https://libraries.dev) by Jakub Antalik: Metal, Thinking
@@ -154,7 +154,7 @@ next to it. Most are MIT, Apache-2.0, ISC, CC0 or the OFL (the fonts). Three
 are not plain open-source licences:
 
 - **GSAP** is under the [Standard GreenSock License](https://gsap.com/community/standard-license/).
-- **The `comic` text scene** is a port of Pixel UI's Comic Glitch Text, whose
+- **The `kinetic-comic-words` scene** is a port of Pixel UI's Comic Glitch Text, whose
   licence is MIT with the Commons Clause and an attribution condition; it is
   here by its author's permission. Credit: [Pixel UI](https://pixelui.dev).
 - **The plan compiler and the scenes rewritten from Kinetic** (LaunchLoop) are

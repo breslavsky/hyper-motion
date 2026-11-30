@@ -1,0 +1,12 @@
+{
+ "_": "What this track is made of, for the Storybook's page: named once from its measured loudness (dB) and bass, the borders put on the map's own hits. The skill itself names no parts (SKILL.md).",
+ "parts": [
+  {"name": "Intro", "from": 0, "to": 1.4333, "says": "no bass, quiet (-19 dB)"},
+  {"name": "Main theme", "from": 1.4333, "to": 12.4333, "says": "bass and beat, loud (-13 dB)"},
+  {"name": "Break", "from": 12.4333, "to": 14.4333, "says": "bass only on single hits, quiet (-20 dB)"},
+  {"name": "Build", "from": 14.4333, "to": 16.4, "says": "bass comes back, louder (-15 dB)"},
+  {"name": "Drop", "from": 16.4, "to": 19.9333, "says": "bass, beat and hats, the fullest part (-13 dB)"},
+  {"name": "Stop", "from": 19.9333, "to": 20.4, "says": "silence"},
+  {"name": "Outro", "from": 20.4, "to": 21.37, "says": "the tail, no bass"}
+ ]
+}

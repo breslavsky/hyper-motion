@@ -58,7 +58,9 @@ def measured(track: Path, again: bool = False) -> dict:
         sys.exit(f"{track}: a renderer reads this file {lost * 1000:.0f} ms short (its codec drops its start when it is seeked), and every hit would be that far off.\n"
                  f"Make a clean copy and use it in the film and here:\n  ffmpeg -i {track} -vn -c:a aac -b:a 192k {clean}")
     found = track_map.measure(y)
-    found["grid"] = sections.on_the_low_hits(found)
+    grid = sections.on_the_low_hits(found)
+    found["accents"] = track_parts.relabelled(found.get("accents", []), found.get("grid"), grid)
+    found["grid"] = grid
     found["gaps"] = sections.stops(found)
     found["sections"] = sections.measured(y, found)
     found = {"sound": True, **found, "of": named(track), "sha1": sha}

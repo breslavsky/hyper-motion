@@ -28,11 +28,11 @@ test('the screen takes one picture or one video of the project', () => {
   assert.match(scene.validate({type: 'laptop3d', video: '../a.mp4'}).join(), /project-relative/);
 });
 
-test('the hand lifts the lid, the screen wakes, the hand leaves, then the camera goes', () => {
+test('the hand lifts the lid, the screen is seen, the hand leaves, then the camera goes', () => {
   for (const [len, speed] of [[3.25, 1], [4.25, 1], [5, 1.25], [9, 1.5]]) {
     const t = scene.times({}, len, speed);
-    assert.ok(t.open > 0 && t.open < t.wake, `the screen wakes after the lid starts at ${len}`);
-    assert.ok(t.wake < t.release && t.release < t.finish, `the lid goes on by itself once the hand lets go at ${len}`);
+    assert.ok(t.open > 0 && t.open < t.seen, `the screen is seen after the lid starts at ${len}`);
+    assert.ok(t.seen < t.release && t.release < t.finish, `the lid goes on by itself once the hand lets go at ${len}`);
     assert.ok(t.leave < t.clip && t.leave >= t.release, `the camera rests until the hand lets go at ${len}`);
     assert.ok(t.settle <= len, `the camera settles inside ${len}`);
     assert.equal(t.clip, scene.lift.angles.length / scene.lift.fps * speed, 'the clip plays by the film\'s clock');
@@ -66,6 +66,6 @@ test('its sounds stand on its own times, carried into the scene\'s clock', () =>
     const cues = [];
     scene.sounds({}, 5, (at, name) => cues.push([at, name]), .5, speed);
     const t = scene.times({}, 5, speed);
-    assert.deepEqual(cues, [[t.open, 'whoosh'], [t.wake, 'chime']]);
+    assert.deepEqual(cues, [[t.open, 'whoosh'], [t.seen, 'chime']]);
   }
 });

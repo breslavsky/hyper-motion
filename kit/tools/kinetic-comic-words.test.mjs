@@ -1,13 +1,13 @@
-// The comic scene (Comic Glitch Text, ported from Pixel UI): its frames come
+// kinetic-comic-words (Comic Glitch Text, ported from Pixel UI): its frames come
 // from the scene's time and the word alone, the upstream sequences are kept,
 // and a paragraph it cannot print is refused in words.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {comicEnter, comicFx, comicIdle} from '../source/lib/components/scenes/sentences/comic.mjs';
+import {comicEnter, comicFx, comicIdle} from '../source/lib/components/scenes/kinetic-comic-words.mjs';
 
 const require = createRequire(import.meta.url);
-const scene = require('../source/lib/components/metadata.cjs').comic;
+const scene = require('../source/lib/components/metadata.cjs')['kinetic-comic-words'];
 const film = require('../source/lib/film.cjs');
 const problems = extra => film.problems({aspect: '9:16', style: 'liquid', brand: {name: 'Nook'}, scenes: [{...scene.sample, ...extra}]});
 const text = words => Array.from({length: words}, (_, i) => `word${i}`).join(' ');
