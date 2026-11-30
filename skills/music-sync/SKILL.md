@@ -40,6 +40,10 @@ place, with times of the **film**:
   into the next place.
 - `entry` and `drop` in the last column: where the music comes in, and the
   first key hit after it. Your strongest pictures go there.
+- `part` in the last column: the track opens into a louder part there (its
+  main theme after an intro, a drop), by that many steps of five. A place
+  always begins on it, whatever its hits are. The strongest picture of the
+  film starts there.
 - `kicks`: accents inside a place. A small kick of the picture (a zoom of two
   to four percent that comes back), never a cut, and not all of them.
 - `stops`: the music stops. Black, or hold still; the next place starts with
@@ -49,10 +53,13 @@ When the track has no room for that many places the command says how many it
 has and fails: cut the list, do not squeeze.
 
 `--js cut.js` writes `window.beatCut` for the page: `places` (`n`, `start`,
-`end`, `role`, `on`, `strength`), `kicks`, `gaps`, `from`, `length`, `bpm`.
+`end`, `role`, `on`, `strength`, `part`), `kicks`, `gaps`, `from`, `length`, `bpm`.
 Set every time of the page from it: no number that says when something happens
-is written by hand. [example/build.mjs](example/build.mjs) builds a whole film
-so, a scene of the kit on every place. For a page of your own, loop over
+is written by hand. A film of the kit's scenes is laid by `onPlaces` of the
+kit's `places.cjs` ([example-no/build.mjs](example-no/build.mjs)): say the scenes
+in order and how many places each takes; a scene with a hit of its own (a phone's
+app opened, a line thrown into a bin) strikes on the strongest of its places, and
+a louder part that would begin in the middle of a scene is an error. For a page of your own, loop over
 `beatCut.places` and cut to the next shot at `place.start`.
 A scene made for whole beats is asked for a little longer than its place, and
 the next one covers what is over.
@@ -100,5 +107,7 @@ Fix, render, check again. Say the numbers to the user only if they ask.
 Measured on 48 tracks of 22 genres. The hits and the tempo are the sound's
 own. Where a part begins is found within 1.5 s for 7 borders of 10, and 2 of
 3 it names are there (beats thrown at random: 1 to 2 of 10). What a part is
-called, which instrument plays and what is sung it does not know: do not
+called, which instrument plays and what is sung it does not know (a border
+where the track gets louder stands within a quarter of a second of a
+listener's in 8 of 10, and only on those does `lay` begin a place): do not
 write a drop or a verse into the film because of it.

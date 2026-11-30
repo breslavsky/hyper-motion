@@ -348,6 +348,14 @@ A recording of the user's own voice is written into its scene the same way.
   (0.25–4, default 1). The scene keeps its slot. Faster actions can finish
   early and hold. Slower actions can still be in progress at the cut.
   Uploaded background video plays at its original rate.
+- `strike`: the beat from a scene's start its one hit falls on, for a hit of
+  the music; the same field for every scene that has one (`trash-drop` the
+  ball in the bin, `kinetic-burst-words` the burst, `kinetic-matter-words` and
+  `synth3d` the first hit, `kinetic-swap-words` with `to` the clip in its
+  place, `phone3d` the phone upright). `dock-launch` and a device with `exit`
+  "into" strike as they end: the next scene begins on it. Other scenes have
+  none: begin them on the hit. Give it instead of `land`, `hits`, `arrive` or
+  `full`, never with them.
 - To land a particular action on the music, give its `timing` in beats from
   the start of that scene. Beat 0 is the cut. Fractions are allowed. At
   120 BPM and normal pace, this three-second scene opens at 0.25 s, types

@@ -1,0 +1,151 @@
+{
+ "_": "Where scenes strike, measured on their frames (tools/strikes.py): frames off the moment they say, or what the picture still changes as it ends.",
+ "scenes": {
+  "phone3d": [
+   {
+    "beats": 7,
+    "strike": 7,
+    "menu": true,
+    "rest": 0.0,
+    "good": true
+   },
+   {
+    "beats": 8,
+    "strike": 8,
+    "menu": true,
+    "rest": 0.0,
+    "good": true
+   },
+   {
+    "beats": 10,
+    "strike": 4,
+    "exit": "hold",
+    "off": 2.0,
+    "good": true
+   },
+   {
+    "beats": 10,
+    "strike": 5,
+    "exit": "hold",
+    "off": 2.0,
+    "good": true
+   }
+  ],
+  "ipad3d": [
+   {
+    "beats": 8,
+    "strike": 8,
+    "exit": "into",
+    "rest": 0.25,
+    "good": true
+   },
+   {
+    "beats": 10,
+    "strike": 10,
+    "exit": "into",
+    "rest": 0.25,
+    "good": true
+   }
+  ],
+  "laptop3d": [
+   {
+    "beats": 7,
+    "strike": 7,
+    "exit": "into",
+    "rest": 0.35,
+    "good": true
+   },
+   {
+    "beats": 8,
+    "strike": 8,
+    "exit": "into",
+    "rest": 0.36,
+    "good": true
+   }
+  ],
+  "dock-launch": [
+   {
+    "beats": 4,
+    "strike": 4,
+    "rest": 0.0,
+    "good": true
+   },
+   {
+    "beats": 6,
+    "strike": 6,
+    "rest": 0.0,
+    "good": true
+   }
+  ],
+  "trash-drop": [
+   {
+    "beats": 6,
+    "strike": 2,
+    "off": 2.0,
+    "good": true
+   },
+   {
+    "beats": 6,
+    "strike": 3.5,
+    "off": 2.5,
+    "good": true
+   }
+  ],
+  "kinetic-burst-words": [
+   {
+    "beats": 5,
+    "strike": 2,
+    "off": 2.0,
+    "good": true
+   },
+   {
+    "beats": 5,
+    "strike": 3,
+    "off": 2.0,
+    "good": true
+   }
+  ],
+  "kinetic-matter-words": [
+   {
+    "beats": 8,
+    "strike": 1.5,
+    "off": 0.5,
+    "good": true
+   },
+   {
+    "beats": 8,
+    "strike": 2,
+    "off": 0.0,
+    "good": true
+   }
+  ],
+  "synth3d": [
+   {
+    "beats": 8,
+    "strike": 1.5,
+    "off": 0.5,
+    "good": true
+   },
+   {
+    "beats": 8,
+    "strike": 2,
+    "off": 0.0,
+    "good": true
+   }
+  ],
+  "kinetic-swap-words": [
+   {
+    "beats": 6,
+    "strike": 5,
+    "off": 1.0,
+    "good": true
+   },
+   {
+    "beats": 6,
+    "strike": 6,
+    "off": 1.5,
+    "good": true
+   }
+  ]
+ }
+}

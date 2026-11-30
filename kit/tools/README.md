@@ -15,6 +15,12 @@ Start with the [maintained test entrypoints](#maintained-test-entrypoints) below
 - `audit.mjs`, `sheet.mjs` and the native probes use `native-browser.mjs`
   to compile and seek the pinned native HyperFrames project. See
   `native-README.md` for commands and receipt policy.
+- `strikes.py` renders every scene that says where it strikes (`strike` of its
+  definition, `source/lib/compiler/strike.cjs`) and holds it to its frames;
+  `strikes.json` is what it measured. Run it with `--write` after changing
+  such a scene or adding a strike. A soft landing is no strike: the tablet
+  laid down, the drum's stop and the letters of `kinetic-craft-words` turning
+  plain were measured and have none.
 - `frame-order.mjs` draws every scene forward, backward and after its last
   frame and holds each moment to itself: a render takes frames in no order.
   `scene-clocks.cjs` measures whether a scene's sounding moments stand on the

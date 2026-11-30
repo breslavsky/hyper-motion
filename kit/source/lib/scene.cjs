@@ -29,6 +29,7 @@ const path = require('node:path');
 const {compile} = require('./compiler/plan.cjs');
 const {problems, emojiOf, wallExamples} = require('./film.cjs');
 const {playedScenes} = require('./compiler/plan.cjs');
+const {strikeOf} = require('./compiler/strike.cjs');
 const {nativeClips, sceneVariables, sceneDefinition, sceneHost} = require('./build.cjs');
 
 function buildScene(recipe, out = process.cwd()) {
@@ -84,12 +85,14 @@ function buildScene(recipe, out = process.cwd()) {
   const time = value => Number(value.toFixed(3));
   // What the scene leaves for the next clip of the film: a picture standing in a part of the frame.
   const handed = require('./components/metadata.cjs')[ps.scene.type]?.handoff?.(ps.scene, ps.ldur ?? ps.dur, plan.beat * (ps.speed ?? 1)) ?? null;
+  const strikes = strikeOf(ps.scene, ps.ldur ?? ps.dur, plan.beat * (ps.speed ?? 1));
   return {
     file: `compositions/${file}`,
     duration: clip.duration,
     head: [`<link rel="stylesheet" href="${kit}/components/presentation.css">`, `<link rel="stylesheet" href="${kit}/fonts.css">`],
     mount: sceneHost({id, file, variables, config, start, duration: clip.duration, track, width: plan.width, height: plan.height}),
     sounds: (plan.audioEvents ?? []).map(({t, kind, strength}) => ({at: time(start + t), kind, ...(strength === undefined ? {} : {strength})})),
+    ...(strikes ? {strike: {at: time(start + strikes.at / (ps.speed ?? 1)), ...(strikes.edge && {edge: strikes.edge})}} : {}),
     ...(handed ? {handoff: {...handed, at: time(start + handed.at / (ps.speed ?? 1)), ...(handed.played === undefined ? {} : {played: time(handed.played / (ps.speed ?? 1))})}} : {}),
   };
 }

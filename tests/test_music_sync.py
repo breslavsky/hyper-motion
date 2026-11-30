@@ -74,6 +74,23 @@ def test_the_places_are_in_order_and_as_many_as_asked() -> None:
     assert all(abs(t * 30 - round(t * 30)) < 0.01 for t in starts), "a place starts on a frame"
 
 
+def test_a_place_begins_where_the_track_opens_into_a_louder_part_though_stronger_hits_crowd_it() -> None:
+    hits = [{"t": 0.5 * n, "strength": 0.9, "kind": "top", "key": True, "beat": 1} for n in range(1, 40)]
+    hits[15] = {**hits[15], "strength": 0.35}
+    track = {"seconds": 24, "grid": {"bpm": 120, "beat": 0.5, "firstBeat": 0.0}, "accents": hits, "entries": [], "gaps": [],
+             "parts": [{"from": 0.0, "to": 24.0, "level": "loud", "rise": False}]}
+    theme = [{"from": 0.0, "energy": 3, "border": True}, {"from": 8.05, "energy": 5, "border": True}, {"from": 14.0, "energy": 5, "border": True}, {"from": 18.0, "energy": 4, "border": True}]
+    for count in (4, 7, 12):
+        assert 8.0 not in [p["start"] for p in lay.places(track, count=count)["places"]] or count == 12
+        cut = lay.places({**track, "sections": theme}, count=count)
+        begun = [p for p in cut["places"] if p.get("part")]
+        # Only the rise, on the hit it begins with: a border where nothing gets louder is seldom one.
+        assert len(cut["places"]) == count and [(p["start"], p["part"]) for p in begun] == [(8.0, 2)]
+    assert "a louder part of the track begins on place" in lay.describe({"track": "a.mp3", **cut})
+    # From inside the louder part there is nothing to begin.
+    assert not [p for p in lay.places({**track, "sections": theme}, start=9, count=4)["places"] if p.get("part")]
+
+
 def test_the_check_tells_a_film_on_its_places_from_one_beside_them_and_from_one_that_flickers() -> None:
     places = [1.0, 2.5, 4.0, 5.2, 7.1, 8.4]
     on = check.held(places, np.array(places), 30, 10)

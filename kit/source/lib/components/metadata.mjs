@@ -2069,6 +2069,8 @@ validate(s){
 "validateMedia":function(s){
       return [...screenPaths(s),...(Array.isArray(s.videos)?s.videos.flatMap((path,i)=>this.own(path)||path===s.video?[]:[`videos[${i}]: the scene takes one video, in video`]):[])];
     },
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(s){return s.exit==='into'?{by:'full',edge:'end',at:(scene,len,beat)=>this.times(scene,len,1,beat).full}:null;},
 "validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s),...deviceProblems(s)];},
 "pair":devicePair,
 "note":deviceNote,
@@ -2133,6 +2135,8 @@ validate(s){
     },
 "videoFrom":function videoFrom(s,len,beat){return this.menuFor(s)?this.times(s,len,beat).tap:0;},
 "validateMedia":function(s){return [...screenPaths(s),...(s.images===undefined?[]:registryMediaProblems(s.images))];},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(s){return this.exitFor(s)==='into'?{by:'full',edge:'end',at:(scene,len,beat)=>this.times(scene,len,beat).full}:{by:'land',at:(scene,len,beat)=>this.times(scene,len,beat).land};},
 "validate":function validate(s){
       const errors=[...this.validateMedia(s),...screenProblems(this.menuFor(s)?{...s,image:undefined}:s),...menuProblems(s,this.menuFor(s),this.exitFor(s)==='into')],hand=this.handFor(s);
       if(s.images!==undefined&&(s.image!==undefined||s.video!==undefined||s.draw!==undefined||this.menuFor(s)))errors.push('images: one phone for each picture; give them, or one image, video, draw or menu');
@@ -2195,6 +2199,8 @@ validate(s){
       return leaves?{...base,back:len-off,up:len-land}:base;
     },
 "validateMedia":function(s){return screenPaths(s);},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(s){return s.exit==='into'?{by:'full',edge:'end',at:(scene,len,beat)=>this.times(scene,len,beat).full}:null;},
 "validate":function validate(s){
       const errors=[...this.validateMedia(s),...screenProblems(s),...deviceProblems(s)];
       if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats*(s.exit===undefined||s.exit==='away'?.45:.8))errors.push(`land: ${s.land}; too late in a scene of ${s.beats} beats`);
@@ -2235,6 +2241,8 @@ validate(s){
 "hits":function hits(s,len,beat){
       return (Array.isArray(s.hits)?s.hits:this.standard(s)).map((at,i)=>({at:at*beat,pad:this.play.pads[i]}));
     },
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(){return {by:'hits',list:scene=>this.standard(scene),at:(scene,len,beat)=>this.hits(scene,len,beat)[0].at};},
 "validate":function validate(s){
       const errors=[],hits=Array.isArray(s.hits)?s.hits:this.standard(s);
       hits.forEach((at,i)=>{
@@ -2311,6 +2319,8 @@ validate(s){
     },
 // Whether something is put between the words: a picture, a video, or a module that draws it.
 "clip":function clip(s){return Boolean(s.image||s.video||s.draw);},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(s){return this.clip(s)&&s.to?{by:'arrive',at:(scene,len,beat)=>this.times(scene,len,beat).arrive}:null;},
 "validate":function validate(s){
       const errors=[],all=this.words(s.text);
       if(all.length<2||all.length>6)errors.push(`text: ${all.length} words; the line has 2 to 6`);
@@ -2413,6 +2423,8 @@ validate(s){
 "sample":{"type":"kinetic-burst-words","beats":2,"text":"Share it."},
 // The font the letters are built from: its outlines are a file of the kit.
 "font":{"family":"Onest","weight":600,"file":"fonts/geometry/onest-600.mjs"},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(){return {by:'land',at:(scene,len,beat)=>this.times(scene,len,beat).burst};},
 "validate":function validate(s){
       const errors=[],text=String(s.text??'').trim(),words=text.split(/\s+/u).filter(Boolean).length;
       if(words<1||words>4)errors.push(`text: ${words} words; the line has 1 to 4`);
@@ -2536,6 +2548,8 @@ validate(s){
 "guide":"kinetic-matter-words {text, matters?, hits?}: a short line stands plain, and on a hit it is made of flowers, on the next of water, on the next of stone, each in a cut, the words never moving. flowers: real 3D daisies along every stroke, opening and turning a little. water: the letters swell and run together into clear blue drops, wobble, carry bubbles, and beads of water fly out of them. stone: the letters fall together out of cracked pieces of brown rock, and dust blows past behind. text = the line, 1-3 words, up to 20 characters of any script (\"Prompt it.\", a name, a promise); the shorter it is the larger it stands and the better it reads in flowers. matters = which and in what order, 1 to 5 (the same may come again, not twice in a row); without it flowers, water, stone. hits = the beats each matter comes on, counted from the scene's start, as many as matters, rising, at least half a beat apart, the last at least half a beat before the end (halves and any number, such as hits of the music); the first may be 0, then the line is never plain. Without hits the scene is shared out evenly on half beats. In the film's own font, on the black ground of its family. For saying that anything can be made of words: generating pictures and video, prompting, imagination, textures, seasons, the elements. 2-8 beats, at least one beat for each matter.",
 "sample":{"type":"kinetic-matter-words","beats":4,"text":"Prompt it."},
 "matters":function matters(s){return Array.isArray(s.matters)&&s.matters.length?s.matters:["flowers","water","stone"];},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(){return {by:'hits',list:scene=>this.times(scene,scene.beats,1).at,at:(scene,len,beat)=>this.times(scene,len,beat).at[0]};},
 "validate":function validate(s){
       const errors=[],words=String(s.text??'').trim().split(/\s+/u).filter(Boolean).length,list=this.matters(s);
       if(words<1||words>3)errors.push(`text: ${words} words; the line has 1 to 3`);
@@ -2574,6 +2588,8 @@ validate(s){
 "guide":"trash-drop {text, heap?, images?, bin?, land?}: a line is thrown away. It stands in the middle, a real 3D bin of frosted plastic comes out of the dark under it, the line is crumpled into a ball of paper, hangs for a moment and drops into the bin on a beat, and other crumpled sheets fall after it until the bin is full: they are seen through its wall and over its brim, and the bin sways as they land. text = what is thrown away or the order to, 1-4 words, up to 24 characters (\"Scrap it.\", \"Old invoices\"). heap = how many other sheets follow, 0 to 12 (default 8). images = 1-6 pictures of the user's that are on those sheets (screenshots of the old tool, the paper forms); without them they are sheets of writing, plans, notes and pictures. bin: \"frosted\" (default) or \"graphite\". land: the beat from the scene's start the line's ball drops in (any number, such as a hit of the music; about the middle by default). For the old way, what is over, a draft, a mess, paperwork nobody needs any more. 3-6 beats.",
 "sample":{"type":"trash-drop","beats":4,"text":"Scrap it."},
 "validateMedia":function(s){return registryMediaProblems(s.images===undefined?[]:s.images);},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(){return {by:'land',at:(scene,len,beat)=>this.times(scene,len,beat).land};},
 "validate":function validate(s){
       const errors=[...this.validateMedia(s)],words=String(s.text??'').trim().split(/\s+/u).filter(Boolean).length;
       if(words<1||words>4)errors.push(`text: ${words} words; the line has 1 to 4`);
@@ -2665,6 +2681,8 @@ validate(s){
       return {apps:all.slice(from,from+room),open:open-from};
     },
 "validateMedia":function(s){return dockIconProblems(s);},
+// Where it strikes (compiler/strike.cjs), measured on its frames.
+"strike":function strike(){return {edge:'end',at:(scene,len)=>len};},
 "validate":function validate(s){
       const errors=dockProblems(s),least=s.enter==='stood'?2:3;
       if(Number.isFinite(s.beats)&&(s.beats<least||s.beats>6))errors.push(`beats: ${least} to 6`);

@@ -8,10 +8,12 @@ const LOOKS = Object.fromEntries(Object.entries(ALL_LOOKS).flatMap(([id, look]) 
 const {METAL_VARIANTS,resolveMetalLook}=require('./metal.cjs');
 const {MATERIALS,materialProblems,resolveMaterialLook}=require('./material.cjs');
 const ours = () => require('./definitions.cjs');
+const {struck} = require('./strike.cjs');
 // The scenes as they are played: two neighbours whose definitions say they are one (`pair`: a device the picture
 // goes into and the dock launched after it) share what either says of it, and nothing is written twice.
 function playedScenes(scenes) {
-  const played = [...scenes], own = ours();
+  // A `strike` is the scene's own field from here on (strike.cjs).
+  const played = scenes.map(struck), own = ours();
   for (let i = 0; i < played.length - 1; i++) {
     const paired = Object.hasOwn(own, played[i]?.type ?? '') ? own[played[i].type].pair?.(played[i], played[i + 1]) : null;
     if (paired) [played[i], played[i + 1]] = paired;

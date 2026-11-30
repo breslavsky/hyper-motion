@@ -6,6 +6,8 @@ This script turns it into places, each with a start, an end and a role:
 
 - a loud part gives a place for every key hit (`hit`), the first of them where the part
   begins;
+- where the music opens into a louder part of the track (the main theme after an intro) a
+  place always begins (`part`, by how many steps of five it is louder);
 - a quiet part is one place held (`hold`); the last of it before the music comes in is a
   place of its own that gathers speed (`build`);
 - `--places N` fits the track to the shots there are: with fewer it drops the hits
@@ -27,6 +29,8 @@ BUILD = 2.0  # the quiet this long before an entry gathers speed
 BUILD_ALONE = 3.0  # a quiet part shorter than this is a build as a whole
 KICK = 0.3  # accents this strong inside a place kick the picture
 NEAR = 0.12  # a key hit this near a part's start is that start
+PART_IS = 0.6  # a part of the track this near an entry or a quiet part begins with it
+PART_HIT = 0.15  # a part begins on a hit this near its beat
 LAST_PLACE = 0.4  # a hit this near the end of its part starts no place of its own
 
 
@@ -66,6 +70,24 @@ def places(track: dict, *, start: float = 0.0, length: float | None = None, coun
                 at = grid["firstBeat"] + round((at - grid["firstBeat"]) / grid["beat"]) * grid["beat"]
             if part["from"] + MIN_PLACE < at < part["to"] - MIN_PLACE:
                 marks[at] = {"on": "build", "strength": 0.2, "fixed": False}
+
+    # Where the music opens into a louder part (the main theme after an intro, a drop) a listener hears it
+    # change, whatever its loudest hits are: the picture changes there before anywhere else. On the hit the part
+    # begins with, else on its beat; an entry that is there already is that moment. Only a rise: of the borders
+    # of 48 tracks those with one stood within a quarter of a second of a listener's in 8 of 10, the rest in 3.
+    sections = track.get("sections") or []
+    for before, section in zip(sections, sections[1:]):
+        t = section["from"]
+        if not section.get("border", section.get("sure")) or section["energy"] <= before["energy"] or not a + MIN_PLACE < t < b - LAST_PLACE:
+            continue
+        here = [at for at, m in marks.items() if m["fixed"] and abs(at - t) <= PART_IS]
+        near = [h for h in track["accents"] if abs(h["t"] - t) <= PART_HIT]
+        at = min(here, key=lambda x: abs(x - t)) if here else max(near, key=lambda h: h["strength"])["t"] if near else t
+        for crowded in [x for x, m in marks.items() if x != at and not m["fixed"] and abs(x - at) < MIN_PLACE]:
+            del marks[crowded]
+        marks[at] = {"strength": 7.0, **marks.get(at, {}), "fixed": True, "part": section["energy"] - before["energy"]}
+        if not here:
+            marks[at].update(on="part", strength=7.0)
 
     def level(t: float) -> dict:
         return next(p for p in parts if p["from"] <= t < p["to"] or p is parts[-1])
@@ -115,7 +137,7 @@ def places(track: dict, *, start: float = 0.0, length: float | None = None, coun
     out = []
     for n, (t0, t1) in enumerate(zip(times, times[1:])):
         mark, part = marks[t0], level(t0)
-        if part["level"] == "loud" or mark["on"] in ("hit", "entry"):
+        if part["level"] == "loud" or mark["on"] in ("hit", "entry", "part"):
             role = "hit"
         else:
             ends_on_entry = t1 in marks and marks[t1]["on"] == "entry"
@@ -125,6 +147,8 @@ def places(track: dict, *, start: float = 0.0, length: float | None = None, coun
             place["entry"] = True
         if mark.get("drop"):
             place["drop"] = True
+        if "part" in mark:
+            place["part"] = mark["part"]
         out.append(place)
     starts = {round(t, 3) for t in marks}
     kicks = [{"t": frame(h["t"]), "strength": h["strength"], "kind": h["kind"]} for h in track["accents"]
@@ -145,12 +169,16 @@ def describe(cut: dict) -> str:
     lines = [f"{len(cut['places'])} places on {cut['track']} from {cut['from']:g} s for {cut['length']:g} s ({tempo})",
              "   n    start   length  role   starts on"]
     for p in cut["places"]:
-        note = " ".join(word for word in ("entry" if p.get("entry") else "", "drop" if p.get("drop") else "") if word)
+        note = " ".join(word for word in ("entry" if p.get("entry") else "", "drop" if p.get("drop") else "", f"part +{p['part']}" if p.get("part") else "") if word)
         strength = "" if p["strength"] is None else f" {p['strength']:.2f}"
         lines.append(f"  {p['n']:2d}  {p['start']:7.2f}  {p['end'] - p['start']:7.2f}  {p['role']:5s}  {p['on']}{strength}{'  <- ' + note if note else ''}")
     strong = [str(p["n"]) for p in cut["places"] if p.get("entry") or p.get("drop")]
     if strong:
         lines.append(f"the music comes in on places {', '.join(strong)}: the strongest pictures go there")
+    rises = [p for p in cut["places"] if p.get("part")]
+    if rises:
+        most = max(rises, key=lambda p: p["part"])["n"]
+        lines.append(f"a louder part of the track begins on {'place' if len(rises) == 1 else 'places'} {', '.join(str(p['n']) for p in rises)}: the film's strongest picture starts on place {most}, never in the middle of a shot")
     if cut["kicks"]:
         lines.append("kicks inside places (a small kick of the picture, never a cut): " + ", ".join(f"{k['t']:.2f} ({k['strength']:.2f})" for k in cut["kicks"]))
     if cut["gaps"]:

@@ -27,6 +27,7 @@ const path = require("path");
 const zlib = require("zlib");
 const { buildProject, nativeClips, buildMark } = require("./build.cjs");
 const { compile: compileRecipe, playedScenes, looks, metalVariants, aspects, paces, transitions } = require("./compiler/plan.cjs");
+const { strikeProblems } = require("./compiler/strike.cjs");
 const { materialProblems } = require("./compiler/material.cjs");
 const CATALOG = require("./components/catalog.json");
 const { surfaceForeground } = require("./components/brand-tokens.cjs");
@@ -547,7 +548,7 @@ const problems = (film, { held = null } = {}) => {
 		if (!fields) return out.push(`${where}: there is no scene type "${scene.type}"`);
 		const retime = OWN[scene.type]?.retime;
 		const authoredTiming = OWN[scene.type]?.hasAuthoredTiming?.(scene);
-		for (const key of Object.keys(scene)) if (!SCENE_KEYS.includes(key) && !Object.hasOwn(fields, key)) out.push(`${where} (${scene.type}) has no field "${key}". Its fields: ${Object.keys(fields).join(", ")}.`);
+		for (const key of Object.keys(scene)) if (!SCENE_KEYS.includes(key) && !Object.hasOwn(fields, key)) out.push(key === "strike" && typeof scene.strike === "number" ? `${where} (${scene.type}) has no strike: its picture has no one moment for a hit; begin it on the hit instead` : `${where} (${scene.type}) has no field "${key}". Its fields: ${Object.keys(fields).join(", ")}.`);
 		if (!(typeof scene.beats === "number" && scene.beats >= 1 && scene.beats <= 32)) out.push(`${where} (${scene.type}): "beats" must be a number from 1 to 32`);
 		// A scene held far past its usual length is a slow film: a longer film has more scenes.
 		else if (USUAL[scene.type] && scene.beats > USUAL[scene.type][1] + HELD && !authoredTiming && !carried.has(i) && !(scene.type === "dial" && scene.timing?.slide)) out.push(`${where} (${scene.type}): ${scene.beats} beats is too long for it, its usual length is ${USUAL[scene.type][0]}-${USUAL[scene.type][1]}: give it at most ${USUAL[scene.type][1] + HELD} and add scenes for the rest of the time`);
@@ -616,6 +617,8 @@ const problems = (film, { held = null } = {}) => {
 				.map(message => `scenes[${i}] (${ps.scene.type}): ${message}`));
 		}
 	}
+	// A strike asked for is where the scene really strikes.
+	if (!out.length && film.scenes.some(scene => scene.strike !== undefined)) out.push(...strikeProblems(film, compile(film)));
 	// Whole musical beats quantize duration. Accept the nearest half-beat,
 	// not a percentage that lets a long film drift several seconds off brief.
 	if (film.seconds !== undefined) {
