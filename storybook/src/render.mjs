@@ -115,7 +115,7 @@ class ComponentStory extends HTMLElement {
       // A laptop plays the clip of the hand that lifts its lid, in the formats that have one.
       const shape = aspectOf(globals);
       // A device with nothing of the story's on its screen plays the sample video.
-      if (['laptop3d', 'ipad3d'].includes(entry.type) && !effectiveArgs.image && !effectiveArgs.video && !effectiveArgs.draw && !effectiveArgs.dock) effectiveArgs = {...effectiveArgs, video: 'assets/glass-street.mp4'};
+      if (['laptop3d', 'ipad3d', 'phone3d'].includes(entry.type) && !effectiveArgs.images && !effectiveArgs.image && !effectiveArgs.video && !effectiveArgs.draw && !effectiveArgs.dock) effectiveArgs = {...effectiveArgs, video: 'assets/glass-street.mp4'};
       if (typeof definitions[entry.type]?.filled === 'function') effectiveArgs = definitions[entry.type].filled(effectiveArgs, shape);
       const film = makeFilm(entry, effectiveArgs, globals);
       const ratio = {'16:9': 16/9, '9:16': 9/16, '1:1': 1}[film.aspect];

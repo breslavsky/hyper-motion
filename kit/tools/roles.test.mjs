@@ -26,10 +26,10 @@ test('every scene of ours has had its part decided', () => {
 });
 
 test('the kit\'s strongest scenes are signature moments, and the ones that hook open a film', () => {
-  for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-burst-words', 'kinetic-comic-words', 'kinetic-craft-words', 'kinetic-matter-words', 'dock-launch', 'trash-drop', 'app-roll', 'lens-wall', 'laptop3d', 'ipad3d', 'synth3d', 'ride', 'glass-ride', 'impact', 'gather']) {
+  for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-burst-words', 'kinetic-comic-words', 'kinetic-craft-words', 'kinetic-matter-words', 'dock-launch', 'trash-drop', 'app-roll', 'lens-wall', 'laptop3d', 'ipad3d', 'phone3d', 'synth3d', 'ride', 'glass-ride', 'impact', 'gather']) {
     assert.ok(F.SIGNATURE.has(type), `${type} is a signature moment`);
   }
-  for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-craft-words', 'lens-wall', 'laptop3d', 'ipad3d', 'impact', 'letterflip', 'beatwords']) assert.ok(F.OPENERS.has(type), `${type} opens a film`);
+  for (const type of ['kinetic-swap-words', 'kinetic-spin-words', 'kinetic-craft-words', 'lens-wall', 'laptop3d', 'ipad3d', 'phone3d', 'impact', 'letterflip', 'beatwords']) assert.ok(F.OPENERS.has(type), `${type} opens a film`);
   // A line that bursts into black ends something: it never begins a film.
   assert.ok(!F.OPENERS.has('kinetic-burst-words'));
   // A film that opens on one of them is not told its opening is weak.

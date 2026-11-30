@@ -880,26 +880,6 @@ module.exports = {
       "optional": true
     }
   },
-  "phone3d": {
-    "images": {
-      "kind": "array",
-      "of": {
-        "kind": "string"
-      },
-      "max": 3,
-      "optional": true
-    },
-    "caption": {
-      "kind": "string",
-      "min": 1,
-      "max": 36,
-      "optional": true
-    },
-    "halftone": {
-      "kind": "bool",
-      "optional": true
-    }
-  },
   "roll": {
     "lead": {
       "kind": "string",

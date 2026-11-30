@@ -504,8 +504,8 @@
  },
  "phone3d": {
   "clock": "beats",
-  "moments": 1,
-  "onBeats": 1
+  "moments": 3,
+  "onBeats": 3
  },
  "field": {
   "clock": "beats",

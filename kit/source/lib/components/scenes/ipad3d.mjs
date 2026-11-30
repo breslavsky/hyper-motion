@@ -9,7 +9,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
-import {coverOf, dockOnScreen, goInto, screenPlane} from './device-screen.mjs';
+import {coverOf, dockOnScreen, goInto, groundUnder, screenFace, screenPlane, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The model's own nodes and materials: the screen is a mesh of its own, the
@@ -20,8 +20,6 @@ const GREY = 0x6f7076;
 const LONG = 3, SCREEN_ASPECT = .9 / .596;
 // The screen's long and short side in the file's units.
 const SCREEN_SIZE = [.9, .596];
-// The table: dark, a little lit in the middle, so the tablet's shadow is seen on it.
-const TABLE = 'radial-gradient(62% 74% at 46% 42%, #3a3b44, #1d1e25 58%, #0b0b10)';
 // How much of the frame's half-width and half-height the lying tablet takes.
 const FILL = [.74, .68];
 // In a narrow frame it is smaller and stands left of the middle, so the hand is seen and not only its fingertips.
@@ -46,43 +44,6 @@ const modelAt = url => {
   }));
   return models.get(url);
 };
-
-// The screen's rectangle gets texture coordinates that run from its top left
-// corner as the viewer holds it. The file's screen looks to -z with the
-// tablet's top at +y, so the viewer's right is -x; held sideways the tablet
-// is turned a quarter, and the picture's width runs along the tablet's height.
-function screenFace(mesh, sideways) {
-  const geometry = mesh.geometry.clone();
-  geometry.applyMatrix4(mesh.matrixWorld);
-  geometry.computeBoundingBox();
-  const {min, max} = geometry.boundingBox, size = max.clone().sub(min);
-  const position = geometry.attributes.position, uv = new Float32Array(position.count * 2);
-  for (let i = 0; i < position.count; i++) {
-    const right = (max.x - position.getX(i)) / size.x, down = (max.y - position.getY(i)) / size.y;
-    uv[i * 2] = sideways ? down : right;
-    uv[i * 2 + 1] = sideways ? 1 - right : down;
-  }
-  mesh.geometry = mesh.geometry.clone();
-  mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return mesh;
-}
-
-// A wallpaper where the film gave no picture: the look's colours in soft light.
-function wallpaper(colours, bg, w, h) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w; canvas.height = h;
-  const g = canvas.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  g.globalCompositeOperation = 'screen';
-  [[.2, .25, .75], [.82, .3, .6], [.55, .95, .8]].forEach(([x, y, r], i) => {
-    const glow = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
-    glow.addColorStop(0, colours[i % colours.length]); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  });
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
 
 // The tablet's shadow on the table: its footprint, blurred.
 function shadow(w, h) {
@@ -197,9 +158,7 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   stage.dataset.ipad3d = s.dock ? 'dock' : s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
   stage.dataset.ipad3dHeld = way;
   if (hand) stage.dataset.ipad3dHand = hand.file;
-  // The tablet lies on a dark table of its own, whatever the film's look: the lit screen needs the dark around it.
-  const back = K.el('div', '', stage);
-  K.set(back, {position: 'absolute', left: '0', top: '0', width: K.px(W), height: K.px(H), background: TABLE});
+  groundUnder(K, stage);
   const paint = output3d(K, stage);
   return l => {
     if (!size) return;

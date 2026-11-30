@@ -8,6 +8,7 @@ import { RoomEnvironment } from "../../vendor/three/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "../../vendor/three/RoundedBoxGeometry.js";
 import { laptop3d } from "./laptop3d.mjs";
 import { ipad3d } from "./ipad3d.mjs";
+import { phone3d } from "./phone3d.mjs";
 import { trashDrop } from "./trash-drop.mjs";
 import { kineticMatterWords } from "./kinetic-matter-words.mjs";
 import { synth3d } from "./synth3d.mjs";
@@ -425,97 +426,6 @@ sceneFactories.icon3d = ({ p, cam, fg, accent, palette, bg, K }) => {
 	};
 };
 
-// ---- phone3d: a phone swinging round to face you ---------------------------------------------------
-sceneFactories.phone3d = ({ p, cam, fg, accent, palette, bg, K }) => {
-	const { W, H, S, el, set, px, images, mixHex, glyphText, riseGlyphs, hash } = K;
-	const s = p.scene;
-	const pics = (s.images ?? (s.image ? [s.image] : [])).map((u) => images[u]).filter(Boolean);
-	const n = Math.max(1, Math.min(3, pics.length || 1));
-	const scene = new THREE.Scene();
-	lights(scene, palette, shared(W, H).env);
-	const portrait = W < H;
-	const { camera } = lens(W, H, n > 1 ? (portrait ? 2.05 : 2.3) : portrait ? 1.2 : 1.7, s.caption ? 1.75 : 1.5);
-	const pw = 1.0;
-	const ph = 2.06;
-	const cols = accentsOf(palette, bg);
-	const phones = Array.from({ length: n }, (_, i) => {
-		const grp = new THREE.Group();
-		const body = new THREE.Mesh(new RoundedBoxGeometry(pw, ph, 0.1, 6, 0.15), new THREE.MeshPhysicalMaterial({ color: 0x1a1b1f, metalness: 0.75, roughness: 0.28, clearcoat: 0.7, clearcoatRoughness: 0.1 }));
-		grp.add(body);
-		const c1 = cols[i % cols.length] ?? accent;
-		const tex = pics.length
-			? imageTexture(K, pics[i % pics.length], (pw - 0.07) / (ph - 0.07))
-			: canvasTexture(
-					(g, w, h) => {
-						// A plausible app screen: header, full-bleed hero media, and padded list cards.
-						const D = K.design.forSurface(w / (360 * K.design.unit));
-						const box = D.box("card"), gutter = D.space(5), rowGap = D.space(3);
-						const cardW = w - gutter * 2, heroY = D.space(9) + D.space(5), heroH = h * .3;
-						g.fillStyle = "#f6f7fb";
-						g.fillRect(0, 0, w, h);
-						const gr = g.createLinearGradient(0, 0, w, h * .4);
-						gr.addColorStop(0, mixHex(c1, "#ffffff", .15));
-						gr.addColorStop(1, mixHex(c1, "#000000", .1));
-						g.fillStyle = gr;
-						rasterSurface(g, D, "card", { x:gutter, y:heroY, w:cardW, h:heroH }, null, {layout:"frame", purpose:"media"});
-						g.fillStyle = "#0d0f14";
-						const typography=canvasType(K,g,K.plan.brand?.name??'', 'cardTitle',cardW,D.space(9),{truncate:true});
-						g.fillText(typography.paintedText, gutter, heroY - rowGap);
-						const avatar = D.space(7), rowH = avatar + box.paddingY * 2;
-						for (let k = 0; k < 5; k++) {
-							const y = heroY + heroH + rowGap + k * (rowH + rowGap);
-							const x = gutter + box.paddingX, cy = y + rowH / 2;
-							const textX = x + avatar + box.gap, textW = cardW - box.paddingX * 2 - avatar - box.gap;
-							g.fillStyle = "#ffffff";
-							rasterSurface(g, D, "card", {x:gutter, y, w:cardW, h:rowH}, {x, y:y+box.paddingY, w:cardW-box.paddingX*2, h:avatar}, {gap:box.gap});
-							g.fillStyle = cols[(k + i) % cols.length] ?? accent;
-							g.beginPath(); g.arc(x + avatar / 2, cy, avatar / 2, 0, Math.PI * 2); g.fill();
-							g.fillStyle = "rgba(13,15,20,.75)";
-							g.fillRect(textX, cy - D.space(3), textW * (.7 + hash(k+i) * .3), D.space(3));
-							g.fillStyle = "rgba(13,15,20,.25)";
-							g.fillRect(textX, cy + D.space(2), textW * (.5 + hash(k*3+i) * .25), D.space(2));
-						}
-					},
-					600,
-					1240,
-				);
-		const screen = new THREE.Mesh(roundedFace(pw - 0.07, ph - 0.07, 0.12), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-		screen.position.z = 0.0505;
-		grp.add(screen);
-		// Glass over the screen: catches the light as the phone turns.
-		const glass = new THREE.Mesh(roundedFace(pw - 0.07, ph - 0.07, 0.12), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0, clearcoat: 1 }));
-		glass.position.z = 0.053;
-		grp.add(glass);
-		// A flat capsule (a rounded box this thin can't take the corner radius).
-		const island = new THREE.Mesh(roundedFace(0.24, 0.07, 0.035), new THREE.MeshBasicMaterial({ color: 0x050505 }));
-		island.position.set(0, ph / 2 - 0.1, 0.056);
-		grp.add(island);
-		scene.add(grp);
-		const k = i - (n - 1) / 2;
-		return { grp, x: k * 1.25, ry: -k * 0.32, z: -Math.abs(k) * 0.4, at: 0.05 + Math.abs(k) * 0.12 };
-	});
-	let glyphs = [];
-	if (s.caption) {
-		const t = el("div", "display", cam);
-		set(t, { position: "absolute", left: "0", right: "0", top: px(H * 0.06), textAlign: "center", color: fg, margin: "0 auto" });
-		glyphs = glyphText(t, s.caption).glyphs;
-		K.design.fitSize(t, W * 0.86, K.design.type('sceneTitle').lineHeight * 3, 'sceneTitle');
-	}
-	const drop = s.caption ? -0.3 : 0;
-	const paint = output(K, cam, p.scene.halftone ? accent : null);
-	return (l) => {
-		for (const ph0 of phones) {
-			const k = spring(K, l - ph0.at, 1.4, 0.62);
-			ph0.grp.position.set(ph0.x * K.clamp(k, 0, 1.1), drop + (1 - k) * -2.6 + Math.sin(l * 1.3 + ph0.x * 2) * 0.07, ph0.z);
-			ph0.grp.rotation.set(0.05 + (1 - k) * 0.4 + Math.sin(l * 0.8 + ph0.x) * 0.05, ph0.ry + (1 - k) * -1.5 + Math.sin(l * 0.7 + ph0.x * 0.8) * 0.3, (1 - k) * 0.12 + Math.sin(l * 0.6 + ph0.x) * 0.03);
-		}
-		if (glyphs.length) riseGlyphs(glyphs, l, { at: 0.02, stagger: 0.022, rot: -6 });
-		paint(scene, camera);
-	};
-};
-
-
-
 // ---- field: a world made of tiles --------------------------------------------------------------
 // A floor of rounded tiles seen from low down, like keys on a keyboard that runs to the horizon. A
 // glowing bar sweeps across it; the tiles ripple as it passes and a row of them rises into bars in
@@ -641,6 +551,7 @@ sceneFactories.field = ({ p, cam, fg, accent, bg, K }) => {
 // draw with the helpers exported below.
 sceneFactories.laptop3d = (given) => laptop3d(given);
 sceneFactories.ipad3d = (given) => ipad3d(given);
+sceneFactories.phone3d = (given) => phone3d(given);
 sceneFactories["trash-drop"] = (given) => trashDrop(given);
 sceneFactories["kinetic-matter-words"] = (given) => kineticMatterWords(given);
 sceneFactories.synth3d = (given) => synth3d(given);

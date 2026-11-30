@@ -170,6 +170,14 @@
       "note": "The laptop of the laptop3d scene (scenes/laptop3d.mjs): the model by timblewee on Sketchfab, as the Codrops tutorial 'DeviceShowcase' ships it in the repository named here, packed again into one file. The file is not in this repository: the scene loads it from our public CDN (components/laptop3d/macbook.glb, named in metadata.cjs). The owner of this library states an agreement with the model's author; the author is credited here. Nothing else in laptop3d and synth3d is taken: the hand that opens the laptop and the two hands that play the machine are our own generations (Wan 3.0 over frames of our scenes, made again on a green screen and keyed, the laptop's frames interpolated by Topaz), and the synthesizer is built in code."
     },
     {
+      "name": "iPhone 17 Pro, a model by Ranguel",
+      "url": "https://sketchfab.com/3d-models/iphone-17-pro-4541aa8a28324b33a2baaf81d263aaec",
+      "license": "CC-BY-4.0",
+      "taken": "adapted",
+      "date": "2026-11-30",
+      "note": "The phone of the phone3d scene (scenes/phone3d.mjs): \"iPhone 17 Pro\" by Ranguel on Sketchfab, CC-BY-4.0, downloaded there as glTF, SHA-256 c44c264a52832bba7b196b02c0be2e6e7cdc1deb9dafa006ffc71413151507c9. Changed: its textures, the mark on the back and the wallpaper of the screen are taken out and the file is packed again; the scene paints the materials in four finishes and the film's picture or video on the screen. The file is not in this repository: the scene loads it from our public CDN (components/phone3d/iphone.glb, named in metadata.cjs). The author is credited here."
+    },
+    {
       "name": "IPad Mini 6 2021, a model by DatSketch",
       "url": "https://sketchfab.com/3d-models/ipad-mini-6-2021-f363c2b1c74a462588db184bd4fb024e",
       "license": "CC-BY-4.0",

@@ -1363,15 +1363,13 @@
     },
     {
       "type": "phone3d",
-      "file": "source/lib/components/scenes/three.mjs",
+      "file": "source/lib/components/scenes/phone3d.mjs",
       "renderMode": "webgl",
-      "policy": "direct",
-      "singleLine": [
-        "brand.name (raster screen header)"
-      ],
+      "policy": "preserved",
+      "singleLine": [],
       "inherits": [],
       "preserved": {
-        "reason": "caption stays animated multiline copy; illustrated app rows are geometric placeholders."
+        "reason": "The caption stays animated multiline copy; the screen shows a picture, a video or a drawing and no words of the kit's."
       }
     },
     {

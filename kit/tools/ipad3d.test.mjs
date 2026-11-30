@@ -68,7 +68,7 @@ test('a device gone into and the dock after it are one: nothing is written twice
   const {playedScenes, compile} = require('../source/lib/compiler/plan.cjs'), {problems, notes} = require('../source/lib/film.cjs');
   const film = scenes => ({aspect: '16:9', style: 'noir', brand: {name: 'Nook'}, scenes: [...scenes, {type: 'title', beats: 4, text: 'Nook'}, {type: 'endcard', beats: 4, cta: 'Try it'}]});
   // The least a writer can say, in either device, and the icon named in either scene.
-  for (const type of ['ipad3d', 'laptop3d']) for (const [first, second] of [[{}, {}], [{dock: true, apps: ['notes', 'photo', 'cube', 'chat'], open: 1}, {}], [{}, {apps: ['notes', 'photo', 'cube', 'chat'], open: 1, stands: 'bottom'}], [{comesTo: 'bottom', dock: true}, {in: 'whip', enter: 'pour'}]]) {
+  for (const type of ['ipad3d', 'laptop3d', 'phone3d']) for (const [first, second] of [[{}, {}], [{dock: true, apps: ['notes', 'photo', 'cube', 'chat'], open: 1}, {}], [{}, {apps: ['notes', 'photo', 'cube', 'chat'], open: 1, stands: 'bottom'}], [{comesTo: 'bottom', dock: true}, {in: 'whip', enter: 'pour'}]]) {
     const [device, dock] = playedScenes([{type, beats: 8, exit: 'into', ...first}, {type: 'dock-launch', beats: 2, ...second}]);
     assert.equal(device.dock, true);
     assert.deepEqual([dock.enter, dock.in, dock.stands], ['stood', 'cut', first.comesTo ?? 'middle']);
@@ -92,7 +92,7 @@ test('the film says the beats it lies, is gone into and lands on', () => {
 
 test('every device ends and shows a dock by the same fields', () => {
   const all = require('../source/lib/components/metadata.cjs');
-  for (const type of ['ipad3d', 'laptop3d']) {
+  for (const type of ['ipad3d', 'laptop3d', 'phone3d']) {
     const device = all[type], {exit, ...rest} = Object.fromEntries(['exit', 'dock', 'apps', 'open', 'tile', 'stands', 'comesTo', 'full'].map(name => [name, device.fields[name]]));
     assert.ok(exit.values.includes('into') && exit.values.includes('hold') && Object.values(rest).every(Boolean), type);
     assert.equal(device.still({exit: 'into'}), true);

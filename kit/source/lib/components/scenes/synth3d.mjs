@@ -11,7 +11,7 @@ import * as THREE from "../../vendor/three/three.module.min.js";
 import { RoundedBoxGeometry } from "../../vendor/three/RoundedBoxGeometry.js";
 import metadata from "../metadata.mjs";
 import { renderer3d, output3d, lights3d } from "./three.mjs";
-import { GROUND } from "./laptop3d.mjs";
+import { groundUnder } from "./device-screen.mjs";
 
 // The body, in its own units: x across, z towards the viewer, y up.
 const BODY = {w: 3.4, d: 2.2, h: .34, r: .15};
@@ -266,8 +266,7 @@ export function synth3d({p, cam, fg, accent, palette, bg, K}) {
   stage.dataset.synth3d = String(hits.length);
   if (hands) stage.dataset.synth3dHands = String(play.times.length);
   // The same dark ground the laptop stands on, whatever the film's look: the lit pads need the dark around them.
-  const ground = K.el('div', '', stage);
-  K.set(ground, {position: 'absolute', left: '0', top: '0', width: K.px(W), height: K.px(H), background: GROUND});
+  groundUnder(K, stage);
   const paint = output3d(K, stage);
   // The film's words, one a hit: large over the machine in a wide frame, above it where a square or tall one leaves the room.
   const words = (Array.isArray(s.words) ? s.words : []).slice(0, hits.length).map((word, i) => {

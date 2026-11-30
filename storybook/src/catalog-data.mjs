@@ -45,6 +45,15 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleInto', name: 'Exit into the screen', args: {beats: 8, video: 'assets/glass-street.mp4', exit: 'into'}},
     {exportName: 'ExampleDock', name: 'Exit into a dock', args: {beats: 5, dock: true, exit: 'into', stands: 'bottom', comesTo: 'middle'}},
   ],
+  phone3d: [
+    {exportName: 'ExampleImage', name: 'With a picture', args: {beats: 8, image: 'assets/glass-bahamas.webp'}},
+    {exportName: 'ExampleDrawn', name: 'Drawn by a module', args: {beats: 10, draw: 'assets/drawn-screen.mjs'}},
+    {exportName: 'ExampleCaption', name: 'With a caption', args: {beats: 8, video: 'assets/glass-street.mp4', caption: 'In your hand'}},
+    {exportName: 'ExampleInto', name: 'Exit into the screen', args: {beats: 8, video: 'assets/glass-street.mp4', exit: 'into'}},
+    {exportName: 'ExampleDock', name: 'Exit into a dock', args: {beats: 7, dock: true, exit: 'into'}},
+    {exportName: 'ExampleAlone', name: 'Without the hand', args: {beats: 6, video: 'assets/glass-street.mp4', hand: false}},
+    {exportName: 'ExampleThree', name: 'Three phones', args: {beats: 6, images: ['assets/glass-bahamas.webp', 'assets/glass-bahamas.webp', 'assets/glass-bahamas.webp'], finish: 'graphite'}},
+  ],
   'kinetic-matter-words': [
     {exportName: 'ExampleWater', name: 'Water only, from the first frame', args: {beats: 2, text: 'Aqua', matters: ['water'], hits: [0]}},
     {exportName: 'ExampleStone', name: 'Stone', args: {beats: 3, text: 'Solid.', matters: ['stone']}},

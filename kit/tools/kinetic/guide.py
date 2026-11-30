@@ -294,7 +294,7 @@ A recording of the user's own voice is written into its scene the same way.
   how it ends, when it can do so in more than one way (a tablet taken away or
   gone into, a glass panel held or folded up). Left out, the first one named in
   its line.
-- `draw` of `laptop3d`, `ipad3d` and `kinetic-swap-words`: the path of a
+- `draw` of `laptop3d`, `ipad3d`, `phone3d` and `kinetic-swap-words`: the path of a
   module of yours, such as `"assets/screen.mjs"`, that draws what the device's
   screen, or the clip put between the words, shows when there is no picture or
   video of the product, or when it should live: a chart that grows, a counter,

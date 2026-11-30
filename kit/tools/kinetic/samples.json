@@ -10,7 +10,6 @@
   { "type": "photo", "beats": 5, "text": "Your studio, *full* every morning" },
   { "type": "cards3d", "beats": 5, "titles": ["Classes", "Waitlist", "Payments"] },
   { "type": "icon3d", "beats": 4, "text": "Nook" },
-  { "type": "phone3d", "beats": 5, "caption": "On every phone" },
   { "type": "roll", "beats": 5, "lead": "Still answering", "words": ["tickets", "emails", "chats"] },
   { "type": "stream", "beats": 5, "text": "Inspirations", "items": ["☕", "🥐", "🪧", "📷"] },
   { "type": "journey", "beats": 7, "text": "You are still answering", "wheel": ["tickets", "emails", "chats"] },

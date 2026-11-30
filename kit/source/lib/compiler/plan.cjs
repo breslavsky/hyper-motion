@@ -381,9 +381,6 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 			for (let i = 0; i < 6; i++) cue(0.12 + i * 0.07, "pop", 0.5);
 			cue(0.25, "sparkle", 0.8);
 		},
-		phone3d(s, len, cue) {
-			cue(0.1, "whoosh", 0.9);
-		},
 		mosaic(s, len, cue, at) {
 			for (let i = 0; i < 6; i++) cue(at.first + i * at.every, "pop", 0.35);
 		},

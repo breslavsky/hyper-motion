@@ -20,8 +20,8 @@ function found(code, type = 'ipad3d') {
   } finally { process.chdir(home); fs.rmSync(folder, {recursive: true, force: true}); }
 }
 
-test('a laptop and a tablet take one of a picture, a video and a module', () => {
-  for (const type of ['laptop3d', 'ipad3d']) {
+test('a laptop, a tablet and a phone take one of a picture, a video and a module', () => {
+  for (const type of ['laptop3d', 'ipad3d', 'phone3d']) {
     const scene = definitions[type];
     assert.deepEqual(scene.validate({type, draw: 'assets/screen.mjs'}), []);
     assert.match(scene.validate({type, draw: 'assets/screen.js'}).join(), /draw must be a module/);

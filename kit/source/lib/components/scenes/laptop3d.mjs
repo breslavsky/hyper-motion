@@ -10,7 +10,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
-import {coverOf, dockOnScreen, goInto, screenPlane} from './device-screen.mjs';
+import {coverOf, dockOnScreen, goInto, groundUnder, screenPlane} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The model's own measures: the node that is the lid, how far it opens
@@ -18,8 +18,6 @@ import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 const LID = 'lid', SCREEN = 'screen', LABEL = 'Macbook_Pro_4';
 const OPEN = 103;
 const WIDTH = 3.2, SCREEN_ASPECT = 16 / 10;
-// The scene's own ground: near black with a blue light from the right and a warm one low on the left.
-export const GROUND = 'radial-gradient(70% 90% at 82% 38%, rgba(91,91,255,.2), rgba(91,91,255,0) 70%), radial-gradient(55% 70% at 14% 78%, rgba(255,111,181,.12), rgba(255,111,181,0) 70%), #050509';
 // How much of the frame's half-width and half-height the open laptop takes at the second rest.
 const FILL = [.84, .8];
 
@@ -205,8 +203,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     if (hand) stage.dataset.laptop3dHand = hand.file;
     // The laptop stands on a dark ground of its own, whatever the film's look:
     // the hand was cut out for it and the lit screen needs the dark around it.
-    const ground = K.el('div', '', stage);
-    K.set(ground, {position: 'absolute', left: '0', top: '0', width: K.px(W), height: K.px(H), background: GROUND});
+    groundUnder(K, stage);
     const paint = output3d(K, stage);
     const target = new THREE.Vector3();
     const axis = new THREE.Vector3(-1, 0, 0);

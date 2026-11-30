@@ -9,6 +9,17 @@ import metadata from '../metadata.mjs';
 
 const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 
+// The ground of every device, whatever the film's look: near black with a blue light from the right and a warm
+// one low on the left. The lit screen needs the dark around it, and the hands were cut out for it. It reaches
+// a little past the frame, so the film's own ground is never seen beside it.
+const GROUND = 'radial-gradient(70% 90% at 82% 38%, rgba(91,91,255,.2), rgba(91,91,255,0) 70%), radial-gradient(55% 70% at 14% 78%, rgba(255,111,181,.12), rgba(255,111,181,0) 70%), #050509';
+const PAST = .03;
+export function groundUnder(K, stage) {
+  const {W, H} = K, ground = K.el('div', '', stage);
+  K.set(ground, {position: 'absolute', left: K.px(-W * PAST), top: K.px(-H * PAST), width: K.px(W * (1 + 2 * PAST)), height: K.px(H * (1 + 2 * PAST)), background: GROUND});
+  return ground;
+}
+
 // How large the screen's picture is when the frame, W x H, stands inside it.
 export const coverOf = (W, H, aspect) => { const width = Math.max(W, H * aspect); return {width, height: width / aspect}; };
 
@@ -24,6 +35,43 @@ export function screenPlane(mesh) {
   const e1 = b.point.clone().sub(a.point), e2 = c.point.clone().sub(a.point);
   const right = e1.clone().multiplyScalar(v2).addScaledVector(e2, -v1).divideScalar(d), down = e2.clone().multiplyScalar(u1).addScaledVector(e1, -u2).divideScalar(d);
   return {mesh, corner: a.point.clone().addScaledVector(right, -a.u).addScaledVector(down, -a.v), right, down};
+}
+
+// The screen's rectangle gets texture coordinates that run from its top left
+// corner as the viewer holds it. A file's screen looks to -z with the
+// device's top at +y, so the viewer's right is -x; held sideways the device
+// is turned a quarter, and the picture's width runs along its height.
+export function screenFace(mesh, sideways) {
+  const geometry = mesh.geometry.clone();
+  geometry.applyMatrix4(mesh.matrixWorld);
+  geometry.computeBoundingBox();
+  const {min, max} = geometry.boundingBox, size = max.clone().sub(min);
+  const position = geometry.attributes.position, uv = new Float32Array(position.count * 2);
+  for (let i = 0; i < position.count; i++) {
+    const right = (max.x - position.getX(i)) / size.x, down = (max.y - position.getY(i)) / size.y;
+    uv[i * 2] = sideways ? down : right;
+    uv[i * 2 + 1] = sideways ? 1 - right : down;
+  }
+  mesh.geometry = mesh.geometry.clone();
+  mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return mesh;
+}
+
+// A wallpaper where the film gave no picture: the look's colours in soft light.
+export function wallpaper(colours, bg, w, h) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const g = canvas.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'screen';
+  [[.2, .25, .75], [.82, .3, .6], [.55, .95, .8]].forEach(([x, y, r], i) => {
+    const glow = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * Math.max(w, h));
+    glow.addColorStop(0, colours[i % colours.length]); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  });
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 // The camera, standing where its scene put it, is taken into the screen: `x` 0 leaves it there, 1 puts it
