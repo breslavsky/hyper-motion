@@ -1630,6 +1630,20 @@
       }
     },
     {
+      "type": "kinetic-matter-words",
+      "file": "source/lib/components/scenes/kinetic-matter-words.mjs",
+      "renderMode": "webgl",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "text"
+        ],
+        "reason": "One short line of one to three words, wrapped between words and fitted whole: it is what the flowers, the water and the stone are made of, so none of it can be cut."
+      }
+    },
+    {
       "type": "trash-drop",
       "file": "source/lib/components/scenes/trash-drop.mjs",
       "renderMode": "webgl",

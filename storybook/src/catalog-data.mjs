@@ -45,6 +45,12 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleInto', name: 'Exit into the screen', args: {beats: 8, video: 'assets/glass-street.mp4', exit: 'into'}},
     {exportName: 'ExampleDock', name: 'Exit into a dock', args: {beats: 5, dock: true, exit: 'into', stands: 'bottom', comesTo: 'middle'}},
   ],
+  'kinetic-matter-words': [
+    {exportName: 'ExampleWater', name: 'Water only, from the first frame', args: {beats: 2, text: 'Aqua', matters: ['water'], hits: [0]}},
+    {exportName: 'ExampleStone', name: 'Stone', args: {beats: 3, text: 'Solid.', matters: ['stone']}},
+    {exportName: 'ExampleHits', name: 'On hits of its own', args: {beats: 4, text: 'Imagine', matters: ['water', 'flowers', 'stone'], hits: [0.5, 1.75, 3]}},
+    {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 4, text: 'اطلبها'}},
+  ],
   'trash-drop': [
     {exportName: 'ExampleOtherWords', name: 'Other words', args: {beats: 4, text: 'Alles neu!', bin: 'graphite'}},
     {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 4, text: 'ارمها بعيدًا!'}},

@@ -831,6 +831,14 @@ thinning it. So any letter of any script can wear any of them; three need a
 letter of one shape (a wheel, a stick, a sound). Which tool and when is decided
 by the line alone (`dress`, `times` of the definition), the same everywhere.
 
+`kinetic-matter-words` (`scenes/kinetic-matter-words.mjs`) is a line made of one
+matter after another, each in a cut on a hit. What it is made of is worked out
+from the line's own picture (`matter.mjs`): how deep inside its letters every
+point is, where flowers stand along the strokes, how stone is cracked. Flowers
+are solids under a light; water and stone are lit in a shader from that depth.
+A matter is one function of `MAKES` that returns a group and its `pose`; the
+line, its picture and the times are the scene's, so another matter needs no more.
+
 `kinetic-spin-words` is the family's second scene: a line that spins in real
 space. Every letter (`units`: a letter, a space, or a whole word of a script
 whose letters join) is a plane standing on a ring, turned to face outwards

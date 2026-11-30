@@ -7,9 +7,11 @@ A film of 22 seconds cut to a track from the library's own scenes. Its line is
 apps on its screen, the picture goes into the screen and DeepSeek is launched;
 the line, a wall of videos, "CUT TO YOUR MUSIC" played on a beat machine,
 "HTML in. Video out." edited with a clip, key frames thrown into a bin, a drum
-of agents that stops on "Any agent", and the name.
+of agents that stops on "Any agent", a line of flowers, water and stone, and the
+name.
 The tablet and the line edited with a clip take two places; the rest take
-one; the dock, the line and the beat machine come in on a hit inside one. The
+one; the dock, the line, the beat machine, the line of matter and the last line
+come in on a hit inside one. The
 words and the scenes are in `build.mjs`, the clip between the words is of
 Wan 3.0, the agents' marks in `marks/`, the pictures on
 the sheets thrown away in `keyframes/`; every time is in `cut.js`, which the

@@ -619,6 +619,11 @@
   "moments": 1,
   "onBeats": 1
  },
+ "kinetic-matter-words": {
+  "clock": "beats",
+  "moments": 3,
+  "onBeats": 3
+ },
  "trash-drop": {
   "clock": "beats",
   "moments": 3,

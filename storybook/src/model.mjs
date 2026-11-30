@@ -153,9 +153,16 @@ export function validateArgs(entry, args = {}) {
   return errors;
 }
 
+// The format a story is drawn in: what the toolbar says, or, as in the example, the story's own (a B-Roll stands on
+// vertical footage) and the wide one for every other.
+export function aspectOf(globals = {}) {
+  const picked = globals.aspect === undefined || globals.aspect === 'example' ? globals.exampleAspect ?? 'landscape' : globals.aspect;
+  return {landscape: '16:9', portrait: '9:16', square: '1:1'}[picked] ?? picked;
+}
+
 export function makeFilm(entry, args = {}, globals = {}) {
   // URL-safe toolbar values survive Storybook's colon-delimited globals links.
-  const aspect = {landscape: '16:9', portrait: '9:16', square: '1:1'}[globals.aspect] ?? globals.aspect ?? '16:9';
+  const aspect = aspectOf(globals);
   const brandbook = empty(globals.brandbook) ? DEFAULT_BRANDBOOK : globals.brandbook;
   // A look the kit does not have (a stale link) is no choice: the preview stays in Glass.
   const look = LOOKS.includes(globals.look) ? globals.look : DEFAULT_LOOK;

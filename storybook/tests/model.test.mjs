@@ -8,7 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {readCatalog, readCatalogOptions, readThemePreviews, previewVariantsFor, TEMPLATE} from '../src/catalog-data.mjs';
-import {argTypesFor, defaultArgs, validateArgs, makeFilm, FORMATS, BRANDBOOKS, MATERIALS, MATERIAL_COMPONENTS, DEFAULT_BRANDBOOK, FONTS, DEFAULT_FONT, LOOKS, DEFAULT_LOOK} from '../src/model.mjs';
+import {aspectOf, argTypesFor, defaultArgs, validateArgs, makeFilm, FORMATS, BRANDBOOKS, MATERIALS, MATERIAL_COMPONENTS, DEFAULT_BRANDBOOK, FONTS, DEFAULT_FONT, LOOKS, DEFAULT_LOOK} from '../src/model.mjs';
 import {readBrandbooks} from '../src/brandbook-data.mjs';
 
 const require = createRequire(import.meta.url);
@@ -500,4 +500,15 @@ test('the toolbar picks the look a preview is drawn in; a brandbook never change
   // Every look gives a film the kit's own validator takes.
   const {problems} = createRequire(import.meta.url)(path.join(TEMPLATE, 'source/lib/film.cjs'));
   for (const look of LOOKS) assert.deepEqual(problems(makeFilm(title, {}, {look})), [], look);
+});
+
+test('a B-Roll is vertical until the toolbar says otherwise, and every other story is wide', () => {
+  assert.equal(aspectOf({}), '16:9');
+  assert.equal(aspectOf({aspect: 'example'}), '16:9');
+  assert.equal(aspectOf({aspect: 'example', exampleAspect: 'portrait'}), '9:16');
+  assert.equal(aspectOf({aspect: 'landscape', exampleAspect: 'portrait'}), '16:9');
+  assert.equal(aspectOf({aspect: '1:1'}), '1:1');
+  const stories = fs.readdirSync(new URL('../generated/', import.meta.url)).filter(name => name.startsWith('b-roll-'));
+  assert.ok(stories.length >= 9);
+  for (const name of stories) assert.match(fs.readFileSync(new URL(`../generated/${name}`, import.meta.url), 'utf8'), /aspect: 'portrait'/, name);
 });

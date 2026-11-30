@@ -1,5 +1,5 @@
 import {words} from './names.mjs';
-import {makeFilm} from './model.mjs';
+import {aspectOf, makeFilm} from './model.mjs';
 import definitions from '../generated/metadata.mjs';
 import {createPreviewController, createVisibilityCoordinator} from './visibility.mjs';
 import {backgroundPicker} from './glass-background.mjs';
@@ -50,7 +50,7 @@ function enableSendReplay(player) {
 
 function sequenceContent({globals, example}) {
   if (example) {
-    const format = {'16:9': 'landscape', '9:16': 'portrait', '1:1': 'square'}[globals.aspect] ?? globals.aspect ?? 'landscape';
+    const format = {'16:9': 'landscape', '9:16': 'portrait', '1:1': 'square'}[aspectOf(globals)] ?? aspectOf(globals);
     const variant = example.variants[format];
     if (!variant) throw new Error(`Unknown sequence format: ${format}`);
     return {...variant, recipe: variant.recipe ?? variant.film, steps: variant.phases ?? variant.scenes,
@@ -113,7 +113,7 @@ class ComponentStory extends HTMLElement {
       let effectiveArgs = background ? {...args, background:background.background} : args;
       // A wall plays its own example videos in the places the story's files leave, as a project's does.
       // A laptop plays the clip of the hand that lifts its lid, in the formats that have one.
-      const shape = {landscape: '16:9', portrait: '9:16', square: '1:1'}[globals.aspect] ?? globals.aspect ?? '16:9';
+      const shape = aspectOf(globals);
       // A device with nothing of the story's on its screen plays the sample video.
       if (['laptop3d', 'ipad3d'].includes(entry.type) && !effectiveArgs.image && !effectiveArgs.video && !effectiveArgs.draw && !effectiveArgs.dock) effectiveArgs = {...effectiveArgs, video: 'assets/glass-street.mp4'};
       if (typeof definitions[entry.type]?.filled === 'function') effectiveArgs = definitions[entry.type].filled(effectiveArgs, shape);

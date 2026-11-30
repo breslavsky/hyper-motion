@@ -2432,6 +2432,42 @@ validate(s){
       const t=this.times(s,len,beat);
       cue(0,'whoosh',.35);cue(t.land,'pop',.7);
     }}
+,"kinetic-matter-words":{
+"signature":true,
+"section":"Kinetic Text",
+// A line that becomes made of one matter after another (scenes/kinetic-matter-words.mjs; what it is
+// worked out from is matter.mjs). Ours, after one move of Apple's Creator Studio film (SOURCE.json).
+"copyFields":["text"],
+"fields":{
+  "text":{"kind":"string","min":2,"max":20},
+  "matters":{"kind":"array","min":1,"max":5,"optional":true,"of":{"kind":"enum","values":["flowers","water","stone"]}},
+  "hits":{"kind":"array","min":1,"max":5,"optional":true,"of":{"kind":"number","min":0,"max":8}}
+},
+"guide":"kinetic-matter-words {text, matters?, hits?}: a short line stands plain, and on a hit it is made of flowers, on the next of water, on the next of stone, each in a cut, the words never moving. flowers: real 3D daisies along every stroke, opening and turning a little. water: the letters swell and run together into clear blue drops, wobble, carry bubbles, and beads of water fly out of them. stone: the letters fall together out of cracked pieces of brown rock, and dust blows past behind. text = the line, 1-3 words, up to 20 characters of any script (\"Prompt it.\", a name, a promise); the shorter it is the larger it stands and the better it reads in flowers. matters = which and in what order, 1 to 5 (the same may come again, not twice in a row); without it flowers, water, stone. hits = the beats each matter comes on, counted from the scene's start, as many as matters, rising, at least half a beat apart, the last at least half a beat before the end (halves and any number, such as hits of the music); the first may be 0, then the line is never plain. Without hits the scene is shared out evenly on half beats. In the film's own font, on the black ground of its family. For saying that anything can be made of words: generating pictures and video, prompting, imagination, textures, seasons, the elements. 2-8 beats, at least one beat for each matter.",
+"sample":{"type":"kinetic-matter-words","beats":4,"text":"Prompt it."},
+"matters":function matters(s){return Array.isArray(s.matters)&&s.matters.length?s.matters:["flowers","water","stone"];},
+"validate":function validate(s){
+      const errors=[],words=String(s.text??'').trim().split(/\s+/u).filter(Boolean).length,list=this.matters(s);
+      if(words<1||words>3)errors.push(`text: ${words} words; the line has 1 to 3`);
+      if(list.some((name,i)=>i&&name===list[i-1]))errors.push('matters: the same matter twice in a row is no change');
+      if(Number.isFinite(s.beats)&&(s.beats<2||s.beats>8))errors.push('beats: 2 to 8');
+      else if(Number.isFinite(s.beats)&&s.beats<list.length)errors.push(`beats: ${list.length} matters need at least ${list.length} beats`);
+      if(Array.isArray(s.hits)){
+        if(s.hits.length!==list.length)errors.push(`hits: ${s.hits.length} for ${list.length} matters; one for each`);
+        if(s.hits.some((hit,i)=>i&&hit-s.hits[i-1]<.5-1e-9))errors.push('hits: rising, at least half a beat apart');
+        if(Number.isFinite(s.beats)&&s.hits.length&&s.hits.at(-1)>s.beats-.5+1e-9)errors.push(`hits: the last one is at least half a beat before the scene's end (${s.beats} beats)`);
+      }
+      return errors;
+    },
+// When each matter comes, in the scene's own seconds: on the hits it is given, or shared out on half beats.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/4,list=this.matters(s),n=list.length;
+      const at=Array.isArray(s.hits)&&s.hits.length===n?s.hits.map(hit=>Math.min(hit*b,len-b*.25)):list.map((_,i)=>Math.round((i+1)*len/(n+1)/(b/2))*(b/2));
+      return {at,parts:list.map((matter,i)=>({matter,from:at[i],to:at[i+1]??len}))};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      for(const {matter,from} of this.times(s,len,beat).parts)cue(from,{flowers:'pop',water:'whoosh',stone:'click'}[matter],matter==='water'?.6:.7);
+    }}
 ,"trash-drop":{
 "signature":true,
 "section":"UI",

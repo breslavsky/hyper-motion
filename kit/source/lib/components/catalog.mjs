@@ -555,6 +555,11 @@ export const catalog={
     "owned": true,
     "ground": "kinetic"
   },
+  "kinetic-matter-words": {
+    "family": "three",
+    "renderMode": "webgl",
+    "ground": "kinetic"
+  },
   "trash-drop": {
     "family": "three",
     "renderMode": "webgl",

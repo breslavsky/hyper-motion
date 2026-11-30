@@ -28,6 +28,11 @@ const mark = name => `compositions/marks/${name}.svg`;
 const AGENTS = [['DeepSeek', 'deepseek', '#6f88ff'], ['Claude', 'claude', '#e58a6b'], ['Cursor', 'cursor', '#c3cbd6'], ['Gemini', 'googlegemini', '#a08bff'], ['Copilot', 'githubcopilot', '#57c7a8'], ['Kimi', 'kimi', '#3fb0ff'], ['Qwen', 'qwen', '#bd6bff'], ['Mistral', 'mistralai', '#ff8f1f']];
 // The key hits inside a place.
 const keyIn = (place, n = 0) => keyHits.filter(t => t > cut.places[place].start + .5 && t < cut.places[place].end - .1)[n];
+// Where the line that is made of everything begins, a hit in the drum's last second, where it turns to stone, and the
+// key hit the last line begins on.
+const hits = map.accents.filter(hit => hit.strength >= .4).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps);
+const MADE = hits.findLast(t => t < cut.places[10].start - .1), BURST = keyHits.find(t => t > cut.places[10].start + .5);
+const STONE = hits.find(t => t > cut.places[10].start + .3 && t < BURST - .3);
 fs.mkdirSync('compositions', {recursive: true});
 // The clip between the words: a ballerina seen from above, nearer, and her face, its first cut on a key hit after
 // the line opens. The words drop on a hit, the line opens on the next and the clip fills the frame on the one after it.
@@ -56,8 +61,10 @@ const SCENES = [
   // The drum of agents stops on a key hit.
   [{type: 'app-roll', text: 'Any agent', items: AGENTS.map(([text, , color]) => ({text, color})), images: AGENTS.map(([, name]) => mark(name)),
     land: beatOf(keyIn(9, 1), cut.places[9].start)}],
+  // On a hit the line is of flowers, on the place's own of water, on the next of stone.
+  [{type: 'kinetic-matter-words', text: 'Anything', hits: [0, beatOf(cut.places[10].start, MADE), beatOf(STONE, MADE)]}, {near: MADE}],
   // A burst late enough for its last piece to be there as the music stops.
-  [{type: 'kinetic-burst-words', text: 'One prompt', beats: 5, land: 3.23}],
+  [{type: 'kinetic-burst-words', text: 'One prompt', beats: 3, land: 1.23}, {places: 0, near: BURST}],
 ];
 // The last place is the stop: black, then the name, dressed when the music is back, plain as it ends, and a
 // moment to read it after the track.
