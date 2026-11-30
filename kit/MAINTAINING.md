@@ -109,3 +109,15 @@ in most of their frames, by a little, and the tool finds nothing (it holds a
 picture to itself within Chrome's own noise). Nothing in its code reads a
 clock, a chance or what an earlier frame left; what is left is layout measured
 when the scene is built and the compositing of its turned, shadowed tiles.
+
+**Left around the kit** (2026-11-30).
+
+- The `brandbooks` check of `storybook/tests/browser.mjs`
+  (`brandbooks-and-stale-toolbar-globals`) fails and has been stale since
+  e689503, where a look became something to pick in the toolbar: bring it to
+  the toolbar of today.
+- `skills/music-sync` has no `--longest` in its `lay` (no place longer than so
+  many seconds, quiet ones too): a film whose shots are limited in length
+  needs it.
+- `components/music-sync/nobody.m4a` on the public CDN is used by nothing (the
+  example plays `nobody.mp3`). To be deleted when the owner says so.
