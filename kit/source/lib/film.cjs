@@ -691,7 +691,7 @@ const voiceFit = (film) => {
 /** Scenes that open a film with something that moves or asks. */
 const OPENERS = new Set(["prompt", "title", "slam", "caption", "typewriter", "sentence", "chaos", "chat", "browser", "append", "countdown", "fullbleed", "notify", "compare", "bubbles", "inline", "retype", "tiles", "orbit", "pullback", "dot", "knockout", "scatter", "between", "assemble", "orb", "faces", "journey", "trail", "dock", "flip", "drag", "arc", "stream", "roll"]);
 /** Scenes a viewer remembers: two or three a film, never more. */
-const SIGNATURE = new Set(["dot", "knockout", "assemble", "pullback", "hive", "orb", "field", "flip", "between", "drag", "journey", "icon3d", "phone3d", "cards3d", "scatter", "arc", "particles", "wave", "agent", "palette", "picker", "montage", "web", "split", "pack", "swarm"]);
+const SIGNATURE = new Set(["dot", "knockout", "assemble", "pullback", "hive", "orb", "field", "flip", "between", "drag", "journey", "icon3d", "cards3d", "scatter", "arc", "particles", "wave", "agent", "palette", "picker", "montage", "web", "split", "pack", "swarm"]);
 /** Scenes that are only type on a colour. */
 const TYPE_ONLY = new Set(["title", "highlight", "fullbleed", "grid", "slam", "sentence", "append", "typewriter", "swap", "marquee", "countdown", "caption", "retype", "shuffle", "assemble"]);
 // The scenes of ours say which of these they are (components/metadata.cjs).

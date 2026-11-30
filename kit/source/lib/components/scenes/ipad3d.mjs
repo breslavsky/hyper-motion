@@ -7,9 +7,8 @@
 // our public address. Every frame is a pure function of the scene's clock
 // (metadata `times`).
 import * as THREE from '../../vendor/three/three.module.min.js';
-import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
-import {coverOf, dockOnScreen, goInto, groundUnder, screenFace, screenPlane, wallpaper} from './device-screen.mjs';
+import {coverOf, dockOnScreen, filmColours, goInto, groundUnder, inOut, layShadow, modelAt, screenFace, screenPlane, soft, span, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The model's own nodes and materials: the screen is a mesh of its own, the
@@ -31,35 +30,12 @@ const PEEK = .22;
 // The hand's brightness in the scene's half darkness.
 const HAND = .86;
 
-const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-const soft = x => x * x * (3 - 2 * x);
-const span = (t, at, d) => Math.min(1, Math.max(0, (t - at) / d));
-
-// One model for every tablet on a page: parsed once, cloned per scene.
-const models = new Map();
-const modelAt = url => {
-  if (!models.has(url)) models.set(url, new GLTFLoader().loadAsync(url).then(gltf => gltf.scene, error => {
-    models.delete(url);
-    throw new Error(`ipad3d: unable to load the model ${url}: ${error?.message ?? error}`);
-  }));
-  return models.get(url);
-};
-
-// The tablet's shadow on the table: its footprint, blurred.
-function shadow(w, h) {
-  const canvas = document.createElement('canvas'), side = LONG * 1.7, k = 512 / side;
-  canvas.width = 512; canvas.height = 512;
-  const g = canvas.getContext('2d');
-  g.filter = 'blur(14px)'; g.fillStyle = '#000';
-  g.beginPath(); g.roundRect(256 - w * k / 2, 256 - h * k / 2, w * k, h * k, 20); g.fill();
-  return new THREE.Mesh(new THREE.PlaneGeometry(side, side),
-    new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false}));
-}
 
 // A scene of the `three` family: scenes/three.mjs lists it among its own.
 export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   const definition = metadata.ipad3d, s = p.scene, errors = definition.validate(s);
   if (errors.length) throw new Error(`ipad3d: ${errors.join('; ')}`);
+  const colours = filmColours({accent, palette, bg, fg});
   const {W, H} = K, len = p.ldur ?? p.dur, way = definition.heldFor(s, W / H), t = definition.times({...s, held: way}, len, p.beatLen);
   const sideways = way === 'landscape', take = definition.hands[way] ?? null;
   const hand = s.hand === false ? null : take;
@@ -75,9 +51,8 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   // The tablet takes the frame by its width, with no room beside it.
   const narrow = Boolean(hand) && asp < (sideways ? 1.6 : .85);
 
-  const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
   const picture = s.image && !s.dock ? K.images[s.image] : null;
-  const texture = picture ? imageTexture(K, picture, aspect) : s.video || s.draw || s.dock ? null : wallpaper(colours.length ? colours : [fg], bg, sw, sh);
+  const texture = picture ? imageTexture(K, picture, aspect) : s.video || s.draw || s.dock ? null : wallpaper(colours, bg, sw, sh);
   // The screen's own coordinates run from its top, as a picture's rows do.
   if (texture) texture.flipY = false;
   const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide});
@@ -150,7 +125,7 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
     // One pixel of the take in the scene's units: its screen is as wide as the model's.
     if (take) unit = SCREEN_SIZE[sideways ? 0 : 1] * scale / take.screen[2];
     pane = screenPlane(face);
-    under = shadow(size.w, size.h);
+    under = layShadow(size.w, size.h, LONG, 20);
     scene.add(under);
   }));
 

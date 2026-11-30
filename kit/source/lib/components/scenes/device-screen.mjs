@@ -4,10 +4,40 @@
 // own screen's mesh, whose texture coordinates run 0..1 across the picture from
 // its top left corner.
 import * as THREE from '../../vendor/three/three.module.min.js';
+import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import {dockCanvas, dockMeasures} from '../dock.mjs';
 import metadata from '../metadata.mjs';
 
-const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+export const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+export const soft = x => x * x * (3 - 2 * x);
+export const span = (t, at, d) => Math.min(1, Math.max(0, (t - at) / Math.max(1e-6, d)));
+
+// One model of a file for every device on a page: parsed once, cloned per scene.
+const models = new Map();
+export const modelAt = url => {
+  if (!models.has(url)) models.set(url, new GLTFLoader().loadAsync(url).then(gltf => gltf.scene, error => {
+    models.delete(url);
+    throw new Error(`unable to load the model ${url}: ${error?.message ?? error}`);
+  }));
+  return models.get(url);
+};
+
+// A device's shadow on the table it lies on: its footprint, blurred, its corners as round as it.
+export function layShadow(w, h, long, corner) {
+  const canvas = document.createElement('canvas'), side = long * 1.7, k = 512 / side;
+  canvas.width = 512; canvas.height = 512;
+  const g = canvas.getContext('2d');
+  g.filter = 'blur(14px)'; g.fillStyle = '#000';
+  g.beginPath(); g.roundRect(256 - w * k / 2, 256 - h * k / 2, w * k, h * k, corner); g.fill();
+  return new THREE.Mesh(new THREE.PlaneGeometry(side, side),
+    new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false}));
+}
+
+// The film's own colours, for a wallpaper: its accent and its look's, but not the ground.
+export const filmColours = ({accent, palette, bg, fg}) => {
+  const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
+  return colours.length ? colours : [fg];
+};
 
 // The ground of every device, whatever the film's look: near black with a blue light from the right and a warm
 // one low on the left. The lit screen needs the dark around it, and the hands were cut out for it. It reaches

@@ -11,10 +11,9 @@
 // our public address (metadata `public`, SOURCE.json). Every frame is a pure
 // function of the scene's clock (metadata `times`).
 import * as THREE from '../../vendor/three/three.module.min.js';
-import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
 import {POINTS, drawOver, heroOf, menuOf, phoneMenu} from '../phone-menu.mjs';
-import {coverOf, goInto, groundUnder, screenFace, screenPlane, wallpaper} from './device-screen.mjs';
+import {coverOf, filmColours, goInto, groundUnder, inOut, layShadow, modelAt, screenFace, screenPlane, soft, span, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The phone's long side in the scene's units, and its screen's width by its height.
@@ -35,18 +34,6 @@ const FROM = {turn: Math.PI * 1.14, tilt: .24, roll: .2, near: .5, x: -.12, y: .
 // What it is made of: the shell's and the back glass's colour.
 const FINISHES = {silver: ['#d6d7da', '#b9babd'], graphite: ['#6c6d73', '#4a4b50'], orange: ['#c8622e', '#c86a38'], blue: ['#2c3a58', '#33425f']};
 
-const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-const soft = x => x * x * (3 - 2 * x);
-const span = (t, at, d) => Math.min(1, Math.max(0, (t - at) / Math.max(1e-6, d)));
-
-const models = new Map();
-const modelAt = url => {
-  if (!models.has(url)) models.set(url, new GLTFLoader().loadAsync(url).then(gltf => gltf.scene, error => {
-    models.delete(url);
-    throw new Error(`phone3d: unable to load the model ${url}: ${error?.message ?? error}`);
-  }));
-  return models.get(url);
-};
 
 // The model's materials as the light of a scene shows them: the file's own were made for another renderer.
 function dressed(model, finish) {
@@ -76,21 +63,11 @@ function island(box) {
   return mesh;
 }
 
-// The phone's shadow on the table: its footprint, blurred.
-function shadow(w, h) {
-  const canvas = document.createElement('canvas'), side = LONG * 1.7, k = 512 / side;
-  canvas.width = 512; canvas.height = 512;
-  const g = canvas.getContext('2d');
-  g.filter = 'blur(14px)'; g.fillStyle = '#000';
-  g.beginPath(); g.roundRect(256 - w * k / 2, 256 - h * k / 2, w * k, h * k, 30); g.fill();
-  return new THREE.Mesh(new THREE.PlaneGeometry(side, side),
-    new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false}));
-}
-
 // A scene of the `three` family: scenes/three.mjs lists it among its own.
 export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   const definition = metadata.phone3d, s = p.scene, errors = definition.validate(s);
   if (errors.length) throw new Error(`phone3d: ${errors.join('; ')}`);
+  const colours = filmColours({accent, palette, bg, fg});
   const {W, H} = K, len = p.ldur ?? p.dur, t = definition.times(s, len, p.beatLen), exit = definition.exitFor(s), into = exit === 'into', take = definition.handFor(s);
   const beside = Boolean(take && s.caption && W / H > 1.2);
   const pictures = (s.images ?? []).map(path => K.images[path]).filter(Boolean), n = definition.count(s);
@@ -107,13 +84,12 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   }
   const camera = new THREE.PerspectiveCamera(FOV, W / H, .02, 200), tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2)), ratio = W / H;
 
-  const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
   const [sw, sh] = [662, 1436], menu = definition.menuFor(s), single = s.image && !menu ? K.images[s.image] : null;
   const flat = map => { if (map) map.flipY = false; return map; };
   const screens = Array.from({length: n}, (_, i) => {
     // The first stands in the middle.
     const picture = pictures.length ? pictures[i % pictures.length] : single;
-    const map = flat(picture ? imageTexture(K, picture, SCREEN_ASPECT) : i === 0 && (s.video || s.draw || menu) ? null : wallpaper(colours.length ? colours : [fg], bg === 'sky' ? '#0b0d14' : bg, sw, sh));
+    const map = flat(picture ? imageTexture(K, picture, SCREEN_ASPECT) : i === 0 && (s.video || s.draw || menu) ? null : wallpaper(colours, bg === 'sky' ? '#0b0d14' : bg, sw, sh));
     return new THREE.MeshBasicMaterial({map, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide});
   });
   const lit = screens[0];
@@ -128,12 +104,12 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   const given = element => { if (menu) content = element; else shown(element); };
   if (s.video) K.defer(K.videoSource(0, Math.round(sw * grown), Math.round(sh * grown)).then(video => given(video.element)));
   if (s.draw) K.defer(K.drawnScreen({path: s.draw, width: sw, height: sh, len, seen: menu ? t.tap : t.land}).then(screen => { drawn = screen; given(screen.element); }));
-  let face = null, leaf = null;
+  let panel = null, leaf = null;
   if (menu) K.defer(phoneMenu({doc: cam.ownerDocument, aspect: SCREEN_ASPECT, ...menuOf(s), image: s.image ? K.images[s.image] : null, tile: s.tile, colours, font: K.fontFamily}).then(made => {
     home = made;
-    face = cam.ownerDocument.createElement('canvas');
-    face.width = sw * 2; face.height = sh * 2;
-    shown(face);
+    panel = cam.ownerDocument.createElement('canvas');
+    panel.width = sw * 2; panel.height = sh * 2;
+    shown(panel);
   }));
 
   // carried: the phone and the hand, moved as one.
@@ -147,7 +123,7 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
   let size = null, pane = null, glasses = [], under = null, hand = null, unit = 1;
   // A sheet of the hand's frames: the frame that is shown, in the plane of the screen, where the take has it.
   const gloves = take ? [take, ...(menu ? [{...take.tap, screen: take.screen}] : [])].map(sheet => {
-    const glove = {sheet, mesh: null, seen: 0};
+    const glove = {sheet, mesh: null};
     K.defer(new THREE.TextureLoader().loadAsync(`${definition.public}/${sheet.file}`).then(texture => {
       const [w, h] = sheet.cell;
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -195,7 +171,7 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
       // One pixel of the take in the scene's units: its screen is as wide as the model's.
       if (take) {
         unit = new THREE.Box3().setFromObject(face).getSize(new THREE.Vector3()).x * scale / take.screen[2];
-        under = shadow(size.w, size.h);
+        under = layShadow(size.w, size.h, LONG, 30);
         scene.add(under);
       }
     });
@@ -238,7 +214,7 @@ export function phone3d({p, cam, fg, accent, palette, bg, K}) {
       opened: span(l, t.tap, t.opened - t.tap), dive: through ? x : 0, content,
     } : null;
     if (home) {
-      const g = face.getContext('2d', {alpha: false});
+      const g = panel.getContext('2d', {alpha: false});
       g.setTransform(2 * sw / POINTS, 0, 0, 2 * sh / tallest, 0, 0);
       home(g, {...state, dive: 0});
     }

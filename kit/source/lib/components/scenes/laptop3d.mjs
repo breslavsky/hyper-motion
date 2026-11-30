@@ -8,9 +8,8 @@
 // from that clip for the frame. Every frame is a pure function of the scene's
 // clock (metadata `times`, `lift`).
 import * as THREE from '../../vendor/three/three.module.min.js';
-import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
-import {coverOf, dockOnScreen, goInto, groundUnder, screenPlane} from './device-screen.mjs';
+import {coverOf, dockOnScreen, filmColours, goInto, groundUnder, inOut, modelAt, screenPlane, span, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The model's own measures: the node that is the lid, how far it opens
@@ -21,18 +20,6 @@ const WIDTH = 3.2, SCREEN_ASPECT = 16 / 10;
 // How much of the frame's half-width and half-height the open laptop takes at the second rest.
 const FILL = [.84, .8];
 
-const inOut = x => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
-const span = (t, at, d) => Math.min(1, Math.max(0, (t - at) / d));
-
-// One model for every laptop on a page: parsed once, cloned per scene.
-const models = new Map();
-const modelAt = url => {
-  if (!models.has(url)) models.set(url, new GLTFLoader().loadAsync(url).then(gltf => gltf.scene, error => {
-    models.delete(url);
-    throw new Error(`laptop3d: unable to load the model ${url}: ${error?.message ?? error}`);
-  }));
-  return models.get(url);
-};
 
 // The screen's own rectangle gets texture coordinates that run 0..1 across it.
 function screenFace(mesh) {
@@ -50,23 +37,6 @@ function screenFace(mesh) {
   }
   geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   mesh.geometry = geometry;
-}
-
-// A wallpaper where the film gave no picture: the look's colours in soft light.
-function wallpaper(colours, bg) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1280; canvas.height = 800;
-  const g = canvas.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0, 0, 1280, 800);
-  g.globalCompositeOperation = 'screen';
-  [[.2, .25, .75], [.82, .3, .6], [.55, .95, .8]].forEach(([x, y, r], i) => {
-    const glow = g.createRadialGradient(x * 1280, y * 800, 0, x * 1280, y * 800, r * 1280);
-    glow.addColorStop(0, colours[i % colours.length]); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, 1280, 800);
-  });
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
 }
 
 // The laptop's contact shadow: its footprint, blurred, a little larger than it.
@@ -111,9 +81,8 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     const hand = definition.handFor(s, aspect);
 
     let lid = null, face = null, pane = null;
-    const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
     const picture = s.image && !s.dock ? K.images[s.image] : null;
-    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw || s.dock ? null : wallpaper(colours.length ? colours : [fg], bg);
+    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw || s.dock ? null : wallpaper(filmColours({accent, palette, bg, fg}), bg, 1280, 800);
     // The screen's own coordinates run from its top, as a picture's rows do.
     if (texture) texture.flipY = false;
     const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
