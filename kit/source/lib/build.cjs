@@ -73,13 +73,14 @@ function buildProject(source,film,plan,{options={}}={}) {
   const resolution={'16:9':'landscape','1:1':'square','9:16':'portrait'}[film.aspect];
   // Keep texture inputs discoverable by HyperFrames' offline frame extractor.
   // The scene paints their pixels into its own glass pass and composites it.
-  const videoInput=(id,src,clip,track)=>`<video id="${id}" data-pk-background="${escape(src)}" src="${escape(src)}" muted playsinline loop preload="metadata" data-start="${clip.start}" data-duration="${clip.duration}" data-volume="0" data-track-index="${track}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`;
+  const videoInput=(id,src,clip,track,from=0)=>`<video id="${id}" data-pk-background="${escape(src)}" src="${escape(src)}" muted playsinline loop preload="metadata" data-start="${seconds(clip.start+from)}" data-duration="${seconds(clip.duration-from)}" data-volume="0" data-track-index="${track}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`;
   let videoTrack=clips.length+2;
   const videoInputs=clips.flatMap((clip,i)=>{
-    const scene=plan.scenes[i].scene,src=scene.background?.video;
+    const ps=plan.scenes[i],scene=ps.scene,src=scene.background?.video,speed=ps.speed??1;
+    const from=(require('./components/metadata.cjs')[scene.type]?.videoFrom?.(scene,ps.ldur??ps.dur*speed,plan.beat*speed)??0)/speed;
     // A scene's own videos (a wall of them) are textures too, one input each.
     return [...(src?[videoInput(`pk-background-${clip.id}`,src,clip,videoTrack++)]:[]),
-      ...(Array.isArray(scene.videos)?scene.videos:typeof scene.video==='string'?[scene.video]:[]).map((path,k)=>videoInput(`pk-video-${clip.id}-${k}`,path,clip,videoTrack++))];
+      ...(Array.isArray(scene.videos)?scene.videos:typeof scene.video==='string'?[scene.video]:[]).map((path,k)=>videoInput(`pk-video-${clip.id}-${k}`,path,clip,videoTrack++,from))];
   });
   const hash=buildMark(film,plan);
   const rootConfig={id:'main',plan,sceneIds:clips.map(c=>c.id),options};

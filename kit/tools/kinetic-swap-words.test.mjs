@@ -76,7 +76,7 @@ test('the sign has one look and two lights', async () => {
   // There is no ink and no wall to choose.
   assert.match(problems({ink: 'neon'}).join(), /ink/);
   assert.match(problems({wall: 'brick'}).join(), /wall/);
-  assert.deepEqual(Object.keys(scene.fields).sort(), ['draw', 'image', 'move', 'text', 'to', 'video']);
+  assert.deepEqual(Object.keys(scene.fields).sort(), ['arrive', 'draw', 'image', 'land', 'move', 'text', 'to', 'video']);
   const {KINETIC_GROUND} = await import('../source/lib/components/kinetic-ground.mjs');
   assert.match(KINETIC_GROUND.palette.signTaken, /^#[0-9a-f]{6}$/);
   assert.match(KINETIC_GROUND.palette.signStanding, /^#[0-9a-f]{6}$/);
@@ -107,7 +107,20 @@ test('a scene that hands its clip over says when, where and which file, and leav
     assert.ok(goes.placed < goes.leave && goes.leave < goes.arrive && goes.arrive <= len, JSON.stringify(goes));
     assert.ok(goes.leave <= stays.leave, 'the way to its place takes time');
     assert.equal(scene.handoff(kept, len, beat), null);
-    assert.deepEqual(scene.handoff(handed, len, beat), {at: goes.arrive, to, video: 'b.mp4'});
+    assert.deepEqual(scene.handoff(handed, len, beat), {at: goes.arrive, to, video: 'b.mp4', played: goes.arrive - goes.open});
     assert.deepEqual(scene.handoff({...handed, video: undefined, image: 'a.png'}, len, beat), {at: goes.arrive, to, image: 'a.png'});
   }
+});
+
+test('land and arrive: the words are dropped and the clip stands where they are told', () => {
+  const beat = .5, s = {text: 'HTML in. Video out.', move: 'HTML in.', video: 'a.mp4', to: {x: 0, y: 0, w: 1, h: 1}, land: 2, arrive: 4, beats: 7};
+  const t = scene.times(s, 3.5, beat);
+  assert.deepEqual(scene.validate(s), []);
+  assert.ok(t.drop === 1 && t.open === 1.5 && t.arrive === 2, JSON.stringify(t));
+  assert.ok(t.select < t.carry && t.carry < t.drop && t.open < t.placed && t.placed < t.leave && t.leave < t.arrive, JSON.stringify(t));
+  // Its video is seen from the line's opening, so that is where it begins.
+  assert.equal(scene.videoFrom(s, 3.5, beat), t.open);
+  assert.match(scene.validate({...s, to: undefined}).join(), /arrive: give to/);
+  assert.match(scene.validate({...s, arrive: 7.5}).join(), /7 beats long/);
+  assert.match(scene.validate({...s, land: 6}).join(), /two beats before/);
 });

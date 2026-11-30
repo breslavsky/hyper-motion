@@ -95,8 +95,8 @@ export function renderMusic({map, cut, parts, film}) {
     const details = element('details', 'pk-recipe');
     details.open = true;
     details.append(element('summary', '', 'The three commands'), element('p', '', 'Measure the track, lay the film on it, check the film that came out. They run on your machine and cost nothing. See skills/music-sync/SKILL.md.'),
-      element('pre', '', 'python3 music.py map assets/nobody.mp3\npython3 music.py lay assets/nobody.mp3 --places 12 --js cut.js\npython3 music.py check out.mp4 assets/nobody.mp3\n\n10 of 11 places are answered by the picture (91%; the same film on places slid at random: 40%)\ngood: the film stands on its track'));
-    const credit = element('p', 'pk-credit', `Inspired by ${INSPIRED_BY.name} `), link = element('a', '', INSPIRED_BY.url);
+      element('pre', '', 'python3 music.py map assets/nobody.mp3\npython3 music.py lay assets/nobody.mp3 --places 12 --js cut.js\npython3 music.py check out.mp4 assets/nobody.mp3\n\n9 of 11 places are answered by the picture (82%; the same film on places slid at random: 31%)\ngood: the film stands on its track'));
+    const credit = element('p', 'pk-credit', 'Inspired by '), link = element('a', '', INSPIRED_BY.name);
     Object.assign(link, {href: INSPIRED_BY.url, target: '_blank', rel: 'noopener'});
     credit.append(link);
     shell.append(screen, credit, svg, details);

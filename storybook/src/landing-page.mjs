@@ -128,7 +128,7 @@ export function landingHtml(catalog) {
 <p class="hm-follow">Follow ${out('@AntonBreslavsky', 'https://x.com/AntonBreslavsky')} on X for what comes next.</p>
 <p class="hm-made">Developed with${out(`<img src="${MOTION_FAB}/brand/motionfab-logo.svg" alt="Motion Fab" height="22">`, MOTION_FAB, ' class="hm-logo" title="Motion Fab"')}</p>
 <div class="hm-film" data-state="still"><button type="button" aria-label="Play the film with sound"><span><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>Play</span></button></div>
-<p class="hm-film-credit">Inspired by ${INSPIRED_BY.name} ${out(INSPIRED_BY.url, INSPIRED_BY.url)}</p>
+<p class="hm-film-credit">Inspired by ${out(INSPIRED_BY.name, INSPIRED_BY.url)}</p>
 <p class="hm-actions">${into('Browse the components', docs(catalog.find(entry => entry.type === 'glass-search')), ' class="hm-button"')}${into('Install', story('hyper-motion--install'), ' class="hm-button hm-quiet"')}${out('GitHub', GITHUB, ' class="hm-link"')}</p>
 </header>
 <section class="hm-kinds">

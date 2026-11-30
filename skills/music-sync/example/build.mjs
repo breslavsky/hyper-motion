@@ -16,32 +16,25 @@ const beat = cut.beat;
 const map = JSON.parse(fs.readFileSync('map.json', 'utf8'));
 // A moment of the film as a beat of a scene that starts at `from`: what a scene's own fields are said in.
 const beatOf = (second, from = 0) => Number(((second - from) / beat).toFixed(3));
+// The key hits of the track, on the frames they sound in.
+const keyHits = map.accents.filter(hit => hit.key).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps);
 const LAID = cut.places[1].start;
 // The key hits after it: the screen is the whole frame on the first, the app is launched on the second.
-const [OPENS, CLICKED] = map.accents.filter(hit => hit.key).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps).filter(t => t > LAID + .1);
+const [OPENS, CLICKED] = keyHits.filter(t => t > LAID + .1);
 // The marks of the agents and the pictures on the sheets that are thrown away.
 fs.cpSync('keyframes', 'compositions/keyframes', {recursive: true});
 fs.cpSync('marks', 'compositions/marks', {recursive: true});
 const mark = name => `compositions/marks/${name}.svg`;
 const AGENTS = [['DeepSeek', 'deepseek', '#6f88ff'], ['Claude', 'claude', '#e58a6b'], ['Cursor', 'cursor', '#c3cbd6'], ['Gemini', 'googlegemini', '#a08bff'], ['Copilot', 'githubcopilot', '#57c7a8'], ['Kimi', 'kimi', '#3fb0ff'], ['Qwen', 'qwen', '#bd6bff'], ['Mistral', 'mistralai', '#ff8f1f']];
-// The key hits inside a place, on the frames they sound in.
-const keyIn = (place, n = 0) => map.accents.filter(hit => hit.key).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps).filter(t => t > cut.places[place].start + .5 && t < cut.places[place].end - .1)[n];
-// The clip put between the words is a canvas of the film's own, given the track and the film's second it
-// starts at.
+// The key hits inside a place.
+const keyIn = (place, n = 0) => keyHits.filter(t => t > cut.places[place].start + .5 && t < cut.places[place].end - .1)[n];
 fs.mkdirSync('compositions', {recursive: true});
-const drawn = (source, name, from) => {
-  const file = `compositions/${name}.mjs`;
-  fs.writeFileSync(file, fs.readFileSync(source, 'utf8').replace('__TRACK__', () => JSON.stringify({
-    seconds: cut.length, from: Number(from.toFixed(4)), beat: Number((60 / cut.bpm).toFixed(6)),
-    places: cut.places.map(({n, start, end}) => ({n: n + 1, start, end})),
-    // On the frame a hit sounds in, as the places are.
-    hits: map.accents.map(({t, strength, key}) => ({t: Number((Math.floor((t - cut.from) * cut.fps + 1e-6) / cut.fps).toFixed(4)), strength, key})),
-  })));
-  return file;
-};
-const SWAP = {type: 'kinetic-swap-words', text: 'HTML in. Video out.', move: 'HTML in.', draw: 'compositions/place-clip.mjs', to: {x: 0, y: 0, w: 1, h: 1}, beats: 7};
-// The line opens on the second of the scene's two places.
-drawn('place.js', 'place-clip', cut.places[5].start + definitions[SWAP.type].times(SWAP, SWAP.beats * 60 / cut.bpm, 60 / cut.bpm).open);
+// The clip between the words: a ballerina seen from above, nearer, and her face, its first cut on a key hit after
+// the line opens. The words drop on a hit, the line opens on the next and the clip fills the frame on the one after it.
+const BALLERINA = 'https://motion-fab-share.b-cdn.net/components/music-sync/ballerina.mp4';
+const [DROPS, , FILLS] = keyHits.filter(t => t > cut.places[5].start + .5);
+const SWAP = {type: 'kinetic-swap-words', text: 'HTML in. Video out.', move: 'HTML in.', video: BALLERINA, to: {x: 0, y: 0, w: 1, h: 1}, beats: 7,
+  land: beatOf(DROPS, cut.places[5].start), arrive: beatOf(FILLS, cut.places[5].start)};
 
 // The scenes in order, each with how many places it takes (one unless said; none when it shares the one before's). A scene is asked for at
 // least as many beats as its places are long; the next one covers what is over.
@@ -55,7 +48,6 @@ const SCENES = [
   [{type: 'beatwords', words: ['CUT', 'TO', 'YOUR', 'MUSIC'], beats: 4, bg: '#2f5bff', fg: '#ffffff'}],
   // The line goes on under the fingers: the machine comes in on the key hit nearest to 8 s and is played on the hits at 8.4, 8.9 and 9.2 s.
   [{type: 'synth3d', words: ['TO', 'YOUR', 'MUSIC'], hits: [1, 2, 2.5], beats: 4}, {places: 0, near: 8}],
-  // The words drop on a hit, the clip opens between them on the second place and goes out to the whole frame.
   [SWAP, {places: 2}],
   // What is thrown away lands on a key hit, the other sheets after it.
   [{type: 'trash-drop', text: 'Key frames', heap: 7, images: ['key', 'track', 'curve', 'rows'].map(name => `compositions/keyframes/${name}.svg`), land: beatOf(keyIn(7), cut.places[7].start)}],

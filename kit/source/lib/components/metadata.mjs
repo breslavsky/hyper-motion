@@ -2205,9 +2205,9 @@ validate(s){
 // film's clip is put between the words. Ours, after one move of Apple's
 // Creator Studio film (SOURCE.json).
 "copyFields":["text"],
-"fields":{"text":{"kind":"string","min":5,"max":40},"move":{"kind":"string","min":1,"max":32},"image":{"kind":"string","optional":true},"video":{"kind":"string","optional":true},"draw":{"kind":"string","min":5,"max":300,"optional":true},
+"fields":{"land":{"kind":"number","min":1.2,"max":6,"optional":true},"arrive":{"kind":"number","min":2.5,"max":8,"optional":true},"text":{"kind":"string","min":5,"max":40},"move":{"kind":"string","min":1,"max":32},"image":{"kind":"string","optional":true},"video":{"kind":"string","optional":true},"draw":{"kind":"string","min":5,"max":300,"optional":true},
 "to":{"kind":"object","optional":true,"fields":{"x":{"kind":"number","min":0,"max":1},"y":{"kind":"number","min":0,"max":1},"w":{"kind":"number","min":0.05,"max":1},"h":{"kind":"number","min":0.05,"max":1}}}},
-"guide":"kinetic-swap-words {text, move, image?, video?, draw?, to?}: a short line is edited before the viewer. It stands in the wrong order (\"video. Edit a\"); the words out of place take the accent colour, glow and lift off the line, are carried over the rest behind a caret and dropped where they belong (\"Edit a video.\"). text = the line as it ends, 2-6 words, up to 40 characters. move = the words that start out of place, exactly as they stand in text, at its beginning or at its end and never all of it (\"Edit a\"). With image, video or draw (one of them) the line then opens and a strip of that clip, its frames over a band of sound in a selection of the accent, grows out of a caret between the words and takes its place there; a video plays in the strip. image and video are files of the user's; draw is a module of yours that draws the clip instead (see `draw`), when the line is about something a picture can show and there is no file of it: the middle of what it draws is what the strip's narrow frames show, so keep the one thing that matters there. Then the words go out to the sides while the clip grows a fifth larger and the whole line fades to nothing by the end of the scene. to = {x, y, w, h}, a part of the frame in shares of it from its top left corner ({\"x\":0,\"y\":0,\"w\":1,\"h\":1} is the whole frame): with it the scene does not fade. Its clip goes to that part of the frame instead, its four frames becoming one picture that fills it, cropped and never bent, and the scene ends with the clip standing there, so that what follows (the same video as a clip of the film in that place, a screen, a card) takes it up with no cut. With draw nothing has to take it up: it arrives a beat before the end and goes on drawing in that place. Only with image, video or draw. Without any the scene ends on the line in order. The line is a sign of one tube of light, always set in the rounded one-line font Comfortaa whatever the film's font: letters nearly white at the core in a glow of one colour, another colour while they are taken, and a flicker as the sign comes on. For a line about editing, fixing, changing or putting something in its place; the drop of the words is the moment for a hit of the music. 4-6 beats, 6-8 with a clip.",
+"guide":"kinetic-swap-words {text, move, image?, video?, draw?, to?, land?, arrive?}: a short line is edited before the viewer. It stands in the wrong order (\"video. Edit a\"); the words out of place take the accent colour, glow and lift off the line, are carried over the rest behind a caret and dropped where they belong (\"Edit a video.\"). text = the line as it ends, 2-6 words, up to 40 characters. move = the words that start out of place, exactly as they stand in text, at its beginning or at its end and never all of it (\"Edit a\"). With image, video or draw (one of them) the line then opens and a strip of that clip, its frames over a band of sound in a selection of the accent, grows out of a caret between the words and takes its place there; a video plays in the strip, from its own beginning as the line opens. image and video are files of the user's; draw is a module of yours that draws the clip instead (see `draw`), when the line is about something a picture can show and there is no file of it: the middle of what it draws is what the strip's narrow frames show, so keep the one thing that matters there. Then the words go out to the sides while the clip grows a fifth larger and the whole line fades to nothing by the end of the scene. to = {x, y, w, h}, a part of the frame in shares of it from its top left corner ({\"x\":0,\"y\":0,\"w\":1,\"h\":1} is the whole frame): with it the scene does not fade. Its clip goes to that part of the frame instead, its four frames becoming one picture that fills it, cropped and never bent, and the scene ends with the clip standing there, so that what follows (the same video as a clip of the film in that place, a screen, a card) takes it up with no cut. With draw nothing has to take it up: it arrives a beat before the end and goes on drawing in that place. Only with image, video or draw. Without any the scene ends on the line in order. The line is a sign of one tube of light, always set in the rounded one-line font Comfortaa whatever the film's font: letters nearly white at the core in a glow of one colour, another colour while they are taken, and a flicker as the sign comes on. For a line about editing, fixing, changing or putting something in its place; the drop of the words is the moment for a hit of the music. land: the beat from the scene's start the words are dropped on (any number, such as a hit of the music); the line opens a beat later. arrive, with a clip and to: the beat the clip stands in its place on; it goes on playing there to the end of the scene, so nothing has to take it up. 4-6 beats, 6-8 with a clip.",
 "sample":{"type":"kinetic-swap-words","beats":6,"text":"Edit a video.","move":"Edit a"},
 "words":function words(text){return String(text??'').trim().split(/\s+/u).filter(Boolean);},
 // A tube of light is bent from one line: the sign is always set in Comfortaa, a rounded
@@ -2233,6 +2233,9 @@ validate(s){
         if(Number.isFinite(s.to.x)&&Number.isFinite(s.to.w)&&s.to.x+s.to.w>1.0001)errors.push('to: x + w goes past the right edge of the frame');
         if(Number.isFinite(s.to.y)&&Number.isFinite(s.to.h)&&s.to.y+s.to.h>1.0001)errors.push('to: y + h goes past the bottom edge of the frame');
       }
+      if(s.arrive!==undefined&&!s.to)errors.push('arrive: give to, the place in the frame the clip goes to');
+      if(Number.isFinite(s.arrive)&&Number.isFinite(s.beats)&&s.arrive>s.beats)errors.push(`arrive ${s.arrive}: the scene is ${s.beats} beats long`);
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-(this.clip(s)?2:1))errors.push(`land ${s.land}: the words are dropped at least ${this.clip(s)?'two beats':'a beat'} before the scene ends`);
       const clip=this.clip(s);
       if(Number.isFinite(s.beats)&&s.beats<(clip?6:4))errors.push(`beats: the line needs at least ${clip?6:4} beats${clip?' with a clip':''}`);
       return errors;
@@ -2243,22 +2246,28 @@ validate(s){
 "times":function times(s,len,beat){
       const b=Number.isFinite(beat)&&beat>0?beat:len/6,clip=this.clip(s);
       const select=Math.min(b*.6,len*.12),carry=select+Math.min(b*.5,len*.08);
-      const drop=Math.max(carry+.3,Math.min(Math.round(len*(clip?.42:.6)/b)*b,len*(clip?.5:.7)));
+      const drop=Number.isFinite(s.land)?Math.max(carry+.2,Math.min(s.land*b,len*.75)):Math.max(carry+.3,Math.min(Math.round(len*(clip?.42:.6)/b)*b,len*(clip?.5:.7)));
       const open=clip?Math.min(drop+b,len*.72):len,placed=clip?Math.min(open+Math.max(.28,b*.6),len*.9):len;
       // With a clip the words then leave to the sides, and the clip stays.
       const leave=clip?Math.min(Math.max(placed+b*.8,len*.8),len-.3):len;
       // Handed over (`to`), the clip leaves a little sooner and stands in its place as the scene ends.
       const handed=Boolean(clip&&s.to);
+      // Told when to stand in its place, it goes there in a beat at most and plays on.
+      if(handed&&Number.isFinite(s.arrive)){const arrive=Math.max(placed+.2,Math.min(s.arrive*b,len-.02));return {select,carry,drop,open,placed,leave:Math.max(placed+.05,arrive-b),arrive,clip};}
       // Drawn, it is taken up by nothing: it arrives a beat after it leaves, with a beat of the scene still to come.
       if(handed&&s.draw){const gone=Math.max(placed+b*.4,Math.min(leave,len-2*b));return {select,carry,drop,open,placed,leave:gone,arrive:Math.min(gone+b,len-.02),clip};}
       const left=handed?Math.min(leave,len-Math.max(.5,b)):leave;
       return {select,carry,drop,open,placed,leave:left,arrive:handed?len-.02:len,clip};
     },
+// When its video begins, in the scene's own seconds: as the line opens, for nobody sees it before.
+"videoFrom":function videoFrom(s,len,beat){return this.times(s,len,beat).open;},
 // What the scene leaves for what follows: where its clip stands at the end, in
-// shares of the frame, when (in the scene's own seconds) and what it shows.
+// shares of the frame, when (in the scene's own seconds) and what it shows, a
+// video with how much of it has played.
 "handoff":function handoff(s,len,beat){
       if(!s.to||!(s.image||s.video))return null;
-      return {at:this.times(s,len,beat).arrive,to:{x:s.to.x,y:s.to.y,w:s.to.w,h:s.to.h},...(s.video?{video:s.video}:{image:s.image})};
+      const t=this.times(s,len,beat);
+      return {at:t.arrive,to:{x:s.to.x,y:s.to.y,w:s.to.w,h:s.to.h},...(s.video?{video:s.video,played:t.arrive-t.open}:{image:s.image})};
     },
 "sounds":function sounds(s,len,cue,beat){
       const t=this.times(s,len,beat);

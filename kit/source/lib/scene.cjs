@@ -90,7 +90,7 @@ function buildScene(recipe, out = process.cwd()) {
     head: [`<link rel="stylesheet" href="${kit}/components/presentation.css">`, `<link rel="stylesheet" href="${kit}/fonts.css">`],
     mount: sceneHost({id, file, variables, config, start, duration: clip.duration, track, width: plan.width, height: plan.height}),
     sounds: (plan.audioEvents ?? []).map(({t, kind, strength}) => ({at: time(start + t), kind, ...(strength === undefined ? {} : {strength})})),
-    ...(handed ? {handoff: {...handed, at: time(start + handed.at / (ps.speed ?? 1))}} : {}),
+    ...(handed ? {handoff: {...handed, at: time(start + handed.at / (ps.speed ?? 1)), ...(handed.played === undefined ? {} : {played: time(handed.played / (ps.speed ?? 1))})}} : {}),
   };
 }
 

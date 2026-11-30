@@ -165,6 +165,8 @@ export async function mountScene(host,config,variables={},gsap){
     const draw=withMeasurable(stage,()=>builder({p:{...ps,dur:ps.ldur??ps.dur,beatLen:plan.beat*(ps.speed??1)},root:sceneRoot,cam:inner??cam,fg:foreground,accent:ps.accent,palette:plan.palette,bg:ps.bg==='sky'?plan.palette.sky:ps.bg,K}));
     if(typeof draw!=='function')throw new Error(`${scene.type}: factory did not return a draw function`);
     await bounded(Promise.all(ctx.pending),'Component assets');
+    // A scene that shows its videos later than it starts says when (`videoFrom`).
+    const videoFrom=(metadata[scene.type]?.videoFrom?.(scene,ps.ldur??ps.dur*(ps.speed??1),sourcePlan.beat*(ps.speed??1))??0)/(ps.speed??1);
     const sceneVideos=await bounded(Promise.all(K.sceneVideos),'Scene videos');
     await bounded(Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode?.())),'Component image decoding');
     const instance={id,root:stage,sceneRoot,plan,ps,context:ctx,life,cam,inner,draw,sky:l=>{sky(l);decoDraw(l);},...filter,
@@ -199,7 +201,7 @@ export async function mountScene(host,config,variables={},gsap){
       localTime=Math.max(0,Math.min(instance.clipDuration,Number(value)));
       const t=instance.clipStart+localTime,l=t-ps.start,sp=ps.speed??1;
       K.glassBackground?.seek?.(localTime);
-      for(const video of sceneVideos)video.seek(localTime);
+      for(const video of sceneVideos)video.seek(Math.max(0,localTime-videoFrom));
       const punch=ps.transition==='cut'&&ps.index>0?.05*(1-helpers.maths.expoOut(helpers.maths.prog(l,0,.3))):0;
       const kick=.01*helpers.moves.pulse((t+1e-6)%plan.beat,9);
       if(!selfCamera&&!stillFrame)set(cam,{transform:motion.camera(M.camera,l,ps.dur,t,punch,kick,ps.index)});

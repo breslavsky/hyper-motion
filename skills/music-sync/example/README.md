@@ -1,6 +1,6 @@
 # The example of music-sync
 
-Inspired by Apple: https://www.youtube.com/watch?v=ISYIEmQxs2M
+Inspired by [Apple](https://www.youtube.com/watch?v=ISYIEmQxs2M)
 
 A film of 22 seconds cut to a track from the library's own scenes. Its line is
 "Meet HTML to video for any agent": a hand lays a tablet down with a dock of
@@ -10,8 +10,8 @@ the line, a wall of videos, "CUT TO YOUR MUSIC" played on a beat machine,
 of agents that stops on "Any agent", and the name.
 The tablet and the line edited with a clip take two places; the rest take
 one; the dock, the line and the beat machine come in on a hit inside one. The
-words and the scenes are in `build.mjs`, the clip between the words in
-`place.js`, the agents' marks in `marks/`, the pictures on
+words and the scenes are in `build.mjs`, the clip between the words is of
+Wan 3.0, the agents' marks in `marks/`, the pictures on
 the sheets thrown away in `keyframes/`; every time is in `cut.js`, which the
 skill wrote.
 
