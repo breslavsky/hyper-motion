@@ -8,8 +8,7 @@ import page from './docs-page.mjs';
 export default {
   globalTypes: {
     aspect: {description: 'Composition aspect ratio', toolbar: {title: 'Format', dynamicTitle: true, items: [
-      // A B-Roll is vertical, every other story is wide.
-      {value: 'example', title: 'As in the example'}, {value: 'landscape', title: '16:9'}, {value: 'portrait', title: '9:16'}, {value: 'square', title: '1:1'},
+      {value: 'landscape', title: '16:9'}, {value: 'portrait', title: '9:16'}, {value: 'square', title: '1:1'},
     ]}},
     // A look is the kit's own: how text comes in, its transitions, its texture and its colours.
     // The brandbook beside it is only colours and a font, and changes nothing of how a scene moves.
@@ -27,7 +26,7 @@ export default {
       items: [{value:'example',title:'As in the example'},
         ...settings.materials.map(value=>({value,title:({glass:'Glass','dark-glass':'Dark Glass',metal:'Metal'})[value]??value}))]}},
   },
-  initialGlobals: {aspect: 'example', look: DEFAULT_LOOK, brandbook: DEFAULT_BRANDBOOK, font: DEFAULT_FONT, material: 'example'},
+  initialGlobals: {aspect: 'landscape', look: DEFAULT_LOOK, brandbook: DEFAULT_BRANDBOOK, font: DEFAULT_FONT, material: 'example'},
   parameters: {
     layout: 'fullscreen',
     controls: {expanded: true, sort: 'requiredFirst'},

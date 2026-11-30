@@ -105,7 +105,8 @@ for (const entry of catalog) {
 }
 // B-Rolls: Glass scenes laid over footage that plays on a track of its own
 // (`over`), at the bottom of the frame. The preview lays a
-// sample video under them (src/preview.mjs).
+// sample video under them (src/preview.mjs). The footage is vertical, and so is every one of them: the
+// format is pinned as the story's own, which no toolbar and no link changes.
 const BROLLS = [
   // Over somebody who talks to the camera the face is the picture: every panel is small and stands at the bottom, in the middle.
   ...['glass-like', 'glass-follow', 'glass-rating', 'glass-message', 'glass-call', 'glass-island', 'glass-checklist', 'glass-search', 'glass-ask']
@@ -113,7 +114,7 @@ const BROLLS = [
 ];
 for (const [type, stands] of BROLLS) {
   if (!catalog.some(entry => entry.type === type)) continue;
-  const code = `// Generated: a Glass scene over footage. Do not edit.\nimport catalog from './catalog.json';\nimport {renderComponent} from '../src/render.mjs';\nimport {defaultArgs, argTypesFor} from '../src/model.mjs';\nconst entry = catalog.find(item => item.type === ${JSON.stringify(type)});\nexport default {title: ${JSON.stringify('B-Rolls/' + type)}, args: {...defaultArgs(entry), over: true, background: {clip: 'footage'}, ...${JSON.stringify(stands)}}, argTypes: argTypesFor(entry), parameters: {material: 'dark-glass', aspect: 'portrait', docs: {description: {component: 'Over footage that plays on a track of its own: the scene draws only its glass and bends the footage under it, which it is given as the clip it lies over.'}}}, render: (args, context) => renderComponent(entry, args, {...context.globals, exampleMaterial: context.parameters.material, exampleAspect: context.parameters.aspect}, {viewMode: context.viewMode, storyId: context.id})};\nexport const Preview = {name: 'Over footage'};\n`;
+  const code = `// Generated: a Glass scene over footage. Do not edit.\nimport catalog from './catalog.json';\nimport {renderComponent} from '../src/render.mjs';\nimport {defaultArgs, argTypesFor} from '../src/model.mjs';\nconst entry = catalog.find(item => item.type === ${JSON.stringify(type)});\nexport default {title: ${JSON.stringify('B-Rolls/' + type)}, args: {...defaultArgs(entry), over: true, background: {clip: 'footage'}, ...${JSON.stringify(stands)}}, argTypes: argTypesFor(entry), globals: {aspect: 'portrait'}, parameters: {material: 'dark-glass', docs: {description: {component: 'Over footage that plays on a track of its own: the scene draws only its glass and bends the footage under it, which it is given as the clip it lies over.'}}}, render: (args, context) => renderComponent(entry, args, {...context.globals, exampleMaterial: context.parameters.material}, {viewMode: context.viewMode, storyId: context.id})};\nexport const Preview = {name: 'Over footage'};\n`;
   fs.writeFileSync(path.join(generated, `b-roll-${type}.stories.mjs`), code);
 }
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');

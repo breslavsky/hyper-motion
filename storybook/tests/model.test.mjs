@@ -502,13 +502,10 @@ test('the toolbar picks the look a preview is drawn in; a brandbook never change
   for (const look of LOOKS) assert.deepEqual(problems(makeFilm(title, {}, {look})), [], look);
 });
 
-test('a B-Roll is vertical until the toolbar says otherwise, and every other story is wide', () => {
+test('every B-Roll is vertical whatever the toolbar or a link says', () => {
   assert.equal(aspectOf({}), '16:9');
-  assert.equal(aspectOf({aspect: 'example'}), '16:9');
-  assert.equal(aspectOf({aspect: 'example', exampleAspect: 'portrait'}), '9:16');
-  assert.equal(aspectOf({aspect: 'landscape', exampleAspect: 'portrait'}), '16:9');
-  assert.equal(aspectOf({aspect: '1:1'}), '1:1');
+  assert.equal(aspectOf({aspect: 'portrait'}), '9:16');
   const stories = fs.readdirSync(new URL('../generated/', import.meta.url)).filter(name => name.startsWith('b-roll-'));
   assert.ok(stories.length >= 9);
-  for (const name of stories) assert.match(fs.readFileSync(new URL(`../generated/${name}`, import.meta.url), 'utf8'), /aspect: 'portrait'/, name);
+  for (const name of stories) assert.match(fs.readFileSync(new URL(`../generated/${name}`, import.meta.url), 'utf8'), /globals: \{aspect: 'portrait'\}/, name);
 });
