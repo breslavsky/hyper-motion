@@ -1,10 +1,9 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
 import metadata from '../metadata.mjs';
 import {swift} from './_shared/ease.mjs';
-import {factory as dock} from './kinetic-dock-words.mjs';
 import {factory as craft} from './kinetic-craft-words.mjs';
 import {factory as comic} from './kinetic-comic-words.mjs';
-const sceneFactories = {"kinetic-comic-words": comic, "kinetic-craft-words": craft, "kinetic-dock-words": dock};
+const sceneFactories = {"kinetic-comic-words": comic, "kinetic-craft-words": craft};
 // Every move speeds up and then slows down. `inOut` is even; `swift` gets up to speed in its first part and
 // takes the rest of its time to stop.
 const inOut = (k) => k * k * (3 - 2 * k);

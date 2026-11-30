@@ -6,6 +6,7 @@ import {canonicalType} from './timing.mjs';
 import aliases from './scene-aliases.json' with {type:'json'};
 import {plain as ownPlain,made as ownMade} from './scenes/folders.mjs';
 import {sceneFactories as text} from './scenes/text.mjs';
+import {sceneFactories as ui} from './scenes/ui.mjs';
 
 export {catalog};
 const opticalTypes=new Set(Object.keys(catalog).filter(type=>catalog[type].family==='glass'&&catalog[type].renderMode==='webgl'));
@@ -18,7 +19,7 @@ export async function preloadFamilies(types){
 }
 export function createComponentLibrary(K){
  const builtin=createBuiltin(K);
- const factories={...text,
+ const factories={...text,...ui,
   // The scenes that have a file of their own, scenes/<folder>/<type>.mjs (scenes/folders.mjs lists them).
   ...ownPlain,...Object.fromEntries(Object.entries(ownMade).map(([type,create])=>[type,create(K)]))};
  const types=Object.keys(catalog);

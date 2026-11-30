@@ -1,20 +1,21 @@
-// kinetic-dock-words: a dock of vector icons that launches one and is gone
-// into, to a line. Its recipe is refused in words when it cannot be that dock.
+// dock-launch: a dock of vector icons that launches one and is gone
+// into. Its recipe is refused in words when it cannot be that dock.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {DOCK_ICONS, dockIcon} from '../source/lib/components/dock-icons.mjs';
 
 const require = createRequire(import.meta.url);
-const scene = require('../source/lib/components/metadata.cjs')['kinetic-dock-words'];
+const scene = require('../source/lib/components/metadata.cjs')['dock-launch'];
 const catalog = require('../source/lib/components/catalog.json');
 const film = require('../source/lib/film.cjs');
 const problems = extra => film.problems({aspect: '16:9', style: 'noir', brand: {name: 'Nook'}, scenes: [{...scene.sample, ...extra}]});
 
-test('the sample is a film of the Kinetic Text family, on its ground', () => {
+test('the sample is a film, in the UI section, on black', () => {
   assert.deepEqual(problems({}), []);
-  assert.equal(scene.section, 'Kinetic Text');
-  assert.equal(catalog['kinetic-dock-words'].ground, 'kinetic');
+  assert.equal(scene.section, 'UI');
+  assert.equal(catalog['dock-launch'].family, 'ui');
+  assert.equal(catalog['dock-launch'].ground, 'kinetic');
 });
 
 test('the names of the icons are the icons there are, every one a vector that stays sharp', () => {
@@ -38,15 +39,14 @@ test('the dock has four to ten apps, every one once, and launches one of them', 
   assert.deepEqual(problems({apps: ['notes', 'photo', 'cube', 'chat'], open: 3}), []);
 });
 
-test('the launched app may have an icon of its own, and a line or none', () => {
+test('the launched app may have an icon of its own, and there are no words', () => {
   assert.deepEqual(scene.validate({...scene.sample, image: 'assets/icon.svg', tile: 'full'}), []);
   assert.match(problems({image: 'https://example.com/a.svg'}).join(), /project-relative/);
   assert.match(problems({image: 'assets/icon.mp4'}).join(), /image must be a picture/);
   assert.match(problems({tile: 'full'}).join(), /give image/);
-  assert.match(problems({text: 'One two three four five'}).join(), /5 words/);
-  assert.match(problems({beats: 4}).join(), /5 to 8 with a line/);
-  assert.match(problems({text: undefined, beats: 6}).join(), /3 to 5 without a line/);
-  assert.deepEqual(problems({text: undefined, beats: 4}), []);
+  assert.match(problems({text: 'Make it move.'}).join(), /text/);
+  assert.match(problems({beats: 8}).join(), /beats: 3 to 6/);
+  assert.deepEqual(problems({beats: 6, pointer: false}), []);
 });
 
 test('a narrow frame shows the icons round the launched one', () => {
@@ -57,15 +57,15 @@ test('a narrow frame shows the icons round the launched one', () => {
   }
 });
 
-test('it pours, runs along, hops and is gone into in that order, inside on a beat with time to read', () => {
-  for (const [beats, bpm, text] of [[5, 120, 'Go.'], [6, 96, 'Go.'], [8, 140, 'Go.'], [3, 120], [5, 100]]) {
-    const beat = 60 / bpm, len = beats * beat, s = {...scene.sample, beats, text}, t = scene.times(s, len, beat);
+test('it pours, runs along, hops and is gone into in that order, inside as the scene ends', () => {
+  for (const [beats, bpm] of [[3, 120], [4, 120], [5, 100], [6, 96], [4, 160]]) {
+    const beat = 60 / bpm, len = beats * beat, s = {...scene.sample, beats}, t = scene.times(s, len, beat);
     assert.ok(0 < t.poured && t.poured < t.hover && t.hover < t.launch && t.launch < t.land && t.land < t.through && t.through < len, JSON.stringify(t));
-    if (text) { assert.ok(Math.abs(t.through / beat - Math.round(t.through / beat)) < 1e-6, 'inside on a beat'); assert.ok(len - t.through >= beat); }
+    assert.ok(len - t.through <= .1 + 1e-9, 'no black is held');
     assert.ok(Math.abs(t.land / (beat / 2) - Math.round(t.land / (beat / 2))) < 1e-6, 'the hop lands on a half beat');
     const cues = [];
     scene.sounds(s, len, (at, kind) => cues.push([at, kind]), beat);
-    assert.deepEqual(cues.map(cue => cue[1]), ['whoosh', 'click', 'pop', 'whoosh', ...(text ? ['chime'] : [])]);
+    assert.deepEqual(cues.map(cue => cue[1]), ['whoosh', 'click', 'pop', 'whoosh']);
     assert.ok(cues.every(([at], i) => at <= len && (!i || at >= cues[i - 1][0])));
   }
 });

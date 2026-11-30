@@ -1630,8 +1630,8 @@
       }
     },
     {
-      "type": "kinetic-dock-words",
-      "file": "source/lib/components/scenes/kinetic-dock-words.mjs",
+      "type": "dock-launch",
+      "file": "source/lib/components/scenes/dock-launch.mjs",
       "renderMode": "dom",
       "policy": "preserved",
       "singleLine": [],

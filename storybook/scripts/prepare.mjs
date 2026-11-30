@@ -48,7 +48,7 @@ for (const name of ['hyperframes-player.global.js', 'hyperframe.runtime.iife.js'
 for (const name of ['preview.html', 'preview.mjs']) fs.copyFileSync(path.join(here, 'src', name), path.join(output, name));
 // The module that draws a device's screen in the examples (laptop3d, ipad3d).
 fs.copyFileSync(path.join(here, 'examples/drawn-screen.mjs'), path.join(output, 'assets/drawn-screen.mjs'));
-// The icon of a film's own app, as an agent draws one (kinetic-dock-words).
+// The icon of a film's own app, as an agent draws one (dock-launch).
 fs.copyFileSync(path.join(here, 'examples/app-icon.svg'), path.join(output, 'assets/app-icon.svg'));
 // The camera's pages: a plain composition per example, its world and its recipe written into it.
 {

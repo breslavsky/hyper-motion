@@ -40,8 +40,8 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleDrawn', name: 'Drawn by a module', args: {beats: 14, draw: 'assets/drawn-screen.mjs'}},
     {exportName: 'ExampleDrawnPortrait', name: 'Drawn by a module, upright', args: {beats: 14, held: 'portrait', draw: 'assets/drawn-screen.mjs'}},
   ],
-  'kinetic-dock-words': [
-    {exportName: 'ExampleOwnIcon', name: 'An icon of its own', args: {beats: 6, text: 'Make it move.', image: 'assets/app-icon.svg'}},
+  'dock-launch': [
+    {exportName: 'ExampleOwnIcon', name: 'An icon of its own', args: {beats: 4, image: 'assets/app-icon.svg'}},
   ],
   'kinetic-swap-words': [
     {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 8, video: 'assets/talking-head.mp4'}},

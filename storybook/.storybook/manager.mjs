@@ -5,7 +5,7 @@ import {isSceneName, words} from '../src/names.mjs';
 addons.setConfig({
   // The sidebar shows a scene's or a family's name as words (src/names.mjs). Its sections are closed
   // until they are opened; the one with the page on screen opens by itself.
-  sidebar: {collapsedRoots: ['glass', 'rides', 'b-rolls', '3d', 'kinetic-text', 'pure-kinetic'], renderLabel: item => ['component', 'group'].includes(item.type) && isSceneName(item.name) ? words(item.name) : item.name},
+  sidebar: {collapsedRoots: ['glass', 'rides', 'b-rolls', '3d', 'kinetic-text', 'ui', 'pure-kinetic'], renderLabel: item => ['component', 'group'].includes(item.type) && isSceneName(item.name) ? words(item.name) : item.name},
   theme: create({base: 'light', brandTitle: 'Hyper Motion', brandUrl: './', brandTarget: '_self'}),
   panelPosition: 'bottom',
   layoutCustomisations: {

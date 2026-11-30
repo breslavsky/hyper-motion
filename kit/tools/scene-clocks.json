@@ -619,10 +619,10 @@
   "moments": 1,
   "onBeats": 1
  },
- "kinetic-dock-words": {
+ "dock-launch": {
   "clock": "beats",
-  "moments": 4,
-  "onBeats": 3,
+  "moments": 3,
+  "onBeats": 2,
   "led": 1
  }
 }

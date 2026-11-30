@@ -790,6 +790,15 @@ which otherwise had seven characters to a line. Measured in the native
 browser: a name of 16 characters takes two lines at most and a status of 14
 one, in every frame shape (`tools/glass-call.test.mjs`).
 
+## UI
+
+Scenes that act out an interface, a section of their own in the Storybook
+(`scenes/ui.mjs`). `dock-launch` (`scenes/dock-launch.mjs`) is an app launched from a dock: it
+opens, a pointer runs along it, one icon is clicked and gone into. All of it is
+elements and SVG: the icons are Phosphor's duotone ones (`dock-icons.mjs`) in two
+colours each, and the launched app's icon may be the film's own picture, whose
+strongest colour then lights the way through it. It ends inside the icon, on black.
+
 ## Kinetic Text
 
 `kinetic-swap-words` (`scenes/text.mjs`) is the first scene of the Kinetic
@@ -817,12 +826,6 @@ inside every point is, its outline, and the line a pen would follow, found by
 thinning it. So any letter of any script can wear any of them; three need a
 letter of one shape (a wheel, a stick, a sound). Which tool and when is decided
 by the line alone (`dress`, `times` of the definition), the same everywhere.
-
-`kinetic-dock-words` (`scenes/kinetic-dock-words.mjs`) is a dock of apps that
-opens, is run along, launches one and is gone into, to a line. All of it is
-elements and SVG: the icons are Phosphor's duotone ones (`dock-icons.mjs`) in two
-colours each, and the launched app's icon may be the film's own picture, whose
-strongest colour then lights the way through it.
 
 `kinetic-spin-words` is the family's second scene: a line that spins in real
 space. Every letter (`units`: a letter, a space, or a whole word of a script

@@ -1089,8 +1089,8 @@
       "an intro or an outro with a name"
     ]
   },
-  "kinetic-dock-words": {
-    "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes through its icon to a line of text.",
+  "dock-launch": {
+    "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes into its icon, as an app opens.",
     "for": [
       "launching an app among others",
       "the way into a product demonstration",

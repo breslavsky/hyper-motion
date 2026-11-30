@@ -2348,25 +2348,23 @@ validate(s){
       const t=this.times(s,len,beat);
       cue(0,'whoosh',.35);cue(t.land,'pop',.7);
     }}
-,"kinetic-dock-words":{
+,"dock-launch":{
 "opener":true,
 "signature":true,
-"section":"Kinetic Text",
-// A dock of apps that opens, is run along, launches one and is gone into, to a line
-// of text (scenes/kinetic-dock-words.mjs; the icons are Phosphor's,
+"section":"UI",
+// A dock of apps that opens, is run along, and launches one, which is gone into
+// (scenes/dock-launch.mjs; the icons are Phosphor's,
 // dock-icons.mjs). After one move of Apple's Creator Studio film (SOURCE.json).
-"copyFields":["text"],
 "icons":["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"],
 "fields":{
-  "text":{"kind":"string","min":2,"max":28,"optional":true},
   "apps":{"kind":"array","min":4,"max":10,"optional":true,"of":{"kind":"enum","values":["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"]}},
   "open":{"kind":"int","min":0,"max":9,"optional":true},
   "image":{"kind":"string","min":1,"max":300,"optional":true},
   "tile":{"kind":"enum","values":["glass","full"],"optional":true},
   "pointer":{"kind":"bool","optional":true}
 },
-"guide":"kinetic-dock-words {text?, apps?, open?, image?, tile?, pointer?}: a dock of app icons, all vector. The icons pour out of one another and the bar opens under them, a mouse pointer runs along the dock and every icon grows as it passes, it clicks the app it stops at and that icon hops, the dock closes in behind that icon, and the picture goes into it, through a ring of its light, to a line of text on black. text = the line read inside, 1-4 words, up to 28 characters (\"Make a beat.\"); without it the scene ends on black, for a cut into what the app does. apps = 4 to 10 icons of the kit's own, by name, in order: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal; without it ten of them. A tall or square film shows the five or seven round the launched one. open = which of them is launched, from 0 (the middle one by default). image = the launched app's own icon: the user's logo or app icon, or an SVG you draw yourself and save in assets/ (a vector stays sharp as the picture goes into it). tile: \"glass\" (default) stands the picture in a tile of dark glass like the others, for a mark with no ground of its own; \"full\" fills the tile with it, for a finished app icon. pointer: false and nobody is seen: the icons grow by themselves. For launching a product among the apps people know, for \"all your tools\", for the way into a demonstration. 5-8 beats, 3-5 without text.",
-"sample":{"type":"kinetic-dock-words","beats":6,"text":"Make it move."},
+"guide":"dock-launch {apps?, open?, image?, tile?, pointer?}: an app launched from a dock, all vector, with no words. The icons pour out of one another and the bar opens under them, a mouse pointer runs along the dock and every icon grows as it passes, it clicks the app it stops at and that icon hops, the dock closes in behind that icon, and the picture goes into it, through a ring of its light, to black, as an app opens. The scene after it is what the app shows: its screen, a recording, the first scene of the demonstration. apps = 4 to 10 icons of the kit's own, by name, in order: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal; without it ten of them. A tall or square film shows the five or seven round the launched one. open = which of them is launched, from 0 (the middle one by default). image = the launched app's own icon: the user's logo or app icon, or an SVG you draw yourself and save in assets/ (a vector stays sharp as the picture goes into it). tile: \"glass\" (default) stands the picture in a tile of dark glass like the others, for a mark with no ground of its own; \"full\" fills the tile with it, for a finished app icon. pointer: false and nobody is seen: the icons grow by themselves. For launching a product among the apps people know, for \"all your tools\", for the way into a demonstration. Never the film's last scene. 3-6 beats.",
+"sample":{"type":"dock-launch","beats":4},
 // The icons of the frame and the one that is launched, among them: a narrow frame shows those around it.
 "row":function row(s,ratio){
       const all=Array.isArray(s.apps)&&s.apps.length?s.apps:['chart','photo','pen','film','record','palette','rocket','cube','chat','globe'];
@@ -2377,26 +2375,24 @@ validate(s){
     },
 "validateMedia":function(s){return s.image===undefined?[]:[...projectPathProblems(s.image,'image path'),...(typeof s.image==='string'&&!/\.(jpe?g|png|webp|avif|svg)$/i.test(s.image.split(/[?#]/,1)[0])?['image must be a picture (svg, png, jpg, webp, avif)']:[])];},
 "validate":function validate(s){
-      const errors=[...this.validateMedia(s)],words=String(s.text??'').trim().split(/\s+/u).filter(Boolean).length,count=Array.isArray(s.apps)?s.apps.length:10;
-      if(s.text!==undefined&&words>4)errors.push(`text: ${words} words; the line has 1 to 4`);
+      const errors=[...this.validateMedia(s)],count=Array.isArray(s.apps)?s.apps.length:10;
       if(Array.isArray(s.apps)&&new Set(s.apps).size!==s.apps.length)errors.push('apps: every icon once');
       if(Number.isFinite(s.open)&&s.open>=count)errors.push(`open: ${s.open}; the dock has ${count} apps, counted from 0`);
       if(s.tile&&!s.image)errors.push('tile: how the picture stands in its tile; give image');
-      if(Number.isFinite(s.beats)&&(s.beats<(s.text?5:3)||s.beats>(s.text?8:5)))errors.push(s.text?'beats: 5 to 8 with a line':'beats: 3 to 5 without a line');
+      if(Number.isFinite(s.beats)&&(s.beats<3||s.beats>6))errors.push('beats: 3 to 6');
       return errors;
     },
-// The picture is inside the icon on a beat, with two fifths of a scene with a line left to read it;
-// everything before is a share of the way there, the hop's landing on a half beat.
+// The picture is inside the icon as the scene ends, for the next scene to begin there; everything before
+// is a share of the way, the hop's landing on a half beat.
 "times":function times(s,len,beat){
       const b=Number.isFinite(beat)&&beat>0?beat:len/6,half=b/2;
-      const through=s.text?Math.max(3*b,Math.round(len*.62/b)*b):len-Math.min(.12,b*.2);
+      const through=len-Math.min(.1,b*.16);
       const land=Math.round(through*.64/half)*half,launch=land-Math.min(.3,through*.16),poured=through*.18;
       return {poured,hover:through*.23,launch,land,through,beat:b};
     },
 "sounds":function sounds(s,len,cue,beat){
       const t=this.times(s,len,beat);
       cue(0,'whoosh',.4);cue(t.launch,'click',.6);cue(t.land,'pop',.6);cue(t.land+(t.through-t.land)*.35,'whoosh',.6);
-      if(s.text)cue(t.through,'chime',.5);
     }}
 };
 module.exports = definitions;

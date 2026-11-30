@@ -28,14 +28,14 @@ function coloursOf(image) {
  * A dock of apps: the icons pour out of one another and the bar opens under
  * them, a pointer runs along it, every icon growing as it passes, clicks the app
  * it stops at, and that icon hops, the dock closes in behind that icon, and the picture goes
- * into it, through a ring of its light, to a line of text. All of it is vector:
+ * into it, through a ring of its light, as an app opens. All of it is vector:
  * elements and SVG (components/dock-icons.mjs, Phosphor's icons), and the launched
  * app's icon can be the film's own. Ours, after one move of Apple's Creator
  * Studio film (SOURCE.json). Every frame comes from the scene's time alone.
  */
-export const factory = ({ p, cam, fg, K }) => {
+export const factory = ({ p, cam, K }) => {
 	const { W, H, el, set, px, clamp } = K;
-	const s = p.scene, def = metadata["kinetic-dock-words"];
+	const s = p.scene, def = metadata["dock-launch"];
 	const t = def.times(s, p.ldur ?? p.dur, p.beatLen);
 	const { apps, open } = def.row(s, W / H);
 	const n = apps.length;
@@ -91,14 +91,6 @@ export const factory = ({ p, cam, fg, K }) => {
 		pointer = el("div", "", stage);
 		set(pointer, { position: "absolute", width: px(tip), height: px(tip * 1.5), zIndex: "60", opacity: "0", transformOrigin: "0 0", filter: `drop-shadow(0 ${px(tip * 0.06)} ${px(tip * 0.1)} rgba(0,0,0,.55))` });
 		pointer.innerHTML = '<svg viewBox="0 0 24 36" width="100%" height="100%" aria-hidden="true" style="display:block;overflow:visible"><path d="M1 1v25.500l6-5.700 4.300 10.200 5-2.100-4.300-10h8.500z" fill="#0c0c0e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
-	}
-	// The line that is read through it.
-	let line = null;
-	if (s.text) {
-		const wrap = el("div", "center", cam);
-		line = el("div", "bold", wrap, s.text);
-		set(line, { color: fg, textAlign: "center", opacity: "0" });
-		K.design.fitSize(line, K.safe.w * 0.8, K.safe.h * (W > H * 1.2 ? 0.3 : 0.26), "display");
 	}
 	// Where every icon stands when the hover is at `at` (its index, or far away) with `lift` of its strength.
 	// It runs to the app from the end of the dock that is farther from it.
@@ -161,9 +153,5 @@ export const factory = ({ p, cam, fg, K }) => {
 		const through = inOut(span(dive, 0.1, 0.8)), hoop = grown * (0.74 + 0.24 * dive) * through;
 		set(ring, { width: px(hoop), height: px(hoop), opacity: through > 0.001 ? "1" : "0" });
 		set(target.art, { opacity: (1 - soft(span(through, 0.5, 0.9))).toFixed(3) });
-		if (line) {
-			const seen = inOut(span(l, t.through - (t.through - t.land) * 0.44, t.through));
-			set(line, { opacity: seen.toFixed(3), scale: (0.62 + 0.38 * seen + 0.03 * inOut(span(l, t.through, p.ldur ?? p.dur))).toFixed(4) });
-		}
 	};
 };

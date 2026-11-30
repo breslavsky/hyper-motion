@@ -555,8 +555,8 @@ export const catalog={
     "owned": true,
     "ground": "kinetic"
   },
-  "kinetic-dock-words": {
-    "family": "text",
+  "dock-launch": {
+    "family": "ui",
     "renderMode": "dom",
     "owned": true,
     "ground": "kinetic"

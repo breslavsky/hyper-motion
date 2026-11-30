@@ -1,4 +1,4 @@
-// The app icons of the dock (scenes/kinetic-dock-words.mjs): Phosphor's duotone
+// The app icons of the dock (scenes/dock-launch.mjs): Phosphor's duotone
 // icons (upstream/phosphor-icons), painted in two colours of their own, its soft
 // layer as light behind and its drawn one as a bright tube in front. Vectors, so
 // an icon stays sharp as the picture goes into it.
