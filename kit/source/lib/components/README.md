@@ -798,6 +798,15 @@ opens, a pointer runs along it, one icon is clicked and gone into. All of it is
 elements and SVG: the icons are Phosphor's duotone ones (`dock-icons.mjs`) in two
 colours each, and the launched app's icon may be the film's own picture, whose
 strongest colour then lights the way through it. It ends inside the icon, on black.
+`app-roll` (`scenes/app-roll.mjs`) is a drum of names with icons that runs and
+stops on one line, elements too. `trash-drop` (`scenes/trash-drop.mjs`) is a line
+crumpled and thrown into a bin, in real 3D: the bin is an outer skin of frosted
+plastic that lets light through, an opaque inner one and a brim, so what lies in
+it is seen blurred through its wall; the line's sheet and the sheets after it are
+folded by `crumple.mjs` (points held at their distances, shut into a ball that
+closes, layers kept apart) and fall by its physics, both worked out once from the
+line's own seed and kept as frames. The line is text of the film's font in any
+script, drawn on the sheet word by word where it stood.
 
 ## Kinetic Text
 

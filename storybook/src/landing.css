@@ -47,6 +47,7 @@ a.hm-shield:hover { filter: brightness(1.12); }
 .hm-drawing svg { display: block; width: 100%; height: auto; }
 .hm-made { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; color: #596275; font-size: 15px; }
 .hm-film { position: relative; overflow: hidden; margin: 28px 0 0; aspect-ratio: 16 / 9; border-radius: 16px; background: #101318; box-shadow: 0 4px 24px #171c2914; }
+.hm-film-credit { margin: 10px 0 0; text-align: center; font-size: 14px; color: #626a79; }
 .hm-film hyperframes-player { display: block; width: 100%; height: 100%; }
 .hm-film button { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: rgba(8, 10, 16, .38); color: #14161c; font: 700 18px/1 system-ui, sans-serif; cursor: pointer; transition: background .25s ease-in-out; }
 .hm-film button:hover { background: rgba(8, 10, 16, .22); }

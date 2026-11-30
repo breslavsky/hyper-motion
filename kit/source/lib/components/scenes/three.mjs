@@ -8,6 +8,7 @@ import { RoomEnvironment } from "../../vendor/three/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "../../vendor/three/RoundedBoxGeometry.js";
 import { laptop3d } from "./laptop3d.mjs";
 import { ipad3d } from "./ipad3d.mjs";
+import { trashDrop } from "./trash-drop.mjs";
 import { synth3d } from "./synth3d.mjs";
 
 const sceneFactories = {};
@@ -639,6 +640,7 @@ sceneFactories.field = ({ p, cam, fg, accent, bg, K }) => {
 // draw with the helpers exported below.
 sceneFactories.laptop3d = (given) => laptop3d(given);
 sceneFactories.ipad3d = (given) => ipad3d(given);
+sceneFactories["trash-drop"] = (given) => trashDrop(given);
 sceneFactories.synth3d = (given) => synth3d(given);
 
 export {sceneFactories};

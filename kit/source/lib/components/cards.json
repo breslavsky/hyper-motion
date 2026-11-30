@@ -1028,9 +1028,10 @@
     ]
   },
   "ipad3d": {
-    "shows": "A hand lays a real 3D tablet on a dark table, its screen already showing the user's picture or video, and the hand comes back and takes it away.",
+    "shows": "A hand lays a real 3D tablet on a dark table, its screen already showing the user's picture or video, and the hand comes back and takes it away, or the picture goes into the screen until it is the whole frame, a dock of apps on it ready to be launched.",
     "for": [
       "an app or a site on a tablet",
+      "going into a device's screen",
       "a recording of the product on a real device",
       "a cinematic device reveal"
     ]
@@ -1089,9 +1090,26 @@
       "an intro or an outro with a name"
     ]
   },
+  "trash-drop": {
+    "shows": "A short line stands over a bin of frosted plastic, is crumpled into a ball of paper and dropped in, and other crumpled sheets fall after it until the bin is full and they show through its wall.",
+    "for": [
+      "throwing the old way away",
+      "scrap it, start over, no more of something",
+      "the drafts and the paperwork a product saves"
+    ]
+  },
+  "app-roll": {
+    "shows": "Names with their icons, each in a colour of its own, roll up over a drum past the middle of the frame, slowly, then fast, and the drum slows and stops on the one line they are all part of.",
+    "for": [
+      "everything that is included",
+      "a list of apps, features or integrations read fast",
+      "many names that come down to one"
+    ]
+  },
   "dock-launch": {
     "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes into its icon, as an app opens.",
     "for": [
+      "the intro of a film",
       "launching an app among others",
       "the way into a product demonstration",
       "all your tools in one place",

@@ -555,6 +555,17 @@ export const catalog={
     "owned": true,
     "ground": "kinetic"
   },
+  "trash-drop": {
+    "family": "three",
+    "renderMode": "webgl",
+    "ground": "kinetic"
+  },
+  "app-roll": {
+    "family": "ui",
+    "renderMode": "dom",
+    "owned": true,
+    "ground": "kinetic"
+  },
   "dock-launch": {
     "family": "ui",
     "renderMode": "dom",

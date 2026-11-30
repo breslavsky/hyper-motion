@@ -1630,6 +1630,35 @@
       }
     },
     {
+      "type": "trash-drop",
+      "file": "source/lib/components/scenes/trash-drop.mjs",
+      "renderMode": "webgl",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "text"
+        ],
+        "reason": "One short line of one to four words, wrapped between words and fitted whole: it is written on the sheet that is crumpled, so none of it can be cut."
+      }
+    },
+    {
+      "type": "app-roll",
+      "file": "source/lib/components/scenes/app-roll.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "items[*].text",
+          "text"
+        ],
+        "reason": "Short names and one line, all set in the one size in which the longest of them fits whole."
+      }
+    },
+    {
       "type": "dock-launch",
       "file": "source/lib/components/scenes/dock-launch.mjs",
       "renderMode": "dom",

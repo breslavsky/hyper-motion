@@ -23,7 +23,7 @@ test('the line is short and of letters the font has', () => {
   assert.deepEqual(problems({text: 'Поделись.'}), []);
   assert.match(problems({text: 'one two three four five'}).join(), /5 words|at most 18/);
   assert.match(problems({text: '分享 it'}).join(), /cannot be built/);
-  assert.match(problems({beats: 5}).join(), /beats: 2 to 4/);
+  assert.match(problems({beats: 6}).join(), /beats: 2 to 5/);
   assert.equal(scene.font.file, 'fonts/geometry/onest-600.mjs');
   assert.equal(font.family, scene.font.family);
   assert.equal(font.weight, scene.font.weight);
@@ -80,4 +80,13 @@ test('the same line breaks the same way every time', () => {
   assert.equal(line.words, 2);
   assert.deepEqual(line.units.map(unit => unit.ch).join(''), 'Shareit.');
   assert.deepEqual(line.units.map(unit => unit.word), [0, 0, 0, 0, 0, 1, 1, 1]);
+});
+
+test('land: it bursts where it is told, and is still gone before the scene ends', () => {
+  for (const [beats, land] of [[2, 1], [2, 1.15], [2, 1.5], [4, 3.15], [4, 2]]) {
+    const beat = .5, len = beats * beat, t = scene.times({text: 'Boom!', land}, len, beat);
+    assert.ok(Math.abs(t.burst - land * beat) < 1e-9 && t.start < t.grown && t.grown < t.apart && t.apart < t.settle && t.settle < t.burst && t.burst < t.gone && t.gone < len, JSON.stringify(t));
+    assert.deepEqual(scene.validate({text: 'Boom!', beats, land}), []);
+  }
+  assert.match(scene.validate({text: 'Boom!', beats: 2, land: 1.8}).join(), /half a beat/);
 });

@@ -57,6 +57,34 @@ test('a narrow frame shows the icons round the launched one', () => {
   }
 });
 
+test('it stands in the middle or at the foot of the frame, and may rise to it', async () => {
+  const {dockMeasures} = await import('../source/lib/components/dock.mjs');
+  for (const [W, H, n] of [[1920, 1080, 10], [1080, 1080, 7], [1080, 1920, 5]]) {
+    const middle = dockMeasures(W, H, n), foot = dockMeasures(W, H, n, 'bottom');
+    assert.ok(foot.floor > middle.floor && foot.floor + foot.pad < H / 2, 'the bar stays in the frame');
+  }
+  assert.deepEqual(problems({stands: 'bottom', enter: 'rise'}), []);
+  assert.match(problems({stands: 'top'}).join(), /stands/);
+});
+
+test('the film says the beat its icon lands on', () => {
+  const t = scene.times({enter: 'stood', land: 1}, 1, .5);
+  assert.ok(Math.abs(t.land - .5) < 1e-9 && t.hover < t.launch && t.launch < t.land && t.land < t.through);
+  assert.match(scene.validate({...scene.sample, land: 3.8}).join(), /half a beat before/);
+});
+
+test('it may stand already, and is then launched at once', () => {
+  assert.deepEqual(scene.validate({...scene.sample, enter: 'stood', beats: 2}), []);
+  assert.match(scene.validate({...scene.sample, beats: 2}).join(), /3 to 6/);
+  for (const [beats, bpm] of [[2, 120], [3, 120], [4, 96], [6, 160]]) {
+    const beat = 60 / bpm, len = beats * beat, t = scene.times({enter: 'stood'}, len, beat);
+    assert.ok(t.poured === 0 && 0 < t.hover && t.hover < t.launch && t.launch < t.land && t.land < t.through && t.through < len, JSON.stringify(t));
+    const cues = [];
+    scene.sounds({enter: 'stood'}, len, (at, kind) => cues.push(kind), beat);
+    assert.deepEqual(cues, ['click', 'pop', 'whoosh']);
+  }
+});
+
 test('it pours, runs along, hops and is gone into in that order, inside as the scene ends', () => {
   for (const [beats, bpm] of [[3, 120], [4, 120], [5, 100], [6, 96], [4, 160]]) {
     const beat = 60 / bpm, len = beats * beat, s = {...scene.sample, beats}, t = scene.times(s, len, beat);

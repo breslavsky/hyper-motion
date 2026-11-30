@@ -1,6 +1,7 @@
 // A real laptop from a model file: it lies closed under a camera that looks
 // down at it, a hand lifts its lid, and the camera pulls back and down to show
-// the screen and the keyboard. The screen plays the film's picture or video.
+// the screen and the keyboard, and goes into the screen if the film asks (`exit`).
+// The screen plays the film's picture or video.
 // The model and the hand's clip are loaded from our public address (metadata
 // `public`, SOURCE.json). The hand is a clip with its matte beside it, laid
 // over the picture while the camera rests; the lid stands at the angle read
@@ -9,6 +10,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
+import {coverOf, dockOnScreen, goInto, screenPlane} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The model's own measures: the node that is the lid, how far it opens
@@ -91,7 +93,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     if (errors.length) throw new Error(`laptop3d: ${errors.join('; ')}`);
     const {W, H} = K, len = p.ldur ?? p.dur;
     // The scene's clock may outrun the film's; the hand's clip plays by the film's.
-    const speed = p.speed ?? 1, t = definition.times(s, len, speed);
+    const speed = p.speed ?? 1, t = definition.times(s, len, speed, p.beatLen);
     const scene = new THREE.Scene();
     lights3d(scene, palette, renderer3d(W, H).env);
     scene.environmentIntensity = .9;
@@ -110,14 +112,18 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     const aspect = ['16:9', '9:16', '1:1'].find(name => { const [w, h] = name.split(':').map(Number); return Math.abs(W / H - w / h) < .01; });
     const hand = definition.handFor(s, aspect);
 
-    let lid = null, face = null;
+    let lid = null, face = null, pane = null;
     const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
-    const picture = s.image ? K.images[s.image] : null;
-    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw ? null : wallpaper(colours.length ? colours : [fg], bg);
+    const picture = s.image && !s.dock ? K.images[s.image] : null;
+    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw || s.dock ? null : wallpaper(colours.length ? colours : [fg], bg);
     // The screen's own coordinates run from its top, as a picture's rows do.
     if (texture) texture.flipY = false;
     const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
-    if (s.video) K.defer(K.videoSource(0, 1280, 800).then(video => {
+    const into = s.exit === 'into';
+    const dock = s.dock ? dockOnScreen({K, s, W, H, aspect: SCREEN_ASPECT, bg, material: lit}) : null;
+    // A video that fills the frame in the end is taken as large as the frame.
+    const grown = into ? Math.max(1, coverOf(W, H, SCREEN_ASPECT).width / 1280) : 1;
+    if (s.video) K.defer(K.videoSource(0, Math.round(1280 * grown), Math.round(800 * grown)).then(video => {
       lit.map = new THREE.CanvasTexture(video.element);
       lit.map.colorSpace = THREE.SRGBColorSpace;
       lit.map.flipY = false;
@@ -172,6 +178,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
       const mesh = face?.isMesh ? face : face?.getObjectByProperty('isMesh', true);
       if (!lid || !mesh) throw new Error('laptop3d: the model has no lid or no screen');
       screenFace(mesh);
+      pane = screenPlane(mesh);
       mesh.material = lit;
       // The second rest frames the open laptop itself: its corners, seen from the
       // rest's side, are put in the middle of the frame with a margin around them.
@@ -194,7 +201,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     }));
 
     const stage = K.el('div', '', cam);
-    stage.dataset.laptop3d = s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
+    stage.dataset.laptop3d = s.dock ? 'dock' : s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
     if (hand) stage.dataset.laptop3dHand = hand.file;
     // The laptop stands on a dark ground of its own, whatever the film's look:
     // the hand was cut out for it and the lit screen needs the dark around it.
@@ -229,6 +236,8 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
       target.lerpVectors(from.look, to.look, lead);
       camera.position.set(target.x + distance * Math.sin(yaw) * Math.cos(elevation), target.y + distance * Math.sin(elevation), target.z + distance * Math.cos(yaw) * Math.cos(elevation));
       camera.lookAt(target);
+      const gone = into ? goInto(camera, pane, {W, H, x: span(l, t.go, t.full - t.go)}) : 0;
+      dock?.(gone);
       paint(scene, camera);
     };
   }

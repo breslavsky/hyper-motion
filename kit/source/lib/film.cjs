@@ -26,7 +26,7 @@ const crypto = require("crypto");
 const path = require("path");
 const zlib = require("zlib");
 const { buildProject, nativeClips, buildMark } = require("./build.cjs");
-const { compile: compileRecipe, canonicalScene, looks, metalVariants, aspects, paces, transitions } = require("./compiler/plan.cjs");
+const { compile: compileRecipe, canonicalScene, playedScenes, looks, metalVariants, aspects, paces, transitions } = require("./compiler/plan.cjs");
 const { materialProblems } = require("./compiler/material.cjs");
 const CATALOG = require("./components/catalog.json");
 const { surfaceForeground } = require("./components/brand-tokens.cjs");
@@ -538,8 +538,9 @@ const problems = (film, { held = null } = {}) => {
 	if (!Array.isArray(film.scenes) || !film.scenes.length) return [...out, '"scenes" must list at least one scene'];
 	// The scenes that carry a line of the voice-over may be held as long as it needs (see `laid`).
 	const carried = held ?? new Set(voiceRuns(voicesOf(film)).flatMap((run) => Array.from({ length: run.last - run.first + 1 }, (_, n) => run.first + n)));
+	const played = playedScenes(film.scenes);
 	film.scenes.forEach((input, i) => {
-		const scene = canonicalScene(input);
+		const scene = played[i];
 		const where = `scenes[${i}]`;
 		if (!scene || typeof scene !== "object" || typeof scene.type !== "string") return out.push(`${where} needs a "type"`);
 		const fields = Object.hasOwn(FIELDS, scene.type) ? FIELDS[scene.type] : null;
@@ -722,7 +723,7 @@ const wordsOf = (scene) => {
 
 /** Notes on a film that plays but could be better; none stops it. */
 const notes = (film) => {
-	const scenes = film.scenes.map(canonicalScene);
+	const scenes = playedScenes(film.scenes);
 	const types = scenes.map((s) => s.type);
 	const out = [];
 	if (!OPENERS.has(types[0])) out.push(`Scene 1 (${types[0]}) is a weak opener: open with a hook that moves or asks in the first second: one of the scenes the guide marks as opening a film.`);
@@ -738,7 +739,7 @@ const notes = (film) => {
 		if (length > left + 0.05) out.push(`The track is ${own.seconds.toFixed(1)} s long and the film starts ${own.from.toFixed(1)} s into it: its last ${(length - left).toFixed(1)} s play with no music. Shorten the film, or start earlier with "music.from".`);
 	}
 	// What a scene's own definition has to say of how it was written (a ride given too few beats).
-	scenes.forEach((scene, i) => { const hint = OWN[scene.type]?.note?.(scene); if (hint) out.push(`Scene ${i + 1} (${scene.type}): ${hint}.`); });
+	scenes.forEach((scene, i) => { const hint = OWN[scene.type]?.note?.(scene, scenes[i + 1]); if (hint) out.push(`Scene ${i + 1} (${scene.type}): ${hint}.`); });
 	for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1]) out.push(`Scenes ${i} and ${i + 1} are both "${types[i]}": never the same scene twice in a row.`);
 	const used = new Map();
 	for (const type of types) used.set(type, (used.get(type) ?? 0) + 1);

@@ -28,11 +28,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {compile} = require('./compiler/plan.cjs');
 const {problems, emojiOf, wallExamples} = require('./film.cjs');
+const {playedScenes} = require('./compiler/plan.cjs');
 const {nativeClips, sceneVariables, sceneDefinition, sceneHost} = require('./build.cjs');
 
 function buildScene(recipe, out = process.cwd()) {
   if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe)) throw new Error('the recipe must be a JSON object');
-  const {id, scene, start = 0, track = 1, ...film} = recipe;
+  const {id, scene, before, after, start = 0, track = 1, ...film} = recipe;
   const errors = [];
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(id)) errors.push('"id" must be lowercase letters, digits and hyphens, starting with a letter');
   if (!scene || typeof scene !== 'object' || Array.isArray(scene)) errors.push('"scene" must be one scene, as in film.json "scenes"');
@@ -40,7 +41,9 @@ function buildScene(recipe, out = process.cwd()) {
   if (!(Number.isInteger(track) && track >= 0)) errors.push('"track" must be a whole number, 0 or more');
   if ('scenes' in film) errors.push('give one "scene"; a film of several scenes is Pure Kinetic\'s own film.json');
   if (errors.length) return {errors};
-  film.scenes = [scene];
+  // Its neighbours in the film, for scenes that are played as one with the scene beside them.
+  const [, joined] = before ? playedScenes([before, scene]) : [null, scene];
+  film.scenes = [after ? playedScenes([joined, after])[0] : joined];
   const refused = problems(film);
   if (refused.length) return {errors: refused};
   // A scene that looks at a clip of the film (`background.clip`): the page must

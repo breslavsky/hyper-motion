@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<!-- The mark of Mistral, its path from Simple Icons 16.39.0 (CC0); the mark is its owner's trademark. -->
+<defs><linearGradient id="line" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="20" y2="23"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffcd9b"/><stop offset="1" stop-color="#ff8205"/></linearGradient></defs>
+<path d="M17.143 3.429v3.428h-3.429v3.429h-3.428V6.857H6.857V3.43H3.43v13.714H0v3.428h10.286v-3.428H6.857v-3.429h3.429v3.429h3.429v-3.429h3.428v3.429h-3.428v3.428H24v-3.428h-3.43V3.429z" fill="url(#line)"/></svg>

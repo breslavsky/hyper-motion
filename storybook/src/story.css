@@ -9,6 +9,7 @@ pk-component-story, .pk-page { display: block; color: #20232b; background: #f6f7
 .pk-background select, .pk-background button { max-width: 200px; min-height: 32px; border: 1px solid #ced5e0; border-radius: 6px; background: #fff; color: inherit; padding: 3px 8px; font: inherit; }
 .pk-background [role=alert] { color: #86241d; }
 .pk-status { color: #626a79; font-size: 12px; font-variant-numeric: tabular-nums; }
+.pk-credit { max-width: 1280px; margin: 10px auto 0; color: #626a79; font-size: 14px; }
 .pk-description { max-width: 1280px; margin: 0 auto 18px; color: #626a79; }
 .pk-screen { display: flex; justify-content: center; align-items: start; max-width: 1280px; margin: auto; }
 .pk-screen hyperframes-player { display: block; width: min(100%, var(--pk-player-width, 1280px)); border-radius: 12px; overflow: hidden; background: #101318; box-shadow: 0 4px 24px #171c2914; }

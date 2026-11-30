@@ -24,6 +24,56 @@ function screenProblems(s){
     ...(given.length>1?['give the screen an image, a video or a module that draws it, not both']:[]),
     ...given.flatMap(([field,pattern,kinds])=>typeof s[field]==='string'&&!pattern.test(s[field].split(/[?#]/,1)[0])?[`${field} must be ${kinds}`]:[])];
 }
+// A dock of apps and the launched one's own icon: of dock-launch, and of a device whose screen shows it.
+const DOCK_APPS=["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"];
+const DOCK_PLACES=['middle','bottom'];
+const DOCK_FIELDS={
+  "apps":{"kind":"array","min":4,"max":10,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
+  "open":{"kind":"number","min":0,"max":9,"optional":true},
+  "tile":{"kind":"enum","values":["glass","full"],"optional":true},
+  "stands":{"kind":"enum","values":DOCK_PLACES,"optional":true}
+};
+const dockIconProblems=s=>s.image===undefined?[]:[...projectPathProblems(s.image,'image path'),...(typeof s.image==='string'&&!/\.(jpe?g|png|webp|avif|svg)$/i.test(s.image.split(/[?#]/,1)[0])?['image must be a picture (svg, png, jpg, webp, avif)']:[])];
+function dockProblems(s){
+  const errors=dockIconProblems(s),count=Array.isArray(s.apps)?s.apps.length:10;
+  if(Array.isArray(s.apps)&&new Set(s.apps).size!==s.apps.length)errors.push('apps: every icon once');
+  if(Number.isFinite(s.open)&&!Number.isInteger(s.open))errors.push(`open: ${s.open}; a whole number`);
+  if(Number.isFinite(s.open)&&s.open>=count)errors.push(`open: ${s.open}; the dock has ${count} apps, counted from 0`);
+  if(s.tile&&!s.image)errors.push('tile: how the picture stands in its tile; give image');
+  return errors;
+}
+// How a device with a screen ends (`exit`), and the dock its screen may show: the same on every device.
+const deviceFields=exits=>({
+  "exit":{"kind":"enum","values":exits,"optional":true},
+  "dock":{"kind":"bool","optional":true},
+  ...DOCK_FIELDS,
+  "comesTo":{"kind":"enum","values":DOCK_PLACES,"optional":true},
+  "full":{"kind":"number","min":1,"max":32,"optional":true}
+});
+const deviceGround=s=>s.dock?'kinetic':undefined;
+const deviceStill=s=>s.exit==='into';
+function deviceProblems(s){
+  const errors=[],into=s.exit==='into';
+  if(Number.isFinite(s.full)){
+    if(!into)errors.push('full: the beat the screen is the whole frame on; give exit "into"');
+    else if(Number.isFinite(s.beats)&&s.full>s.beats)errors.push(`full: ${s.full}; the scene has ${s.beats} beats`);
+  }
+  if(!s.dock)return [...errors,...[...Object.keys(DOCK_FIELDS),'comesTo'].filter(field=>s[field]!==undefined).map(field=>`${field}: the dock's; give dock: true`)];
+  return [...errors,
+    ...(s.video||s.draw?['dock: the screen shows a dock; give no video and no draw']:[]),
+    ...(s.comesTo&&!into?['comesTo: where the dock comes as the picture goes into the screen; give exit "into"']:[]),
+    ...dockProblems(s)];
+}
+// A device the picture goes into and the dock launched after it are one dock: what either says of it, both
+// have, and the second goes on where the first ended. [this scene, the next] as they are played.
+const DOCK_SHARED=['apps','open','image','tile'];
+function devicePair(s,next){
+  if(s.exit!=='into'||next?.type!=='dock-launch'||s.video||s.draw||(s.image&&!s.dock))return null;
+  const shared=Object.fromEntries(DOCK_SHARED.map(field=>[field,s[field]??next[field]]).filter(([,value])=>value!==undefined));
+  return [{...s,dock:true,...shared},{...next,...shared,enter:'stood',in:'cut',stands:s.comesTo??'middle'}];
+}
+const deviceNote=(s,next)=>s.dock&&s.exit==='into'&&next?.type!=='dock-launch'?'its screen shows a dock and the picture goes into it: make the next scene dock-launch, which launches it':'';
+const DEVICE_GUIDE='"into": the picture goes into the screen until the screen is the whole frame, and the next scene begins there: the same picture or video as footage, or what the app does next. When the next scene is dock-launch, the screen shows its dock by itself, at the foot of the screen, and it has come to the middle when the frame is full: nothing to repeat, the two scenes share apps, open, image and tile. dock: true without such a scene: the screen just shows a dock. stands: where the dock stands on the screen, "bottom" (default) or "middle"; comesTo: where it is in the full frame, "middle" (default) or "bottom". full, with "into": the beat from the scene\'s start the screen is the whole frame on (any number; by default as the scene ends).';
 const registryMediaProblems=paths=>{
   if(!Array.isArray(paths))return ['images must be a list of project-relative paths'];
   return paths.flatMap((path,i)=>projectPathProblems(path,`image path ${i+1}`));
@@ -1966,9 +2016,10 @@ validate(s){
   "image":{"kind":"string","min":1,"max":300,"optional":true},
   "video":{"kind":"string","min":1,"max":300,"optional":true},
   "draw":{"kind":"string","min":5,"max":300,"optional":true},
-  "hand":{"kind":"bool","optional":true}
+  "hand":{"kind":"bool","optional":true},
+  ...deviceFields(["hold","into"])
 },
-"guide":"laptop3d {image?, video?, draw?, hand?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
+"guide":"laptop3d {image?, video?, draw?, hand?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. exit: how it ends. \"hold\" (default): the camera drifts by the open laptop. "+DEVICE_GUIDE+" No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
 "sample":{"type":"laptop3d","beats":8},
 // The model and the hand's clips at their public address, as every file a
 // component needs beyond its code.
@@ -1992,19 +2043,24 @@ validate(s){
 // sounds: the lid's first move, the moment the screen is seen, the hand's leaving and the
 // camera's way back. The hand's clip plays by the film's clock, which a scene's
 // own may outrun (`speed`), so the clip's moments are carried into it.
-"times":function times(s,len,speed=1){
+"times":function times(s,len,speed=1,beat=0){
       const {fps,angles,held}=this.lift;
       const open=angles.findIndex(angle=>angle>0)/fps*speed,up=angles.findIndex(angle=>angle>=held)/fps*speed,clip=angles.length/fps*speed;
       const travel=Math.min(1.6,Math.max(.9,(len-clip)*.5));
       // The camera starts the moment the hand lets go of the lid and begins to leave.
       const leave=up+.25;
-      return {open,seen:up-.1,release:up+.25,finish:up+1.15,clip,leave,travel,settle:Math.min(len,leave+travel)};
+      const full=Math.min(len,Number.isFinite(s.full)&&beat>0?s.full*beat:len-.05),settle=Math.min(len,leave+travel);
+      return {go:Math.max(Math.min(settle,full-.7),full-1.3),full,open,seen:up-.1,release:up+.25,finish:up+1.15,clip,leave,travel,settle};
     },
 "validateMedia":function(s){
       return [...screenPaths(s),...(Array.isArray(s.videos)?s.videos.flatMap((path,i)=>this.own(path)||path===s.video?[]:[`videos[${i}]: the scene takes one video, in video`]):[])];
     },
-"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s)];},
-"sounds":function sounds(s,len,cue,beat,speed){const t=this.times(s,len,speed);cue(t.open,'whoosh',.4);cue(t.seen,'chime',.45);}}
+"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s),...deviceProblems(s)];},
+"pair":devicePair,
+"note":deviceNote,
+"groundOf":deviceGround,
+"still":deviceStill,
+"sounds":function sounds(s,len,cue,beat,speed){const t=this.times(s,len,speed,beat);cue(t.open,'whoosh',.4);cue(t.seen,'chime',.45);if(s.exit==='into')cue(t.go,'whoosh',.35);}}
 ,"ipad3d":{
 "opener":true,
 // A real tablet, a model from a file (SOURCE.json): a hand brings it in
@@ -2016,9 +2072,11 @@ validate(s){
   "video":{"kind":"string","min":1,"max":300,"optional":true},
   "draw":{"kind":"string","min":5,"max":300,"optional":true},
   "held":{"kind":"enum","values":["landscape","portrait"],"optional":true},
-  "hand":{"kind":"bool","optional":true}
+  "hand":{"kind":"bool","optional":true},
+  "land":{"kind":"number","min":1,"max":8,"optional":true},
+  ...deviceFields(["away","hold","into"])
 },
-"guide":"ipad3d {image?, video?, draw?, held?, hand?}: a real 3D tablet (a space-grey iPad mini), seen straight from above: a woman's hand brings it in from the right, lays it on a dark table, lets go and leaves; its screen is on from the first frame and shows the film's picture or video while it is carried in, laid down and taken away; at the end the hand comes back, picks the tablet up and takes it away to the right. image or video (one of them): what the screen shows, cropped to the screen's 3:2; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1440 x 953 lying and 953 x 1440 upright (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. held: \"landscape\" or \"portrait\", which way the tablet lies: give the way the picture or the video was made; without it landscape in a 16:9 film and portrait in a square or 9:16 one. hand: false and nobody is seen: the tablet slides in and out by itself. The table is empty at the end: never the film's last scene. No words: put the line before or after it. Use to show an app, a site, a drawing or a recording of the product at work on a tablet. 10-18 beats.",
+"guide":"ipad3d {image?, video?, draw?, held?, hand?, land?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?}: a real 3D tablet (a space-grey iPad mini), seen straight from above: a woman's hand brings it in from the right, lays it on a dark table, lets go and leaves; its screen is on from the first frame and shows the film's picture or video while it is carried in, laid down and taken away; at the end the hand comes back, picks the tablet up and takes it away to the right. image or video (one of them): what the screen shows, cropped to the screen's 3:2; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1440 x 953 lying and 953 x 1440 upright (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. held: \"landscape\" or \"portrait\", which way the tablet lies: give the way the picture or the video was made; without it landscape in a 16:9 film and portrait in a square or 9:16 one. hand: false and nobody is seen: the tablet slides in and out by itself. land: the beat from the scene's start it is laid down on (any number, such as a hit of the music; by default a beat about a second and a half in). exit: how it ends. \"away\" (default): the table is empty at the end, never the film's last scene. \"hold\": the tablet stays on the table. "+DEVICE_GUIDE+" No words: put the line before or after it. Use to show an app, a site, a drawing or a recording of the product at work on a tablet. 10-18 beats; with exit \"into\" 4-12.",
 "sample":{"type":"ipad3d","beats":12},
 // The model at its public address, as every file a component needs beyond its code.
 "public":"https://motion-fab-share.b-cdn.net/components/ipad3d",
@@ -2037,13 +2095,29 @@ validate(s){
 // scene's end, so its lifting stands on a beat too.
 "times":function times(s,len,beat){
       const take=this.hands[s.held??'landscape']??this.hands.landscape;
-      const land=onBeat(Math.min(1.75,Math.max(1.2,len*.26)),beat,len*.37);
-      const lift=.05,start=land*.36,off=start+(land-start)*(take.frames-1)/take.settled;
-      return {lift,down:land*.62,start,land,off,back:len-off,up:len-land};
+      const b=beat>0?beat:len/10,into=s.exit==='into',leaves=(s.exit??'away')==='away';
+      // Gone into: the screen is the whole frame as the scene ends, or on the film's own beat.
+      const full=Math.min(len,Number.isFinite(s.full)?s.full*b:len-Math.min(.06,b*.1));
+      const land=Number.isFinite(s.land)?Math.min(s.land*b,into?full-.3:len*(leaves?.45:.8))
+        :into?onBeat(Math.min(1.75,Math.max(full*.5,full*.75-.02)),beat,full*.78):onBeat(Math.min(1.75,Math.max(1.2,len*.26)),beat,len*.37);
+      const start=land*.36,off=start+(land-start)*(take.frames-1)/take.settled,lift=Math.min(.05,land*.04);
+      const base={lift,down:land*.62,start,land,off};
+      if(into)return {...base,go:Math.max(land-.06,full-1.3),full};
+      return leaves?{...base,back:len-off,up:len-land}:base;
     },
 "validateMedia":function(s){return screenPaths(s);},
-"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s)];},
-"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat);cue(t.lift,'whoosh',.35);cue(t.land,'pop',.4);cue(t.up,'whoosh',.35);}}
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s),...screenProblems(s),...deviceProblems(s)];
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats*(s.exit===undefined||s.exit==='away'?.45:.8))errors.push(`land: ${s.land}; too late in a scene of ${s.beats} beats`);
+      if(Number.isFinite(s.land)&&Number.isFinite(s.full)&&s.full<s.land+.5)errors.push(`full: ${s.full}; at least half a beat after land (${s.land})`);
+      if(s.exit==='into'&&Number.isFinite(s.beats)&&(s.beats<4||s.beats>12))errors.push('beats: 4 to 12 with exit "into"');
+      return errors;
+    },
+"pair":devicePair,
+"note":deviceNote,
+"groundOf":deviceGround,
+"still":deviceStill,
+"sounds":function sounds(s,len,cue,beat){const t=this.times(s,len,beat);cue(t.lift,'whoosh',.35);cue(t.land,'pop',.4);if(s.exit!=='hold')cue(t.up??t.go,'whoosh',.35);}}
 ,"synth3d":{
 // A pocket beat machine of our own, built in code (scenes/synth3d.mjs): it
 // stands still and two hands play three of its pads, a word of the film with
@@ -2235,8 +2309,8 @@ validate(s){
 // past the camera until the frame is black. Ours, after one move of Apple's Creator
 // Studio film (SOURCE.json).
 "copyFields":["text"],
-"fields":{"text":{"kind":"string","min":2,"max":18}},
-"guide":"kinetic-burst-words {text}: a short line arrives and bursts at the viewer, in real 3D. It comes large and glowing, its outer letters at once and its middle letters growing up to them, its words draw apart for a breath, then it snaps together, smaller and in one solid colour, and a quarter of a beat later, on the beat, its letters break into thick pieces that tumble and fly straight at the camera, changing colour as they come, until one fills the frame and the frame is black. text = the line, 1-4 words, up to 18 characters, Latin or Cyrillic letters, digits and common marks (\"Share it.\"). Always in the scene's own font, on the black ground of its family. The scene ends on black: put it last before a cut, a new part or the film's closing line, with its burst on a hit of the music: the burst is on the scene's last beat but one. 2-4 beats; with more than 2 the large glowing line is held longer before it snaps.",
+"fields":{"text":{"kind":"string","min":2,"max":18},"land":{"kind":"number","min":1,"max":4.5,"optional":true}},
+"guide":"kinetic-burst-words {text, land?}: a short line arrives and bursts at the viewer, in real 3D. It comes large and glowing, its outer letters at once and its middle letters growing up to them, its words draw apart for a breath, then it snaps together, smaller and in one solid colour, and a quarter of a beat later, on the beat, its letters break into thick pieces that tumble and fly straight at the camera, changing colour as they come, until one fills the frame and the frame is black. text = the line, 1-4 words, up to 18 characters, Latin or Cyrillic letters, digits and common marks (\"Share it.\"). Always in the scene's own font, on the black ground of its family. The scene ends on black: put it last before a cut, a new part or the film's closing line, with its burst on a hit of the music: the burst is on the scene's last beat but one. land: the beat from the scene's start it bursts on instead (any number, such as a hit of the music), at least half a beat before the scene ends; the later it is, the nearer the last piece is to the next cut. 2-5 beats; with more than 2 the large glowing line is held longer before it snaps.",
 "sample":{"type":"kinetic-burst-words","beats":2,"text":"Share it."},
 // The font the letters are built from: its outlines are a file of the kit.
 "font":{"family":"Onest","weight":600,"file":"fonts/geometry/onest-600.mjs"},
@@ -2245,16 +2319,17 @@ validate(s){
       if(words<1||words>4)errors.push(`text: ${words} words; the line has 1 to 4`);
       const strange=[...new Set(Array.from(text).filter(ch=>!/[\p{Script=Latin}\p{Script=Cyrillic}\d\s.,!?:;'"&%$+\-()#@\/]/u.test(ch)))];
       if(strange.length)errors.push(`text: ${strange.join(' ')} cannot be built; the line is Latin or Cyrillic letters, digits and common marks`);
-      if(Number.isFinite(s.beats)&&(s.beats<2||s.beats>4))errors.push('beats: 2 to 4');
+      if(Number.isFinite(s.beats)&&(s.beats<2||s.beats>5))errors.push('beats: 2 to 5');
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-.5)errors.push(`land ${s.land}: the line bursts at least half a beat before the scene ends`);
       return errors;
     },
-// It arrives at once and bursts on the scene's last beat but one, a quarter of a beat
+// It arrives at once and bursts on the scene's last beat but one, or where `land` says, a quarter of a beat
 // after it has snapped together: it stands only long enough to be read as standing.
 // The pieces are gone before the scene ends, which leaves black.
 "times":function times(s,len,beat){
       const b=Number.isFinite(beat)&&beat>0?beat:len/3;
       const start=0;
-      const burst=Math.max(b,Math.round((len-b)/b)*b);
+      const burst=Number.isFinite(s.land)?Math.min(s.land*b,len-b*.5):Math.max(b,Math.round((len-b)/b)*b);
       const settle=burst-b*.25;
       const grown=Math.min(b*.35,settle*.42),apart=Math.max(grown+b*.1,settle-b*.35);
       const fly=Math.min(b*.85,len-burst-.02);
@@ -2348,6 +2423,87 @@ validate(s){
       const t=this.times(s,len,beat);
       cue(0,'whoosh',.35);cue(t.land,'pop',.7);
     }}
+,"trash-drop":{
+"signature":true,
+"section":"UI",
+// A line crumpled and thrown into a bin (scenes/trash-drop.mjs; the paper and the fall are crumple.mjs).
+// After one move of Apple's Creator Studio film (SOURCE.json).
+"copyFields":["text"],
+"fields":{
+  "text":{"kind":"string","min":2,"max":24},
+  "heap":{"kind":"number","min":0,"max":12,"optional":true},
+  "images":{"kind":"array","min":1,"max":6,"optional":true,"of":{"kind":"string","min":1,"max":300}},
+  "bin":{"kind":"enum","values":["frosted","graphite"],"optional":true},
+  "land":{"kind":"number","min":1,"max":5.5,"optional":true}
+},
+"guide":"trash-drop {text, heap?, images?, bin?, land?}: a line is thrown away. It stands in the middle, a real 3D bin of frosted plastic comes out of the dark under it, the line is crumpled into a ball of paper, hangs for a moment and drops into the bin on a beat, and other crumpled sheets fall after it until the bin is full: they are seen through its wall and over its brim, and the bin sways as they land. text = what is thrown away or the order to, 1-4 words, up to 24 characters (\"Scrap it.\", \"Old invoices\"). heap = how many other sheets follow, 0 to 12 (default 8). images = 1-6 pictures of the user's that are on those sheets (screenshots of the old tool, the paper forms); without them they are sheets of writing, plans, notes and pictures. bin: \"frosted\" (default) or \"graphite\". land: the beat from the scene's start the line's ball drops in (any number, such as a hit of the music; about the middle by default). For the old way, what is over, a draft, a mess, paperwork nobody needs any more. 3-6 beats.",
+"sample":{"type":"trash-drop","beats":4,"text":"Scrap it."},
+"validateMedia":function(s){return registryMediaProblems(s.images===undefined?[]:s.images);},
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)],words=String(s.text??'').trim().split(/\s+/u).filter(Boolean).length;
+      if(words<1||words>4)errors.push(`text: ${words} words; the line has 1 to 4`);
+      if(Number.isFinite(s.heap)&&!Number.isInteger(s.heap))errors.push(`heap: ${s.heap}; a whole number`);
+      if(s.images&&s.heap===0)errors.push('images: they are on the sheets that follow; give heap 1 or more');
+      if(Number.isFinite(s.beats)&&(s.beats<3||s.beats>6))errors.push('beats: 3 to 6');
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-1)errors.push(`land: ${s.land}; at least a beat before the scene's end (${s.beats} beats)`);
+      return errors;
+    },
+// Crumpled, held, dropped: the drop lands on a beat, and what follows has the rest of the scene to come to rest.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/4;
+      const land=Number.isFinite(s.land)?Math.min(s.land*b,len-.4):Math.max(b,Math.min(len-.8,Math.round(len*.52/(b/2))*(b/2)));
+      const fall=Math.min(.36,land*.24),release=land-fall,crumple=release-Math.min(.62,release*.52);
+      return {stands:Math.min(.6,crumple*.8),crumple,release,land,fall,pour:Math.min(.6,Math.max(.1,(len-land)*.4))};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat);
+      cue(t.crumple,'whoosh',.4);cue(t.land,'pop',.7);if((s.heap??8)>0)cue(t.land+t.pour*.6,'pop',.35);
+    }}
+,"app-roll":{
+"signature":true,
+"section":"UI",
+// A drum of names with icons that stops on one line (scenes/app-roll.mjs). After one move of Apple's Creator Studio film (SOURCE.json).
+"copyFields":["items","text"],
+"fields":{
+  "items":{"kind":"array","min":3,"max":12,"of":{"kind":"object","fields":{
+    "text":{"kind":"string","min":1,"max":22},
+    "icon":{"kind":"enum","values":DOCK_APPS,"optional":true},
+    "color":{"kind":"string","min":7,"max":7,"optional":true}}}},
+  "text":{"kind":"string","min":1,"max":24,"optional":true},
+  "images":{"kind":"array","min":3,"max":12,"optional":true,"of":{"kind":"string","min":1,"max":300}},
+  "image":{"kind":"string","min":1,"max":300,"optional":true},
+  "land":{"kind":"number","min":2,"max":7.5,"optional":true}
+},
+"guide":"app-roll {items[3-12 {text, icon?, color?}], text?, images?, image?, land?}: names roll up over a drum past the middle of the frame, each with its icon and in a colour of its own, the one in the middle large and bright and its neighbours turning away over the edge; the drum starts slowly, runs fast, slows down and stops on a beat on the one line they are all part of. items = the names in order, up to 22 characters each: apps, features, integrations, tools, cities, people. icon = one of the kit's own for a name: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal. color = the name's own #hex; without it a name is the colour of its icon, and names without one go round the colour wheel. images = the names' own icons or logos instead, one for each item in order (an SVG stays sharp). text = the line it stops on, up to 24 characters (\"All in one studio\"), white; without it the drum stops on the last name. image = a logo before that line. land: the beat from the scene's start the drum stops on (any number, such as a hit of the music; about three quarters in by default). For everything that is included, what it works with, many things that come down to one. 4-8 beats.",
+"sample":{"type":"app-roll","beats":6,"text":"One studio","items":[{"text":"Video","icon":"film"},{"text":"Motion","icon":"spark"},{"text":"Photo","icon":"photo"},{"text":"Writing","icon":"pen"},{"text":"Sound","icon":"voice"},{"text":"Charts","icon":"chart"},{"text":"Painting","icon":"palette"},{"text":"3D models","icon":"cube"},{"text":"Music","icon":"record"}]},
+"items":function items(s){return Array.isArray(s.items)?s.items:[];},
+"validateMedia":function(s){return [...registryMediaProblems(s.images===undefined?[]:s.images),...(s.image===undefined?[]:projectPathProblems(s.image,'image path'))];},
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)],items=this.items(s);
+      if(s.images&&s.images.length!==items.length)errors.push(`images: ${s.images.length}; one for each item (${items.length}), in order`);
+      items.forEach((item,i)=>{if(item?.color!==undefined&&!/^#[0-9a-f]{6}$/i.test(item.color))errors.push(`items[${i}].color: a #hex colour`);});
+      if(s.image&&!s.text)errors.push('image: the logo before the line; give text');
+      if(Number.isFinite(s.beats)&&(s.beats<4||s.beats>8))errors.push('beats: 4 to 8');
+      if(Number.isFinite(s.beats)&&items.length>s.beats*2+2)errors.push(`items: ${items.length}; in ${s.beats} beats at most ${s.beats*2+2} can be read`);
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-.5)errors.push(`land: ${s.land}; at least half a beat before the scene's end (${s.beats} beats)`);
+      return errors;
+    },
+// The drum turns from a little before its first name to the line it stops on, in one move; every name sounds
+// as it passes the middle.
+"turnedTo":function turnedTo(t,l){
+      const x=Math.min(1,Math.max(0,l/t.land)),k=x<.5?4*x**3:1-(-2*x+2)**3/2;
+      return t.from+(t.end-t.from)*k;
+    },
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/6,n=this.items(s).length;
+      const land=Number.isFinite(s.land)?Math.min(s.land*b,len-.1):Math.max(b,Math.min(len-.3,Math.round(len*.74/(b/2))*(b/2)));
+      return {land,from:-.4,end:s.text?n+1.3:n-1};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat),n=this.items(s).length;
+      for(let i=0;i<n;i++){let lo=0,hi=t.land;for(let k=0;k<24;k++){const m=(lo+hi)/2;if(this.turnedTo(t,m)<i)lo=m;else hi=m;}if(hi<t.land-.05)cue(hi,'click',.3);}
+      cue(t.land,'pop',.6);
+    }}
 ,"dock-launch":{
 "opener":true,
 "signature":true,
@@ -2355,15 +2511,15 @@ validate(s){
 // A dock of apps that opens, is run along, and launches one, which is gone into
 // (scenes/dock-launch.mjs; the icons are Phosphor's,
 // dock-icons.mjs). After one move of Apple's Creator Studio film (SOURCE.json).
-"icons":["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"],
+"icons":DOCK_APPS,
 "fields":{
-  "apps":{"kind":"array","min":4,"max":10,"optional":true,"of":{"kind":"enum","values":["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"]}},
-  "open":{"kind":"int","min":0,"max":9,"optional":true},
   "image":{"kind":"string","min":1,"max":300,"optional":true},
-  "tile":{"kind":"enum","values":["glass","full"],"optional":true},
-  "pointer":{"kind":"bool","optional":true}
+  ...DOCK_FIELDS,
+  "pointer":{"kind":"bool","optional":true},
+  "enter":{"kind":"enum","values":["pour","rise","stood"],"optional":true},
+  "land":{"kind":"number","min":0.5,"max":5.5,"optional":true}
 },
-"guide":"dock-launch {apps?, open?, image?, tile?, pointer?}: an app launched from a dock, all vector, with no words. The icons pour out of one another and the bar opens under them, a mouse pointer runs along the dock and every icon grows as it passes, it clicks the app it stops at and that icon hops, the dock closes in behind that icon, and the picture goes into it, through a ring of its light, to black, as an app opens. The scene after it is what the app shows: its screen, a recording, the first scene of the demonstration. apps = 4 to 10 icons of the kit's own, by name, in order: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal; without it ten of them. A tall or square film shows the five or seven round the launched one. open = which of them is launched, from 0 (the middle one by default). image = the launched app's own icon: the user's logo or app icon, or an SVG you draw yourself and save in assets/ (a vector stays sharp as the picture goes into it). tile: \"glass\" (default) stands the picture in a tile of dark glass like the others, for a mark with no ground of its own; \"full\" fills the tile with it, for a finished app icon. pointer: false and nobody is seen: the icons grow by themselves. For launching a product among the apps people know, for \"all your tools\", for the way into a demonstration. Never the film's last scene. 3-6 beats.",
+"guide":"dock-launch {apps?, open?, image?, tile?, pointer?, stands?, enter?, land?}: an app launched from a dock, all vector, with no words. The icons pour out of one another and the bar opens under them, a mouse pointer runs along the dock and every icon grows as it passes, it clicks the app it stops at and that icon hops, the dock closes in behind that icon, and the picture goes into it, through a ring of its light, to black, as an app opens. The scene after it is what the app shows: its screen, a recording, the first scene of the demonstration. apps = 4 to 10 icons of the kit's own, by name, in order: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal; without it ten of them. A tall or square film shows the five or seven round the launched one. open = which of them is launched, from 0 (the middle one by default). image = the launched app's own icon: the user's logo or app icon, or an SVG you draw yourself and save in assets/ (a vector stays sharp as the picture goes into it). tile: \"glass\" (default) stands the picture in a tile of dark glass like the others, for a mark with no ground of its own; \"full\" fills the tile with it, for a finished app icon. pointer: false and nobody is seen: the icons grow by themselves. An intro above all: the film's first scene, or the one right after a device whose screen shows the dock (ipad3d, laptop3d), which is then the intro with it. For launching a product among the apps people know, for \"all your tools\", for the way into a demonstration. stands: where the dock stands, \"middle\" (default) or \"bottom\" of the frame; from there the launched icon comes into the middle. enter: how it begins. \"pour\" (default): the icons pour out and the bar opens. \"rise\": the whole dock comes up from under the frame. \"stood\": the dock stands already; it is so by itself after a device whose picture was gone into (ipad3d or laptop3d with exit \"into\"). land: the beat from the scene's start the clicked icon lands on (any number, such as a hit of the music; about two thirds in by default). Never the film's last scene. 3-6 beats; with enter \"stood\" 2-6.",
 "sample":{"type":"dock-launch","beats":4},
 // The icons of the frame and the one that is launched, among them: a narrow frame shows those around it.
 "row":function row(s,ratio){
@@ -2373,13 +2529,11 @@ validate(s){
       const from=Math.max(0,Math.min(all.length-room,open-Math.floor(room/2)));
       return {apps:all.slice(from,from+room),open:open-from};
     },
-"validateMedia":function(s){return s.image===undefined?[]:[...projectPathProblems(s.image,'image path'),...(typeof s.image==='string'&&!/\.(jpe?g|png|webp|avif|svg)$/i.test(s.image.split(/[?#]/,1)[0])?['image must be a picture (svg, png, jpg, webp, avif)']:[])];},
+"validateMedia":function(s){return dockIconProblems(s);},
 "validate":function validate(s){
-      const errors=[...this.validateMedia(s)],count=Array.isArray(s.apps)?s.apps.length:10;
-      if(Array.isArray(s.apps)&&new Set(s.apps).size!==s.apps.length)errors.push('apps: every icon once');
-      if(Number.isFinite(s.open)&&s.open>=count)errors.push(`open: ${s.open}; the dock has ${count} apps, counted from 0`);
-      if(s.tile&&!s.image)errors.push('tile: how the picture stands in its tile; give image');
-      if(Number.isFinite(s.beats)&&(s.beats<3||s.beats>6))errors.push('beats: 3 to 6');
+      const errors=dockProblems(s),least=s.enter==='stood'?2:3;
+      if(Number.isFinite(s.beats)&&(s.beats<least||s.beats>6))errors.push(`beats: ${least} to 6`);
+      if(Number.isFinite(s.land)&&Number.isFinite(s.beats)&&s.land>s.beats-.5)errors.push(`land: ${s.land}; at least half a beat before the scene's end (${s.beats} beats)`);
       return errors;
     },
 // The picture is inside the icon as the scene ends, for the next scene to begin there; everything before
@@ -2387,12 +2541,12 @@ validate(s){
 "times":function times(s,len,beat){
       const b=Number.isFinite(beat)&&beat>0?beat:len/6,half=b/2;
       const through=len-Math.min(.1,b*.16);
-      const land=Math.round(through*.64/half)*half,launch=land-Math.min(.3,through*.16),poured=through*.18;
-      return {poured,hover:through*.23,launch,land,through,beat:b};
+      const stood=s.enter==='stood',land=Number.isFinite(s.land)?Math.min(s.land*b,through-.25):Math.round(through*(stood?.56:.64)/half)*half,launch=land-Math.min(.3,through*.16,land*.3),poured=stood?0:Math.min(through*.18,land*.3);
+      return {poured,hover:Math.min(through*(stood?.05:.23),land*.4),launch,land,through,beat:b};
     },
 "sounds":function sounds(s,len,cue,beat){
       const t=this.times(s,len,beat);
-      cue(0,'whoosh',.4);cue(t.launch,'click',.6);cue(t.land,'pop',.6);cue(t.land+(t.through-t.land)*.35,'whoosh',.6);
+      if(s.enter!=='stood')cue(0,'whoosh',.4);cue(t.launch,'click',.6);cue(t.land,'pop',.6);cue(t.land+(t.through-t.land)*.35,'whoosh',.6);
     }}
 };
 export {definitions};

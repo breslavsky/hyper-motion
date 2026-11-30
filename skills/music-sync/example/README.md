@@ -1,13 +1,22 @@
 # The example of music-sync
 
-A film of 22 seconds cut to a track from the library's own scenes: a hand lays
-a tablet down with the track playing on it, the comic sentence, a wall of
-videos, a beat machine played on the track's hits, Kinetic Text and others.
+Inspired by Apple: https://www.youtube.com/watch?v=ISYIEmQxs2M
+
+A film of 22 seconds cut to a track from the library's own scenes. Its line is
+"Meet HTML to video for any agent": a hand lays a tablet down with a dock of
+apps on its screen, the picture goes into the screen and DeepSeek is launched;
+the line, a wall of videos, "CUT TO YOUR MUSIC" played on a beat machine,
+"HTML in. Video out." edited with a clip, key frames thrown into a bin, a drum
+of agents that stops on "Any agent", and the name.
 The tablet and the line edited with a clip take two places; the rest take
-one, and the beat machine comes in on a key hit inside one. The words and
-the scenes are in `build.mjs`, the two canvases in `screen.js` (the tablet's
-screen) and `place.js` (the clip between the words); every time is in `cut.js`,
-which the skill wrote.
+one; the dock, the line and the beat machine come in on a hit inside one. The
+words and the scenes are in `build.mjs`, the clip between the words in
+`place.js`, the agents' marks in `marks/`, the pictures on
+the sheets thrown away in `keyframes/`; every time is in `cut.js`, which the
+skill wrote.
+
+The marks' paths are from Simple Icons 16.39.0 (CC0). The marks are the
+trademarks of their owners, who have nothing to do with this film.
 
 ```bash
 mkdir -p assets && curl -o assets/nobody.mp3 https://motion-fab-share.b-cdn.net/components/music-sync/nobody.mp3

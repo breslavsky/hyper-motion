@@ -3,6 +3,7 @@
 // on. The playhead follows the film; a click on a place goes to it.
 import {element} from './render.mjs';
 import {filmPlayer} from './film.mjs';
+import {INSPIRED_BY} from './film-credit.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
 const W = 1200, H = 268, MID = 152, BARS = 34;
@@ -95,7 +96,10 @@ export function renderMusic({map, cut, parts, film}) {
     details.open = true;
     details.append(element('summary', '', 'The three commands'), element('p', '', 'Measure the track, lay the film on it, check the film that came out. They run on your machine and cost nothing. See skills/music-sync/SKILL.md.'),
       element('pre', '', 'python3 music.py map assets/nobody.mp3\npython3 music.py lay assets/nobody.mp3 --places 12 --js cut.js\npython3 music.py check out.mp4 assets/nobody.mp3\n\n10 of 11 places are answered by the picture (91%; the same film on places slid at random: 40%)\ngood: the film stands on its track'));
-    shell.append(screen, svg, details);
+    const credit = element('p', 'pk-credit', `Inspired by ${INSPIRED_BY.name} `), link = element('a', '', INSPIRED_BY.url);
+    Object.assign(link, {href: INSPIRED_BY.url, target: '_blank', rel: 'noopener'});
+    credit.append(link);
+    shell.append(screen, credit, svg, details);
   }).catch(error => { status.textContent = error.message; shell.dataset.state = 'error'; });
   const page = element('div', 'pk-page');
   page.append(shell);

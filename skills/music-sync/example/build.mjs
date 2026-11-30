@@ -13,43 +13,59 @@ const TRACK = 'https://motion-fab-share.b-cdn.net/components/music-sync/nobody.m
 const cut = JSON.parse(fs.readFileSync('cut.js', 'utf8').match(/window\.beatCut = (.*);/)[1]);
 const beat = cut.beat;
 
-// The tablet's screen is the track itself, playing (screen.js): its hits are the map's.
 const map = JSON.parse(fs.readFileSync('map.json', 'utf8'));
-// The hand lays the tablet down three beats into the scene: on this clock that is the first hit.
-const LAID = cut.places[1].start, TABLET = {bpm: 180 / LAID, beats: 11};
-// The two canvases of the film are modules of its own: the tablet's screen, and the clip put between
-// the words. Each is given the track and the film's second it starts at.
+// A moment of the film as a beat of a scene that starts at `from`: what a scene's own fields are said in.
+const beatOf = (second, from = 0) => Number(((second - from) / beat).toFixed(3));
+const LAID = cut.places[1].start;
+// The key hits after it: the screen is the whole frame on the first, the app is launched on the second.
+const [OPENS, CLICKED] = map.accents.filter(hit => hit.key).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps).filter(t => t > LAID + .1);
+// The marks of the agents and the pictures on the sheets that are thrown away.
+fs.cpSync('keyframes', 'compositions/keyframes', {recursive: true});
+fs.cpSync('marks', 'compositions/marks', {recursive: true});
+const mark = name => `compositions/marks/${name}.svg`;
+const AGENTS = [['DeepSeek', 'deepseek', '#6f88ff'], ['Claude', 'claude', '#e58a6b'], ['Cursor', 'cursor', '#c3cbd6'], ['Gemini', 'googlegemini', '#a08bff'], ['Copilot', 'githubcopilot', '#57c7a8'], ['Kimi', 'kimi', '#3fb0ff'], ['Qwen', 'qwen', '#bd6bff'], ['Mistral', 'mistralai', '#ff8f1f']];
+// The key hits inside a place, on the frames they sound in.
+const keyIn = (place, n = 0) => map.accents.filter(hit => hit.key).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps).filter(t => t > cut.places[place].start + .5 && t < cut.places[place].end - .1)[n];
+// The clip put between the words is a canvas of the film's own, given the track and the film's second it
+// starts at.
 fs.mkdirSync('compositions', {recursive: true});
-const drawn = (source, name, from, bpm) => {
+const drawn = (source, name, from) => {
   const file = `compositions/${name}.mjs`;
   fs.writeFileSync(file, fs.readFileSync(source, 'utf8').replace('__TRACK__', () => JSON.stringify({
-    seconds: cut.length, bpm: cut.bpm, laid: LAID, from: Number(from.toFixed(4)), beat: Number((60 / bpm).toFixed(6)),
+    seconds: cut.length, from: Number(from.toFixed(4)), beat: Number((60 / cut.bpm).toFixed(6)),
     places: cut.places.map(({n, start, end}) => ({n: n + 1, start, end})),
     // On the frame a hit sounds in, as the places are.
     hits: map.accents.map(({t, strength, key}) => ({t: Number((Math.floor((t - cut.from) * cut.fps + 1e-6) / cut.fps).toFixed(4)), strength, key})),
   })));
   return file;
 };
-const screen = drawn('screen.js', 'track-screen', 0, TABLET.bpm);
-const SWAP = {type: 'kinetic-swap-words', text: 'Every hit is a place.', move: 'Every hit', draw: 'compositions/place-clip.mjs', to: {x: 0, y: 0, w: 1, h: 1}, beats: 7};
+const SWAP = {type: 'kinetic-swap-words', text: 'HTML in. Video out.', move: 'HTML in.', draw: 'compositions/place-clip.mjs', to: {x: 0, y: 0, w: 1, h: 1}, beats: 7};
 // The line opens on the second of the scene's two places.
-drawn('place.js', 'place-clip', cut.places[5].start + definitions[SWAP.type].times(SWAP, SWAP.beats * 60 / cut.bpm, 60 / cut.bpm).open, cut.bpm);
+drawn('place.js', 'place-clip', cut.places[5].start + definitions[SWAP.type].times(SWAP, SWAP.beats * 60 / cut.bpm, 60 / cut.bpm).open);
 
 // The scenes in order, each with how many places it takes (one unless said; none when it shares the one before's). A scene is asked for at
 // least as many beats as its places are long; the next one covers what is over.
 const SCENES = [
-  [{type: 'ipad3d', draw: screen, beats: TABLET.beats}, {places: 2, bpm: TABLET.bpm}],
-  [{type: 'kinetic-comic-words', text: 'An agent cannot hear, so it always misses.', bg: '#ffd23f', fg: '#1a1330'}, {near: 3}],
+  // The tablet is laid down on a hit with a dock on its screen, the picture goes into the screen until the next
+  // key hit, and there the dock is launched: its icon lands on the one after it.
+  [{type: 'ipad3d', exit: 'into', land: beatOf(LAID), full: beatOf(OPENS), beats: 4}, {places: 2}],
+  [{type: 'dock-launch', open: 4, image: mark('deepseek'), land: beatOf(CLICKED, OPENS), beats: 2}, {places: 0, near: OPENS}],
+  [{type: 'kinetic-comic-words', text: 'Meet HTML to video for any agent.', bg: '#ffd23f', fg: '#1a1330'}, {near: 3}],
   [{type: 'lens-wall', path: 'wave', tiles: 'landscape'}],
-  [{type: 'beatwords', words: ['THIS', 'ONE', 'READS', 'HITS'], beats: 4, bg: '#2f5bff', fg: '#ffffff'}],
+  [{type: 'beatwords', words: ['CUT', 'TO', 'YOUR', 'MUSIC'], beats: 4, bg: '#2f5bff', fg: '#ffffff'}],
   // The line goes on under the fingers: the machine comes in on the key hit nearest to 8 s and is played on the hits at 8.4, 8.9 and 9.2 s.
-  [{type: 'synth3d', words: ['ONE', 'READS', 'HITS'], hits: [1, 2, 2.5], beats: 4}, {places: 0, near: 8}],
+  [{type: 'synth3d', words: ['TO', 'YOUR', 'MUSIC'], hits: [1, 2, 2.5], beats: 4}, {places: 0, near: 8}],
   // The words drop on a hit, the clip opens between them on the second place and goes out to the whole frame.
   [SWAP, {places: 2}],
-  [{type: 'slam', lines: ['ON THE HIT', 'NOT NEAR IT'], bg: '#6a2bff', fg: '#ffffff'}],
-  [{type: 'kinetic-burst-words', text: 'Boom!'}],
-  [{type: 'gather', word: 'HITS', bg: '#04353f', fg: '#ffe9a8'}],
-  [{type: 'impact', lead: 'and when it', text: 'STOPS', bg: '#ff5a1f', fg: '#1d0700'}],
+  // What is thrown away lands on a key hit, the other sheets after it.
+  [{type: 'trash-drop', text: 'Key frames', heap: 7, images: ['key', 'track', 'curve', 'rows'].map(name => `compositions/keyframes/${name}.svg`), land: beatOf(keyIn(7), cut.places[7].start)}],
+  // What is chosen comes round after it.
+  [{type: 'kinetic-spin-words', text: 'Choose', turns: 1, beats: 3}],
+  // The drum of agents stops on a key hit.
+  [{type: 'app-roll', text: 'Any agent', items: AGENTS.map(([text, , color]) => ({text, color})), images: AGENTS.map(([, name]) => mark(name)),
+    land: beatOf(keyIn(9, 1), cut.places[9].start)}],
+  // A burst late enough for its last piece to be there as the music stops.
+  [{type: 'kinetic-burst-words', text: 'One prompt', beats: 5, land: 3.23}],
 ];
 // The last place is the stop: black, then the name, dressed when the music is back, plain as it ends, and a
 // moment to read it after the track.
@@ -59,25 +75,26 @@ const stop = cut.gaps.at(-1), taken = SCENES.reduce((sum, [, {places = 1} = {}])
 if (cut.places.length !== taken + 1) throw new Error(`the film has ${taken + 1} places, the cut ${cut.places.length}: run music.py lay --places ${taken + 1}`);
 const spans = [];
 let next = 0;
-for (const [scene, {places = 1, bpm = cut.bpm, near} = {}] of SCENES) {
+for (const [scene, {places = 1, near} = {}] of SCENES) {
   const own = cut.places.slice(next, next += places), before = spans.at(-1);
   if (near !== undefined) {
     // It comes in early, on the hit of the scene before nearest to that second, and keeps its own places after it.
     const hits = map.accents.filter(hit => hit.strength >= .5).map(hit => Math.floor((hit.t - cut.from) * cut.fps + 1e-6) / cut.fps);
     const start = Number(hits.filter(t => t > before.start && t < before.end).reduce((best, t) => (Math.abs(t - near) < Math.abs(best - near) ? t : best)).toFixed(4));
-    spans.push({scene, bpm, start, end: own.at(-1)?.end ?? before.end});
+    spans.push({scene, start, end: own.at(-1)?.end ?? before.end});
     before.end = start;
     continue;
   }
-  spans.push({scene, bpm, start: own[0].start, end: own.at(-1).end});
+  spans.push({scene, start: own[0].start, end: own.at(-1).end});
 }
 const END = Number((stop.to + LAST.beats * 60 / cut.bpm).toFixed(4));
-spans.push({scene: LAST, bpm: cut.bpm, start: stop.to, end: END});
+spans.push({scene: LAST, start: stop.to, end: END});
 
 const heads = new Set(), mounts = [];
-spans.forEach(({scene, bpm, start, end}, i) => {
-  const built = buildScene({id: `m${i + 1}`, aspect: '16:9', style: 'terminal', brand: {name: 'Nook'}, music: {track: 'none', bpm}, start, track: i + 1,
-    scene: {beats: Math.max({impact: 3}[scene.type] ?? 2, Math.ceil((end - start) / beat + (scene.type === 'impact' ? .05 : -.05))), ...scene}}, process.cwd());
+spans.forEach(({scene, start, end}, i) => {
+  const built = buildScene({id: `m${i + 1}`, aspect: '16:9', style: 'terminal', brand: {name: 'Nook'}, music: {track: 'none', bpm: cut.bpm}, start, track: i + 1,
+    before: spans[i - 1]?.scene, after: spans[i + 1]?.scene,
+    scene: {beats: Math.max(2, Math.ceil((end - start) / beat - .05)), ...scene}}, process.cwd());
   if (built.errors) throw new Error(`${scene.type}: ${built.errors.join('; ')}`);
   built.head.forEach(line => heads.add(line));
   // The kit gives a scene a little more than it asks for, for the next to cover: after the last there is none.

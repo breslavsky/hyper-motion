@@ -40,6 +40,12 @@ A recipe is a film of one scene:
   `font`), `bpm`, `pace`: as in Pure Kinetic's film. Give the film's own
   colours in `brand.tokens` so the scene belongs to it.
 
+`before` and `after`, when they are scenes of the kit too, are the scenes
+beside it as their own recipes have them in `scene`. Two scenes that are
+played as one need them: a tablet or a laptop with `exit: "into"` and the
+`dock-launch` after it. Give `after` to the first and `before` to the second,
+and the dock on the screen is the dock that is launched.
+
 A recipe the kit cannot draw is refused with the reason, and nothing is
 written.
 

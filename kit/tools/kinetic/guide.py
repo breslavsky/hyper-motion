@@ -290,6 +290,10 @@ A recording of the user's own voice is written into its scene the same way.
   (`harness assets`), as seen from `source/`: the end card and the logo
   scenes (`logo3d`, `hive`, `web`) show it in place of the drawn mark. Only
   a file the user gave: never fetch a logo from the web, and never draw one.
+- `enter` and `exit`, on the scenes that name them: how that scene begins and
+  how it ends, when it can do so in more than one way (a tablet taken away or
+  gone into, a glass panel held or folded up). Left out, the first one named in
+  its line.
 - `draw` of `laptop3d`, `ipad3d` and `kinetic-swap-words`: the path of a
   module of yours, such as `"assets/screen.mjs"`, that draws what the device's
   screen, or the clip put between the words, shows when there is no picture or

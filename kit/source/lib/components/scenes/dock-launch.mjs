@@ -1,32 +1,15 @@
 import metadata from '../metadata.mjs';
 import {DOCK_ICONS, dockIcon} from '../dock-icons.mjs';
+import {BAR, RISE, coloursOf, dockMeasures, tileGlass} from '../dock.mjs';
 
 const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const soft = (x) => x * x * (3 - 2 * x);
 // Past its place and back, slow at both ends.
 const over = (x) => inOut(x) + 0.09 * Math.sin(Math.PI * x) * x;
 
-// The two colours of a picture: its strongest one, lighter and deeper. White and grey when it has none.
-function coloursOf(image) {
-	const canvas = document.createElement("canvas");
-	canvas.width = canvas.height = 32;
-	const g = canvas.getContext("2d", { willReadFrequently: true });
-	g.drawImage(image, 0, 0, 32, 32);
-	const { data } = g.getImageData(0, 0, 32, 32);
-	let sum = [0, 0, 0], weight = 0;
-	for (let i = 0; i < data.length; i += 4) {
-		const [r, v, b, a] = data.subarray(i, i + 4), most = Math.max(r, v, b), w = most ? ((most - Math.min(r, v, b)) / most) ** 2 * most * a : 0;
-		sum = [sum[0] + r * w, sum[1] + v * w, sum[2] + b * w];
-		weight += w;
-	}
-	if (weight < 32 * 32 * 255) return ["#ffffff", "#9aa0ac"];
-	const deep = sum.map((c) => c / weight), hex = (rgb) => `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")}`;
-	return [hex(deep.map((c) => c + (255 - c) * 0.55)), hex(deep)];
-}
-
 /**
  * A dock of apps: the icons pour out of one another and the bar opens under
- * them, a pointer runs along it, every icon growing as it passes, clicks the app
+ * them (or it rises, or stands already: `enter`), a pointer runs along it, every icon growing as it passes, clicks the app
  * it stops at, and that icon hops, the dock closes in behind that icon, and the picture goes
  * into it, through a ring of its light, as an app opens. All of it is vector:
  * elements and SVG (components/dock-icons.mjs, Phosphor's icons), and the launched
@@ -40,21 +23,23 @@ export const factory = ({ p, cam, K }) => {
 	const { apps, open } = def.row(s, W / H);
 	const n = apps.length;
 	const span = (l, from, to) => clamp((l - from) / Math.max(1e-6, to - from), 0, 1);
-	// The dock's measures: at rest it takes most of the frame's width.
-	const GAP = 0.24, PAD = 0.3, RISE = 0.62;
-	const base = Math.min((W * 0.9) / (n + (n - 1) * GAP + 2 * PAD + RISE * 2.1), H * 0.17);
-	const gap = base * GAP, pad = base * PAD;
+	// How it begins (`enter`): its icons pour out, it rises from under the frame, or it stands already,
+	// the scene before it ended on that picture.
+	const stood = s.enter === "stood", { base, gap, pad, floor } = dockMeasures(W, H, n, s.stands);
+	const pours = !stood && s.enter !== "rise";
+	const born = (l, from, to) => (pours ? span(l, from, to) : 1);
 	const stage = el("div", "", cam);
 	set(stage, { position: "absolute", left: px(W / 2), top: px(H / 2), width: "0", height: "0" });
 	const bar = el("div", "", stage);
-	set(bar, { position: "absolute", background: "linear-gradient(180deg, rgba(64,62,66,.62), rgba(34,33,36,.72))", boxShadow: `inset 0 ${px(base * 0.012)} 0 rgba(255,255,255,.2), inset 0 0 0 ${px(base * 0.01)} rgba(255,255,255,.1)` });
+	set(bar, { position: "absolute", background: `linear-gradient(180deg, ${BAR[0]}, ${BAR[1]})`, boxShadow: `inset 0 ${px(base * 0.012)} 0 rgba(255,255,255,.2), inset 0 0 0 ${px(base * 0.01)} rgba(255,255,255,.1)` });
 	const image = s.image ? K.images[s.image] : null;
 	const glowOf = (colour) => `radial-gradient(circle at 50% 56%, ${colour}88, ${colour}00 62%)`;
-	const paintOwn = (colours) => { set(tiles[open].glow, { background: glowOf(colours[1]) }); lightOf(colours); };
+	const paintOwn = (colours) => { set(tiles[open].node, { background: glassOf(colours[1]) }); set(tiles[open].glow, { background: glowOf(colours[1]) }); lightOf(colours); };
+	const glassOf = (deep) => { const [lit, body, dark] = tileGlass(deep); return `linear-gradient(160deg, ${lit} 0%, ${body} 46%, ${dark} 100%)`; };
 	const tiles = apps.map((name, i) => {
 		const node = el("div", "", stage), colours = DOCK_ICONS[name].colours;
 		// Dark glass with a lit rim.
-		set(node, { position: "absolute", background: `linear-gradient(160deg, color-mix(in srgb, #454246, ${colours[1]} 26%) 0%, color-mix(in srgb, #232225, ${colours[1]} 14%) 46%, #131315 100%)`, overflow: "hidden" });
+		set(node, { position: "absolute", background: glassOf(colours[1]), overflow: "hidden" });
 		const glow = el("div", "", node);
 		set(glow, { position: "absolute", inset: "-20%", background: glowOf(colours[1]), opacity: "0" });
 		const art = el("div", "", node);
@@ -101,53 +86,59 @@ export const factory = ({ p, cam, K }) => {
 		let x = -wide / 2;
 		return { wide, rows: sizes.map((size) => { const row = { x: x + size / 2, size }; x += size + gap; return row; }) };
 	};
-	const middle = (n - 1) / 2, floor = base * 0.5;
+	const middle = (n - 1) / 2;
 	return (l) => {
 		// The hover comes in over the first icon and runs to the one it opens.
-		const along = inOut(span(l, t.hover, t.launch)), lift = soft(span(l, t.hover - (t.launch - t.hover) * 0.25, t.hover + (t.launch - t.hover) * 0.25));
+		const along = inOut(span(l, t.hover, t.launch)), lift = soft(span(l, t.hover - (stood ? 0 : (t.launch - t.hover) * 0.25), t.hover + (t.launch - t.hover) * (stood ? 0.4 : 0.25)));
 		const at = starts + (open - starts) * along;
 		const { wide, rows } = laid(at, lift);
 		const gather = inOut(span(l, t.land, t.land + (t.through - t.land) * 0.5)), dive = span(l, t.land + (t.through - t.land) * 0.26, t.through);
 		const hop = Math.sin(Math.PI * span(l, t.launch, t.land)), squash = Math.sin(Math.PI * span(l, t.land, t.land + (t.through - t.land) * 0.28)) * 0.05;
 		// A slow push towards it all, from a wider view while the icons pour.
-		const near = (1.16 - 0.16 * inOut(span(l, 0, t.poured * 1.4))) * (1 + 0.1 * gather);
+		const near = (1.16 - 0.16 * inOut(born(l, 0, t.poured * 1.4))) * (1 + 0.1 * gather);
 		const own = rows[open];
+		// Where the whole dock stands, down from the frame's middle: in its place, coming up to it, and into the middle as it closes.
+		const under = s.enter === "rise" ? (1 - over(span(l, 0, t.poured))) * (H / 2 + base * 1.2 - (floor - base * 0.5)) : 0;
+		const lifted = (floor - base * 0.5 + under) * (1 - gather);
 		if (pointer) {
 			// On the icons' middles, between them as it passes; it comes from below and leaves as the dock closes.
 			const i = Math.min(n - 2, Math.max(0, Math.floor(at))), k = clamp(at - i, 0, 1), over0 = rows[i].x + (rows[i + 1].x - rows[i].x) * k;
 			const come = inOut(span(l, t.poured * 0.75, t.hover + (t.launch - t.hover) * 0.08)), leave = inOut(span(l, t.land, t.land + (t.through - t.land) * 0.4));
 			const press = Math.sin(Math.PI * span(l, t.launch - 0.09, t.launch + 0.09));
-			const x = over0 + base * (starts ? -1.1 : 1.1) * (1 - come) + base * 0.5 * leave, y = floor - base * 0.34 + base * 2.1 * (1 - come) + base * 1.3 * leave;
+			const x = over0 + base * (starts ? -1.1 : 1.1) * (1 - come) + base * 0.5 * leave, y = base * 0.16 + lifted + base * (s.stands === "bottom" ? -2.1 : 2.1) * (1 - come) + base * 1.3 * leave;
 			set(pointer, { left: px(x), top: px(y), opacity: (soft(clamp(come * 2.4, 0, 1)) * (1 - soft(leave))).toFixed(3), scale: (1 - 0.16 * press).toFixed(4) });
 		}
 		// The launched icon goes to the middle of the frame as the dock closes, and the picture goes into it.
 		const full = Math.hypot(W, H) * 1.7, size = own.size * (1 + 0.5 * gather), grown = size * (full / size) ** (inOut(dive));
-		const y0 = floor - own.size / 2 - hop * base * 0.5;
-		const cx = own.x * (1 - gather), cy = y0 * (1 - gather);
+		const cx = own.x * (1 - gather), rise = (base * 0.5 - own.size / 2 - hop * base * 0.5) * (1 - gather), cy = rise + lifted;
 		set(stage, { scale: near.toFixed(4) });
-		const opened = over(span(l, 0, t.poured)), gone = span(gather, 0.35, 0.95);
-		const barWide = (wide + 2 * pad) * (0.35 + 0.65 * opened) * (1 - 0.72 * gather) , barTall = base + 2 * pad * 0.72;
-		set(bar, { left: px(cx * gather - barWide / 2 + 0), top: px(floor - base - pad * 0.72), width: px(barWide), height: px(barTall), borderRadius: px(base * 0.3), opacity: (soft(span(l, 0, t.poured * 0.6)) * (1 - gone)).toFixed(3) });
+		const opened = over(born(l, 0, t.poured)), gone = span(gather, 0.35, 0.95);
+		let left = -wide / 2, right = wide / 2;
+		if (gather) { left = cx - own.size / 2; right = cx + own.size / 2; }
 		tiles.forEach((tile, i) => {
 			const row = rows[i], far = Math.abs(i - middle) / Math.max(1, middle);
 			// Poured out of the middle, the outer ones a little later.
-			const out = over(span(l, t.poured * (0.18 * far - 0.16), t.poured * (0.72 + 0.28 * far)));
+			const out = over(born(l, t.poured * (0.18 * far - 0.16), t.poured * (0.72 + 0.28 * far)));
 			const is = i === open;
 			const closing = is ? 0 : inOut(clamp(gather * 1.5 - 0.12 * (n - Math.abs(i - open)) / n, 0, 1));
 			let x = row.x * out, side = row.size;
 			if (is) { x = cx * (gather ? 1 : out); side = grown; }
 			else { x += (cx - x) * closing; side *= 1 - 0.22 * closing; }
-			const y = is ? (gather || hop ? cy : floor - side / 2) : floor - side / 2 - (floor - base * 0.5) * closing + cy * 0.6 * closing;
+			if (gather && !is) { left = Math.min(left, x - side / 2); right = Math.max(right, x + side / 2); }
+			const y = is ? cy : base * 0.5 - side / 2 + rise * 0.6 * closing + lifted;
 			const radius = side * 0.27;
 			set(tile.node, { left: px(x - side / 2), top: px(y - side / 2), width: px(side), height: px(side), borderRadius: px(radius), zIndex: is ? "40" : String(30 - Math.round(Math.abs(i - (gather ? open : middle)) * 2)),
 				scale: is && squash ? `${(1 + squash).toFixed(4)} ${(1 - squash).toFixed(4)}` : "none",
-				opacity: (soft(span(l, t.poured * (0.1 * far - 0.3), t.poured * (0.14 + 0.1 * far))) * (is ? 1 : 1 - soft(span(closing, 0.7, 1)))).toFixed(3),
+				opacity: (soft(born(l, t.poured * (0.1 * far - 0.3), t.poured * (0.14 + 0.1 * far))) * (is ? 1 : 1 - soft(span(closing, 0.7, 1)))).toFixed(3),
 				boxShadow: `0 ${px(side * 0.05)} ${px(side * 0.16)} rgba(0,0,0,.45)` });
 			// Lit while the icons pour and while a hover is on it; the launched one at its hop.
-			const lit = Math.max(1 - span(l, t.poured * 0.5, t.poured * 1.5), is ? hop : 0, 0.5 * lift * Math.exp(-(((i - at) / 0.8) ** 2)));
+			const lit = Math.max(1 - born(l, t.poured * 0.5, t.poured * 1.5), is ? hop : 0, 0.5 * lift * Math.exp(-(((i - at) / 0.8) ** 2)));
 			set(tile.glow, { opacity: clamp(lit, 0, 1).toFixed(3) });
 			set(tile.rim, { borderRadius: px(radius), boxShadow: `inset 0 0 0 ${px(Math.max(1, side * 0.011))} rgba(255,255,255,${(0.16 + 0.12 * lit).toFixed(3)}), inset 0 ${px(side * 0.022)} ${px(side * 0.03)} rgba(255,255,255,${(0.14 + 0.2 * lit).toFixed(3)})` });
 		});
+		// The bar is as wide as the icons on it stand, and closes with them.
+		const barTall = base + 2 * pad * 0.72, barWide = (right - left + 2 * pad) * (0.35 + 0.65 * opened);
+		set(bar, { left: px((left + right) / 2 - barWide / 2), top: px(lifted - base / 2 - pad * 0.72), width: px(barWide), height: px(barTall), borderRadius: px(base * 0.3), opacity: (soft(born(l, 0, t.poured * 0.6)) * (1 - gone)).toFixed(3) });
 		// Into the icon: its own hole opens faster than it grows, until the frame is inside it.
 		// The hole is the size of the icon's picture, and a little more as the frame comes into it.
 		const through = inOut(span(dive, 0.1, 0.8)), hoop = grown * (0.74 + 0.24 * dive) * through;

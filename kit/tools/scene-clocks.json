@@ -619,6 +619,16 @@
   "moments": 1,
   "onBeats": 1
  },
+ "trash-drop": {
+  "clock": "beats",
+  "moments": 3,
+  "onBeats": 3
+ },
+ "app-roll": {
+  "clock": "beats",
+  "moments": 10,
+  "onBeats": 10
+ },
  "dock-launch": {
   "clock": "beats",
   "moments": 3,

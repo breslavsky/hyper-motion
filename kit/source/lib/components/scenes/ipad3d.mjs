@@ -1,7 +1,7 @@
 // A real tablet from a model file: a hand brings it in from the right and lays
 // it on a dark table under a camera that looks straight down, lets go and
 // leaves; its screen is on all the while, with the film's picture or video; the hand comes
-// back and takes it away. The hand is a take kept as frames on a sheet, laid
+// back and takes it away, or the picture goes into the screen (`exit`). The hand is a take kept as frames on a sheet, laid
 // over the picture in the table's plane; the tablet lies in every frame as it
 // lay in the take (metadata `hands`). The model and the hand are loaded from
 // our public address. Every frame is a pure function of the scene's clock
@@ -9,6 +9,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import {GLTFLoader} from '../../vendor/three/GLTFLoader.js';
 import metadata from '../metadata.mjs';
+import {coverOf, dockOnScreen, goInto, screenPlane} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
 
 // The model's own nodes and materials: the screen is a mesh of its own, the
@@ -114,12 +115,14 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   const narrow = Boolean(hand) && asp < (sideways ? 1.6 : .85);
 
   const colours = [...new Set([accent, ...Object.values(palette ?? {}).filter(value => typeof value === 'string')])].filter(colour => colour !== bg);
-  const picture = s.image ? K.images[s.image] : null;
-  const texture = picture ? imageTexture(K, picture, aspect) : s.video || s.draw ? null : wallpaper(colours.length ? colours : [fg], bg, sw, sh);
+  const picture = s.image && !s.dock ? K.images[s.image] : null;
+  const texture = picture ? imageTexture(K, picture, aspect) : s.video || s.draw || s.dock ? null : wallpaper(colours.length ? colours : [fg], bg, sw, sh);
   // The screen's own coordinates run from its top, as a picture's rows do.
   if (texture) texture.flipY = false;
   const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide});
-  if (s.video) K.defer(K.videoSource(0, sw, sh).then(video => {
+  // A video that fills the frame in the end is taken as large as the frame.
+  const grown = s.exit === 'into' ? Math.max(1, coverOf(W, H, aspect).width / sw) : 1;
+  if (s.video) K.defer(K.videoSource(0, Math.round(sw * grown), Math.round(sh * grown)).then(video => {
     lit.map = new THREE.CanvasTexture(video.element);
     lit.map.colorSpace = THREE.SRGBColorSpace;
     lit.map.flipY = false;
@@ -136,11 +139,15 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
     lit.needsUpdate = true;
   }));
 
+  // The picture goes into the screen (device-screen.mjs), the tablet stays, or the hand comes back for it.
+  const into = s.exit === 'into';
+  const dock = s.dock ? dockOnScreen({K, s, W, H, aspect, bg, material: lit}) : null;
+
   // carried: the tablet and the hand, moved as one. In it the tablet (device), lying as the take has it
   // in its frame; the model is upright inside it, its back on the table and its screen to the camera.
   const carried = new THREE.Group(), device = new THREE.Group(), held = new THREE.Group();
   device.add(held); carried.add(device); scene.add(carried);
-  let size = null, under = null, glove = null, unit = 1;
+  let size = null, pane = null, glass = null, under = null, glove = null, unit = 1;
   const sheet = hand && K.defer(new THREE.TextureLoader().loadAsync(`${definition.public}/${hand.file}`).then(texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     // Half a pixel in from the frame's edges, so its neighbour on the sheet is never seen.
@@ -168,7 +175,7 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
     if (!face) throw new Error('ipad3d: the model has no screen');
     screenFace(face, sideways).material = lit;
     // The glass over the picture: nothing of its own, only what it reflects.
-    const glass = new THREE.Mesh(face.geometry, new THREE.MeshStandardMaterial({color: 0x000000, roughness: .16, metalness: 0, envMapIntensity: .5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide}));
+    glass = new THREE.Mesh(face.geometry, new THREE.MeshStandardMaterial({color: 0x000000, roughness: .16, metalness: 0, envMapIntensity: .5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide}));
     face.add(glass);
     // The middle of the screen is where the take counts from.
     const screen = new THREE.Box3().setFromObject(face).getCenter(new THREE.Vector3());
@@ -181,12 +188,13 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
     held.position.z = size.d / 2;
     // One pixel of the take in the scene's units: its screen is as wide as the model's.
     if (take) unit = SCREEN_SIZE[sideways ? 0 : 1] * scale / take.screen[2];
+    pane = screenPlane(face);
     under = shadow(size.w, size.h);
     scene.add(under);
   }));
 
   const stage = K.el('div', '', cam);
-  stage.dataset.ipad3d = s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
+  stage.dataset.ipad3d = s.dock ? 'dock' : s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
   stage.dataset.ipad3dHeld = way;
   if (hand) stage.dataset.ipad3dHand = hand.file;
   // The tablet lies on a dark table of its own, whatever the film's look: the lit screen needs the dark around it.
@@ -196,7 +204,7 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
   return l => {
     if (!size) return;
     // Taking it away is laying it down backwards: one clock for both, counted from the nearer end.
-    const leaving = l > len / 2, u = leaving ? len - l : l;
+    const leaving = (s.exit ?? 'away') === 'away' && l > len / 2, u = leaving ? len - l : l;
     const away = 1 - inOut(span(u, t.lift, t.down - t.lift));
     const edge = t => near * tan * asp + size.w * t;
     const near = Math.max(size.h / 2 / (FILL[1] * tan), size.w / 2 / (narrow ? NARROW.fill : FILL[0]) / (tan * asp)) + size.d;
@@ -227,6 +235,12 @@ export function ipad3d({p, cam, fg, accent, palette, bg, K}) {
     const distance = near * (1.015 - .03 * soft(span(l, t.land, Math.max(.6, len - 2 * t.land))));
     camera.position.set(0, 0, distance + size.d);
     camera.lookAt(0, 0, 0);
+    if (into) {
+      const gone = goInto(camera, pane, {W, H, x: span(l, t.go, t.full - t.go)});
+      // Near the screen there is nothing left for the glass to reflect: the picture is the film's own.
+      glass.material.opacity = 1 - soft(gone);
+      dock?.(gone);
+    } else dock?.(0);
     paint(scene, camera);
   };
 }

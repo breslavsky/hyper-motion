@@ -1,5 +1,5 @@
-// The clip between the words of "Every hit is a place.": every hit of the track goes out as a ring,
-// and in the middle stands the place the film is on. build.mjs puts the track in and writes
+// The clip between the words of "HTML in. Video out.": a player, every hit of the track a ring going out
+// of it and the film's own places along its foot. build.mjs puts the track in and writes
 // compositions/place-clip.mjs, which the scene calls for every frame it shows.
 const TRACK = __TRACK__;
 const PAPER = '#071436', INK = '#35d6ff', KEY = '#ff3d9a', WHITE = '#ffffff';
@@ -9,7 +9,7 @@ const LIFE = 1.1;
 // Up into the hit and back after it: at the hit itself it is at its fullest.
 const beatAt = now => TRACK.hits.filter(hit => hit.key).reduce((most, {t}) => Math.max(most, now < t ? inOut(clamp(1 - (t - now) / .1)) : 1 - inOut(clamp((now - t) / .4))), 0);
 
-export function draw(ctx, {t, beat: own, w, h, font}) {
+export function draw(ctx, {t, beat: own, w, h}) {
   // The scene's clock may run faster than the film's; its beats are the film's beats.
   const now = TRACK.from + t / own * TRACK.beat, u = Math.min(w, h), cx = w / 2, cy = h * .46, beat = beatAt(now);
   ctx.fillStyle = PAPER; ctx.fillRect(0, 0, w, h);
@@ -26,15 +26,14 @@ export function draw(ctx, {t, beat: own, w, h, font}) {
   }
   ctx.globalAlpha = 1;
 
-  // The disc swells on every key hit; its number is the place.
+  // The disc swells on every key hit.
   const place = TRACK.places.findLast(one => now >= one.start - 1e-6) ?? TRACK.places[0];
   const r = u * (.25 + .035 * beat);
   ctx.fillStyle = INK;
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = PAPER; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const size = r * 1.25;
-  ctx.font = `700 ${size}px ${font}`;
-  ctx.fillText(String(place.n), cx, cy + size * .35);
+  const size = r * .5;
+  ctx.fillStyle = PAPER; ctx.strokeStyle = PAPER; ctx.lineWidth = size * .22; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(cx - size * .62, cy - size * .82); ctx.lineTo(cx + size * .92, cy); ctx.lineTo(cx - size * .62, cy + size * .82); ctx.closePath(); ctx.fill(); ctx.stroke();
 
   // The places of the film; the one it is on fills as it is played.
   const pad = w * .06, wide = w - 2 * pad, top = h * .88, tall = h * .05, gap = w * .005;

@@ -33,15 +33,31 @@ export const MEDIA_EXAMPLES = {
   laptop3d: [
     {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 10, video: 'assets/glass-street.mp4'}},
     {exportName: 'ExampleDrawn', name: 'Drawn by a module', args: {beats: 12, draw: 'assets/drawn-screen.mjs'}},
+    {exportName: 'ExampleInto', name: 'Exit into the screen', args: {beats: 10, video: 'assets/glass-street.mp4', exit: 'into'}},
+    {exportName: 'ExampleDock', name: 'Exit into a dock', args: {beats: 10, dock: true, exit: 'into'}},
   ],
   ipad3d: [
     {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 12, video: 'assets/glass-street.mp4'}},
     {exportName: 'ExampleImage', name: 'With a picture', args: {beats: 12, image: 'assets/glass-bahamas.webp'}},
     {exportName: 'ExampleDrawn', name: 'Drawn by a module', args: {beats: 14, draw: 'assets/drawn-screen.mjs'}},
     {exportName: 'ExampleDrawnPortrait', name: 'Drawn by a module, upright', args: {beats: 14, held: 'portrait', draw: 'assets/drawn-screen.mjs'}},
+    // Not taken away: the picture goes into the screen, and the next scene begins there.
+    {exportName: 'ExampleInto', name: 'Exit into the screen', args: {beats: 8, video: 'assets/glass-street.mp4', exit: 'into'}},
+    {exportName: 'ExampleDock', name: 'Exit into a dock', args: {beats: 5, dock: true, exit: 'into', stands: 'bottom', comesTo: 'middle'}},
+  ],
+  'trash-drop': [
+    {exportName: 'ExampleOtherWords', name: 'Other words', args: {beats: 4, text: 'Alles neu!', bin: 'graphite'}},
+    {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 4, text: 'ارمها بعيدًا!'}},
+    {exportName: 'ExampleOne', name: 'One sheet only', args: {beats: 3, text: 'Old way', heap: 0}},
+    {exportName: 'ExampleImages', name: 'With pictures on the sheets', args: {beats: 4, text: 'Start over.', images: ['assets/glass-bahamas.webp']}},
+  ],
+  'app-roll': [
+    {exportName: 'ExampleNames', name: 'Names without icons', args: {beats: 4, text: 'Everywhere', items: [{text: 'Berlin'}, {text: 'Lisbon'}, {text: 'Tokyo'}, {text: 'Bangkok'}, {text: 'New York'}]}},
   ],
   'dock-launch': [
     {exportName: 'ExampleOwnIcon', name: 'An icon of its own', args: {beats: 4, image: 'assets/app-icon.svg'}},
+    {exportName: 'ExampleStood', name: 'Standing already', args: {beats: 3, enter: 'stood'}},
+    {exportName: 'ExampleBottom', name: 'At the foot, rising', args: {beats: 4, stands: 'bottom', enter: 'rise'}},
   ],
   'kinetic-swap-words': [
     {exportName: 'ExampleVideo', name: 'With a video', args: {beats: 8, video: 'assets/talking-head.mp4'}},

@@ -14,6 +14,16 @@ function canonicalScene(scene) {
   const type = sceneAliases.get(scene?.type);
   return type ? {...scene, type} : scene;
 }
+// The scenes as they are played: two neighbours whose definitions say they are one (`pair`: a device the picture
+// goes into and the dock launched after it) share what either says of it, and nothing is written twice.
+function playedScenes(scenes) {
+  const played = scenes.map(canonicalScene), own = ours();
+  for (let i = 0; i < played.length - 1; i++) {
+    const paired = Object.hasOwn(own, played[i]?.type ?? '') ? own[played[i].type].pair?.(played[i], played[i + 1]) : null;
+    if (paired) [played[i], played[i + 1]] = paired;
+  }
+  return played;
+}
 const {typewriterTiming}=require('../components/typewriter-timing.cjs');
 const {sceneMoments}=require('../components/scene-moments.cjs');
 const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.cjs');
@@ -422,8 +432,9 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 		let start = 0;
 		let lastBg = "";
 
+		const played = playedScenes(film.scenes);
 		film.scenes.forEach((input, index) => {
-			const scene = canonicalScene(input);
+			const scene = played[index];
 			const cueFrom = cues.length;
 			// A scene may wear another look than the film's.
 			const sceneLook = scene.look ?? look.id;
@@ -531,4 +542,4 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 		};
 	};
 
-module.exports = { compile, canonicalScene, looks: LOOKS, materials: MATERIALS, metalVariants: METAL_VARIANTS, aspects: ASPECTS, safe: SAFE, type: TYPE, typeOf, paces: PACES, transitions: TRANSITIONS };
+module.exports = { compile, canonicalScene, playedScenes, looks: LOOKS, materials: MATERIALS, metalVariants: METAL_VARIANTS, aspects: ASPECTS, safe: SAFE, type: TYPE, typeOf, paces: PACES, transitions: TRANSITIONS };

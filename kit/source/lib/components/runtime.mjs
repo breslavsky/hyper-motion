@@ -96,8 +96,10 @@ export async function mountScene(host,config,variables={},gsap){
       Object.assign(ps,{bg,fg,accent,palette});sourcePlan.palette=palette;
     }
     // A Kinetic Text scene stands on its family's ground too: black, with no decoration of the look (kinetic-ground.mjs).
+    // So does a scene whose own definition says so (`groundOf`), such as a device that shows the picture of one.
+    const definition=metadata[scene.type],kinetic=(definition?.groundOf?.(scene)??catalog[scene.type]?.ground)==='kinetic';
     let plainGround=false;
-    if(catalog[scene.type]?.ground==='kinetic'){
+    if(kinetic){
       const ground=kineticGround({scene,tokens:sourcePlan.brand.tokens,style,compiled:{palette:sourcePs.palette??config.plan.palette,bg:sourcePs.bg,fg:sourcePs.fg,accent:sourcePs.accent}});
       if(ground){Object.assign(ps,{bg:ground.bg,fg:ground.fg,accent:ground.accent,palette:ground.palette});sourcePlan.palette=ground.palette;plainGround=true;}
     }
@@ -155,7 +157,8 @@ export async function mountScene(host,config,variables={},gsap){
     // A Glass scene and a Kinetic Text scene move their own frame: the slow drift every other scene has
     // would take a picture off the place it is handed over in. A Kinetic Text scene's frame stands still
     // altogether: the look's camera (a push, a punch on a cut, a kick on the beat) is not its own either.
-    const stillFrame=catalog[scene.type]?.ground==='kinetic';
+    // So does a scene whose definition says so (`still`): one that ends on the picture the next begins on.
+    const stillFrame=catalog[scene.type]?.ground==='kinetic'||definition?.still?.(scene)===true;
     const ownFrame=glass||stillFrame;
     const filter=privateFilter(stage,id.replace(/[^\w-]/g,'-'),S,Boolean(plan.look?.deco?.sketch));
     const inner=selfCamera?null:el('div','layer',cam);

@@ -59,7 +59,7 @@ export function argTypesFor(entry) {
       control, ...(spec.kind === 'enum' ? {options: [...spec.values]} : {}),
       ...(placeholder ? {name: 'Placeholder'} : {}),
       description: placeholder ? 'Text shown before typing. Clear it to hide the hint.' : description,
-      table: {category: timedGlass && ['timing', 'speed'].includes(name) ? 'Timing' : ['place', 'size'].includes(name) ? 'Placement' : 'Component', type: {summary: spec.kind},
+      table: {category: timedGlass && ['timing', 'speed'].includes(name) ? 'Timing' : ['place', 'size'].includes(name) ? 'Placement' : ['enter', 'exit'].includes(name) ? 'Entrance and exit' : 'Component', type: {summary: spec.kind},
         ...(Object.hasOwn(spec, 'default') ? {defaultValue: {summary: String(spec.default)}} : {})},
     }];
   }));
