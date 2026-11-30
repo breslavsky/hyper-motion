@@ -117,7 +117,11 @@ test('land and arrive: the words are dropped and the clip stands where they are 
   const t = scene.times(s, 3.5, beat);
   assert.deepEqual(scene.validate(s), []);
   assert.ok(t.drop === 1 && t.open === 1.5 && t.arrive === 2, JSON.stringify(t));
-  assert.ok(t.select < t.carry && t.carry < t.drop && t.open < t.placed && t.placed < t.leave && t.leave < t.arrive, JSON.stringify(t));
+  assert.ok(t.select < t.carry && t.carry < t.drop && t.open < t.placed && t.leave < t.arrive, JSON.stringify(t));
+  // A beat to open and grow in: one move, the clip grows before the line has stopped opening. With time, it stands first.
+  assert.ok(t.open < t.leave && t.leave < t.placed, JSON.stringify(t));
+  const slow = scene.times({...s, arrive: 6}, 3.5, beat);
+  assert.ok(slow.placed < slow.leave && slow.arrive - slow.leave <= beat + 1e-9, JSON.stringify(slow));
   // Its video is seen from the line's opening, so that is where it begins.
   assert.equal(scene.videoFrom(s, 3.5, beat), t.open);
   assert.match(scene.validate({...s, to: undefined}).join(), /arrive: give to/);

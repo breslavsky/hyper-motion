@@ -93,7 +93,9 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 		g.drawImage(source, (sw - cw) / 2, (sh - ch) / 2, cw, ch, x, y, w, h);
 	};
 	const sharp = hasClip ? 1.3 : 1;
-	let strip = null, ring = null, halo = null, paint = null;
+	// Handed over, the frame in the middle of the strip is the one that grows: there is a middle one of three.
+	const tiles = s.to ? 3 : 4;
+	let strip = null, ring = null, halo = null, paint = null, band = null;
 	if (hasClip) {
 		// The clip hangs in a tube of its own: a ring of the sign's two lights that run round it, and their glow.
 		halo = el("div", "", line);
@@ -105,7 +107,7 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 			background: "#0a0d14", transformOrigin: "50% 50%" });
 		const canvas = document.createElement("canvas");
 		// Drawn at the size it ends at, a little larger than it stands, so it is sharp there.
-		const tiles = 4, th = Math.round(stripH * 0.74 * sharp), tw = Math.round(stripW * sharp / tiles);
+		const th = Math.round(stripH * 0.74 * sharp), tw = Math.round(stripW * sharp / tiles);
 		canvas.width = tw * tiles; canvas.height = Math.round(stripH * sharp);
 		// The frames keep their own size and stand in the middle of the strip: the strip is a window that
 		// opens over them, so nothing is ever stretched.
@@ -115,13 +117,16 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 		// The band of sound under the frames: the same bars whenever it is drawn.
 		let seed = 0x2545f491 ^ Math.imul(String(s.text).length + 7, 0x9e3779b1);
 		const bars = Array.from({ length: 64 }, () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) % 1000) / 1000; });
+		band = (g, x, y, w, h) => {
+			g.fillStyle = "#7f9bd6";
+			const step = w / bars.length;
+			bars.forEach((v, i) => { const tall = Math.max(Math.min(1, h * 0.1), v * h * 0.9); g.fillRect(x + i * step, y + h - tall, Math.max(1, step * 0.6), tall); });
+		};
 		paint = (source) => {
 			g.fillStyle = "#101a33"; g.fillRect(0, 0, canvas.width, canvas.height);
 			// Each frame of the strip is the clip cropped to its own shape.
 			if (source) for (let i = 0; i < tiles; i++) cover(g, source, i * tw + sharp, 0, tw - 2 * sharp, th);
-			g.fillStyle = "#7f9bd6";
-			const room = canvas.height - th - 4 * sharp, step = canvas.width / bars.length;
-			bars.forEach((v, i) => { const h = Math.max(1, v * room * 0.9); g.fillRect(i * step, canvas.height - 2 * sharp - h, Math.max(1, step * 0.6), h); });
+			band(g, 0, th + 2 * sharp, canvas.width, canvas.height - th - 4 * sharp);
 		};
 		paint(null);
 		if (s.image && K.images[s.image]) {
@@ -145,10 +150,14 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 
 	// Handing the clip over: with `to` the scene ends with the clip standing in that part of the frame, as one
 	// picture, for what follows to take it up there. The picture is never bent to fit: it is cropped.
-	let out = null, outCanvas = null;
+	let out = null, outCanvas = null, outRing = null, outHalo = null;
 	if (hasClip && s.to) {
 		// In the frame itself, not in the layer the scene's own content is fitted in: a part of the frame is
 		// a part of the frame.
+		// Its tube of light goes with it, the same ring and glow as the strip's.
+		outHalo = el("div", "", cam.parentElement ?? cam);
+		outRing = el("div", "", cam.parentElement ?? cam);
+		for (const node of [outHalo, outRing]) set(node, { position: "absolute", display: "none", pointerEvents: "none" });
 		out = el("div", "", cam.parentElement ?? cam);
 		set(out, { position: "absolute", overflow: "hidden", background: "#0a0d14", display: "none" });
 		outCanvas = document.createElement("canvas");
@@ -223,26 +232,32 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 			if (out) {
 				const on = leaving > 0;
 				out.style.display = on ? "block" : "none";
-				strip.style.visibility = on ? "hidden" : "visible";
+				for (const node of [outRing, outHalo]) node.style.display = on ? "block" : "none";
+				for (const node of [strip, ring, halo]) node.style.visibility = on ? "hidden" : "visible";
 				if (on) {
 					// From where the strip stands to the place it is handed over in: its middle and its size go there
-					// together, and its four frames become one that fills it.
+					// together, and the frame in its middle becomes one that fills it.
 					// Where the strip stands is measured as it is seen, under everything that places the line.
 					const host = out.parentElement.getBoundingClientRect(), seen = strip.getBoundingClientRect(), k = host.width / W || 1;
 					const from = { x: (seen.left + seen.width / 2 - host.left) / k, y: (seen.top + seen.height / 2 - host.top) / k, w: seen.width / k, h: seen.height / k };
-					const k0 = from.w / stripW;
+					const k0 = seen.width / k / wide;
 					const to = { x: (s.to.x + s.to.w / 2) * W, y: (s.to.y + s.to.h / 2) * K.H, w: s.to.w * W, h: s.to.h * K.H };
 					const mix = (a, b) => a + (b - a) * gone;
-					const w = mix(from.w, to.w), h = mix(from.h, to.h);
-					set(out, { left: px(mix(from.x, to.x) - w / 2), top: px(mix(from.y, to.y) - h / 2), width: px(w), height: px(h), borderRadius: px(em * 0.12 * k0 * (1 - gone)) });
+					const w = mix(from.w, to.w), h = mix(from.h, to.h), x = mix(from.x, to.x), y = mix(from.y, to.y), round = em * 0.12 * k0 * (1 - gone);
+					set(out, { left: px(x - w / 2), top: px(y - h / 2), width: px(w), height: px(h), borderRadius: px(round) });
+					for (const [node, grow] of [[outRing, edge * k0], [outHalo, edge * 2.2 * k0]]) set(node, { left: px(x - w / 2 - grow), top: px(y - h / 2 - grow), width: px(w + 2 * grow), height: px(h + 2 * grow),
+						borderRadius: px(round + grow), background: lightsRound, filter: node === outHalo ? `blur(${px(em * 0.3 * k0)})` : "none", opacity: ((node === outHalo ? 0.9 : 1) * (1 - inOut(at(0.3, 0.9, leaving)))).toFixed(3) });
 					const cw = Math.max(2, Math.round(w)), ch = Math.max(2, Math.round(h));
 					if (outCanvas.width !== cw || outCanvas.height !== ch) { outCanvas.width = cw; outCanvas.height = ch; }
 					const g = outCanvas.getContext("2d"), source = video ?? drawn?.element ?? still;
 					g.fillStyle = "#101a33"; g.fillRect(0, 0, cw, ch);
-					// The band of sound goes down out of the window; the frames widen from a quarter of it to all of it,
-					// the second of them coming to the middle.
-					const band = stripH * 0.26 * k0 * (1 - gone), tall = ch - band, wide = mix(cw / 4, cw), middle = mix(1.5, 1, gone), gap = 1 - gone;
-					if (source) for (let i = 0; i < 4; i++) cover(g, source, cw / 2 + (i - middle) * wide - wide / 2 + gap, 0, wide - 2 * gap, tall);
+					// What the window shows is what the strip showed, as large as the strip is whole however far the window
+					// has opened: the frame in its middle widens to all of it, the others go out at the sides and the sound
+					// under them goes down.
+					const share = (part, of) => part * k0 / of + (1 - part * k0 / of) * gone;
+					const all = ch * share(stripH, from.h), top = (ch - all) / 2, sound = all * 0.26 * (1 - gone), tall = all - sound, one = cw * share(stripW / tiles, from.w), seam = k0 * (1 - gone);
+					if (source) for (let i = 0; i < tiles; i++) cover(g, source, cw / 2 + (i - tiles / 2) * one + seam, top, one - 2 * seam, tall);
+					band(g, cw / 2 - one * tiles / 2, top + tall + 2 * seam, one * tiles, Math.max(0, sound - 4 * seam));
 				}
 			}
 		}

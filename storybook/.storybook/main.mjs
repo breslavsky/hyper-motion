@@ -16,6 +16,8 @@ export default {
   addons: ['@storybook/addon-docs'],
   framework: {name: '@storybook/html-vite', options: {}},
   staticDirs: ['../public'],
+  // Storybook copies public/ itself: Vite copying it into the same folder at the same time broke a build.
+  viteFinal: config => ({...config, publicDir: false}),
   core: {disableTelemetry: true},
   // No "Level up" checklist in the sidebar: it is Storybook's own onboarding.
   features: {sidebarOnboardingChecklist: false},
