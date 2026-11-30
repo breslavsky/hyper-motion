@@ -62,7 +62,7 @@ change.
 | `kit/source` | A film made with the kit, as a project: `film.json`, the page and compositions built from it. |
 | `kit/AGENTS.md` | The writing guide for an agent that fills in `film.json`: every scene type with its fields and limits. |
 | `kit/tools` | The kit's tests, acceptances and generators. |
-| `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
+| `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `page-turn` (a page that turns as soft paper does, for albums and books), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
 | `skills/music-sync/` | A skill for agents: cuts a film to a music track by code. Measures the track, lays the shots on its hits, checks the rendered film. Runs locally, with no keys. |
 | `storybook/` | A Storybook of every scene type with live controls, formats, materials and brand books. |
 | `tests/` | The kit's tests under pytest. Every push runs the quick ones before the Storybook is published. |

@@ -72,6 +72,18 @@ fs.copyFileSync(path.join(here, 'examples/app-icon.svg'), path.join(output, 'ass
       .replace('__RECIPE__', () => JSON.stringify(example.recipe)).replace('__BEATS__', JSON.stringify(example.beats)).replace('__LAST__', String(example.last)));
   }
 }
+// Page Turn's pages: the component itself beside them (it is no part of the kit), and a composition per example.
+{
+  const {turnExamples} = await import('../src/turn-examples.mjs');
+  const page = fs.readFileSync(path.join(here, 'src/turn-page.html'), 'utf8');
+  fs.mkdirSync(path.join(output, 'turn'), {recursive: true});
+  fs.copyFileSync(path.resolve(here, '../components/page-turn/turn.mjs'), path.join(output, 'turn/turn.mjs'));
+  for (const example of turnExamples) {
+    fs.writeFileSync(path.join(output, `turn-${example.id}.html`), page.replaceAll('__W__', String(example.width)).replaceAll('__H__', String(example.height))
+      .replaceAll('__DURATION__', String(example.duration)).replace('__RECIPE__', () => JSON.stringify(example.recipe))
+      .replace('__TONE__', JSON.stringify(example.tone)).replace('__PHOTOS__', () => JSON.stringify(example.photos)));
+  }
+}
 await build({entryPoints: [path.join(source, 'lib/compiler/plan.cjs')], outfile: path.join(output, 'compiler.mjs'), bundle: true, format: 'esm', platform: 'browser', target: 'es2022'});
 fs.writeFileSync(path.join(generated, 'catalog.json'), JSON.stringify(catalog, null, 2)+'\n');
 fs.writeFileSync(path.join(generated, 'settings.json'), JSON.stringify(settings, null, 2)+'\n');

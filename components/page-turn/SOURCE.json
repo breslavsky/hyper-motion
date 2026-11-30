@@ -1,0 +1,4 @@
+{
+  "note": "Original Motion Fab component, written from scratch: a sheet whose every point has a tangent angle (the free edge and the leading corner ahead of the spine, each on a smoother step), laid out row by row in steps of one length so it never stretches; drawn with plain WebGL 2, lit as a ratio to the sheet lying flat, its shadow projected on the page under it and blurred. No third-party code, assets or text. Open page-flip projects were looked at as running demos only (turngl, MIT; none of its source was read or used): they roll the sheet on a cylinder, which this component does not do.",
+  "sources": []
+}

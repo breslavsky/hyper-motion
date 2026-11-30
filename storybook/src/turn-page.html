@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=__W__, height=__H__">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:__W__px;height:__H__px;overflow:hidden;background:#14100d}
+#root{position:relative;width:__W__px;height:__H__px;overflow:hidden;background:#14100d}#turn{position:absolute;inset:0}
+</style><script src="lib/vendor/gsap/gsap.min.js"></script></head><body>
+<div id="root" data-composition-id="main" data-width="__W__" data-height="__H__" data-duration="__DURATION__" data-fps="30">
+ <div id="turn" data-page-turn></div>
+</div>
+<script>(function(){
+const recipe=__RECIPE__,tone=__TONE__,photos=__PHOTOS__;
+// An album page painted around a photo: its ground, the print with a rim, and a line under it.
+const TONES={album:{ground:['#4a372b','#33251d','#211813'],ink:'#f4ead8',rim:'#f6efe2'},linen:{ground:['#f3eadb','#e6d8c2','#d3c1a6'],ink:'#4b3a2c',rim:'#fffdf8'}};
+const picture=src=>new Promise((done,fail)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>done(image);image.onerror=()=>fail(new Error('Page Turn could not load '+src));image.src=src;});
+const paint=(image,line)=>(c,w,h)=>{
+  const t=TONES[tone],u=Math.min(w,h)/1080,tall=h>w,rim=Math.round(19*u);
+  c.save();c.translate(w*.5,h*.42);c.scale(w*1.2,h*.9);
+  const ground=c.createRadialGradient(0,0,0,0,0,1);t.ground.forEach((colour,i)=>ground.addColorStop([0,.55,1][i],colour));
+  c.fillStyle=ground;c.fillRect(-2,-2,4,4);c.restore();
+  // The photo whole, as large as the page has room for above its line.
+  const k=Math.min((w*(tall?.86:.82)-2*rim)/image.naturalWidth,(h*(tall?.66:.76)-2*rim)/image.naturalHeight);
+  const pw=Math.round(image.naturalWidth*k),ph=Math.round(image.naturalHeight*k),x=Math.round((w-pw)/2),y=Math.round((h-ph)/2-h*(tall?.035:.06));
+  c.fillStyle=t.rim;
+  for(const [fall,blur,dark] of [[6,16,.32],[26,60,.34]]){c.shadowColor='rgba(0,0,0,'+dark+')';c.shadowOffsetY=fall*u;c.shadowBlur=blur*u;c.fillRect(x-rim,y-rim,pw+2*rim,ph+2*rim);}
+  c.shadowColor='transparent';c.shadowBlur=0;c.shadowOffsetY=0;
+  c.drawImage(image,x,y,pw,ph);
+  c.fillStyle=t.ink;c.textAlign='center';c.textBaseline='alphabetic';c.font='600 '+Math.round(72*u)+'px Caveat, cursive';
+  c.fillText(line,w/2,y+ph+rim+Math.round((tall?92:78)*u));
+};
+const ready=Promise.all([import('./turn/turn.mjs'),document.fonts.load('600 72px Caveat'),...photos.map(photo=>picture(photo.src))]).then(([{mountTurn},,...images])=>{
+  const pages=images.map((image,index)=>paint(image,photos[index].line));
+  const timeline=window.gsap.timeline({paused:true});
+  const turn=mountTurn(document.getElementById('turn'),{width:__W__,height:__H__,duration:__DURATION__,...recipe,under:pages[0],
+    turns:recipe.turns.map((each,index)=>({...each,front:pages[index],under:pages[index+1]}))});
+  turn.attach(timeline,0);
+  window.__turn=turn;window.__timelines=window.__timelines||{};window.__timelines.main=timeline;
+  return turn.ready;
+});
+window.__hf??={};window.__hf.buildReady??={};window.__hf.buildReady.turn=ready;})();</script><script src="hyperframe.runtime.iife.js"></script></body></html>
