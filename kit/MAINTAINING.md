@@ -119,5 +119,3 @@ when the scene is built and the compositing of its turned, shadowed tiles.
 - `skills/music-sync` has no `--longest` in its `lay` (no place longer than so
   many seconds, quiet ones too): a film whose shots are limited in length
   needs it.
-- `components/music-sync/nobody.m4a` on the public CDN is used by nothing (the
-  example plays `nobody.mp3`). To be deleted when the owner says so.
