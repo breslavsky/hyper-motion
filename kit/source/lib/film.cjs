@@ -1237,7 +1237,7 @@ if (require.main === module) {
 		if (lines.length) console.log(`The voice-over: ${lines.length} line${lines.length > 1 ? "s" : ""}, each said where its scene begins, the last heard to ${(lines.at(-1).at + lines.at(-1).seconds).toFixed(1)} s of ${plan.duration.toFixed(1)} s. Now run harness audio source/music.py: it lays every take and lets the music give way.`);
 		console.log(`Review against the request (resolved recipe, not a visual inspection):\n${JSON.stringify(review(film, plan))}`);
 		// Said because the render's own message names only a missing source, not what to do about it.
-		if (!silent && !fs.existsSync(path.join(SOURCE, "assets", "music.m4a"))) console.log("The page plays assets/music.m4a and there is no such file, so a render will refuse it. Mix one from the cues of `node lib/film.cjs plan`, or build the film without sound: `node lib/film.cjs fit --silent`.");
+		if (!silent && !fs.existsSync(path.join(SOURCE, "assets", "music.m4a"))) console.log("The page plays assets/music.m4a and there is no such file yet: the kit's soundtrack script, music.py, writes it, and a render refuses a film without it. A film with no sound is built by `node lib/film.cjs fit --silent`.");
 	} else {
 		console.error("usage: node lib/film.cjs fit [--silent] | plan | check | review | book [film.json], or palette <picture>");
 		process.exit(2);

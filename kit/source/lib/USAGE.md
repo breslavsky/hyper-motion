@@ -1,9 +1,9 @@
 # The kit: a whole film, or one scene in a film of your own
 
 This folder is the whole kit: the scenes of Pure Kinetic (liquid glass panels,
-kinetic type, charts, a 3D phone and the rest), their compiler and their
-fonts. Nothing else of the Pure Kinetic template is needed, and nothing is
-installed from the network. It is used in one of two ways:
+kinetic type, charts, a 3D phone and the rest), their compiler, their fonts
+and the script that writes a film's soundtrack. Nothing else of the Pure
+Kinetic template is needed. It is used in one of two ways:
 
 - **A film that does not exist yet** is written as data, `film.json`, and the
   kit builds all of it: every scene, the looks, the lengths, the transitions.
@@ -32,7 +32,8 @@ beside it:
 ```
 
 ```sh
-node lib/film.cjs fit --silent                       # check film.json, then write index.html and compositions/
+node lib/film.cjs fit                                # check film.json, then write index.html and compositions/
+python3 lib/music.py                                 # the soundtrack, assets/music.m4a
 npx --yes hyperframes@0.9.19 render . -o film.mp4    # the video
 ```
 
@@ -46,9 +47,18 @@ with its fields, its limits and what it is for. `node lib/scene.cjs --list`
 prints the scene types by family, and `--list <type>` one of them with a
 recipe that works.
 
-The kit mixes no sound: `--silent` builds the page with no soundtrack, and
-`node lib/film.cjs plan` prints the film's tempo and sound cues for a mixer
-of your own (GUIDE.md, "Sound").
+`music.py` lays the look's track under the picture and a sound on every
+action of it (a tick as a part lands, a whoosh into a scene, a hit on the end
+card), every time taken from the film itself; run it again after every
+change to `film.json`. It needs Python 3.10 or newer with `numpy`, `scipy`,
+`soundfile` and `pyloudnorm`, and `ffmpeg`. Its sounds are the kit's open
+ones (`lib/sounds/catalog.json`, all CC0), fetched from our CDN the first
+time each is used and kept in `~/.cache/hyper-motion/sounds`. The mixer it is
+written with, `lib/soundtrack.py`, is yours to use for a soundtrack of your
+own; `node lib/film.cjs plan` prints the film's tempo and sound cues.
+
+Where Python cannot be had, `node lib/film.cjs fit --silent` builds the page
+with no soundtrack.
 
 ## One scene in a film of your own
 

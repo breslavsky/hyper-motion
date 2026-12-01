@@ -579,26 +579,31 @@ from the film's folder.
 2. Build it:
 
    ```sh
-   node lib/film.cjs fit --silent
+   node lib/film.cjs fit && python3 lib/music.py
    ```
 
-   It checks the film and says what is wrong in words: the scene, the field
+   `fit` checks the film and says what is wrong in words: the scene, the field
    and the limit it broke. Correct `film.json` and run it again. A film that
    passes is written as `index.html` and `compositions/`, a HyperFrames
    project; never edit what it wrote, change `film.json` and build again.
    The last line it prints is the film as built (each scene with its start,
    its length, its colours and its words): hold it against the request.
+   `music.py` then writes the film's soundtrack, `assets/music.m4a`: the
+   look's track and a sound on every action of the picture, in step with it.
+   Run both again after every change to `film.json`.
 3. Render it with HyperFrames (the kit is tested with 0.9.19):
 
    ```sh
    npx --yes hyperframes@0.9.19 render . -o film.mp4
    ```
 
-**Sound.** The kit mixes no sound of its own, so `fit --silent` builds a page
-with no soundtrack. `node lib/film.cjs plan` prints the film's length, its
-tempo and every sound cue of its scenes (kind, time, strength) as JSON, for a
-mixer of your own; a soundtrack mixed to `assets/music.m4a` is played by a
-page built with `node lib/film.cjs fit`, without `--silent`.
+**Sound.** `lib/music.py` needs Python 3.10 or newer with `numpy`, `scipy`,
+`soundfile` and `pyloudnorm` (`python3 -m pip install numpy scipy soundfile
+pyloudnorm`) and `ffmpeg`; its sounds come from the kit's CDN the first time
+each is used. Never write a sound script of your own and never mix a track by
+hand. Only where Python cannot be had: `node lib/film.cjs fit --silent`
+builds the page with no soundtrack (without the flag a render refuses a film
+whose `assets/music.m4a` is missing).
 
 '''
 
@@ -612,9 +617,10 @@ STANDALONE_WORDS = (
     ("(the page picture of `screenshot_page`, or\nuploads)", "(a screenshot of the product, or other pictures of\nthe user's)"),
     ("Use `fit` to check the recipe and rebuild the audio\n  after an edit.", "Use `fit` to check the recipe after an edit."),
 )
-STANDALONE_MUSIC = '''- `music`: `{ "bpm": 120 }` sets the film's tempo, and so how long a beat is;
-  leave it out for the look's own tempo (the table below). The kit lays no
-  track under the picture here (see "Sound" above).
+STANDALONE_MUSIC = '''- `music`: leave it out and the look's own track and tempo play. To change
+  it: `{ "track": "pulse" | "bounce" | "drive" | "air" | "space" | "none", "bpm": 120 }`.
+  The sounds of the picture (taps, whooshes, hits) are the look's own kit; for
+  other sounds add `"kit": "soft" | "punch" | "tech" | "play" | "cinema"`.
 '''
 STANDALONE_PICTURES = '''- Pictures (`image`, `images`) and videos are only the user's own files, as
   paths from the film's folder. With no picture, use scenes that need none
@@ -630,7 +636,7 @@ def _between(text: str, start: str, end: str) -> str:
 
 def standalone() -> str:
     """The guide of a film made with the kit alone, outside Motion Fab (source/lib/GUIDE.md): the
-    same parts as AGENTS.md, without its commands, its tools and its sound."""
+    same parts as AGENTS.md, without its commands and its tools, its sound by the kit's own script."""
     full = guide()
     body = _between(full, "### Keep the request intact", "### The whole job") + _between(full, "### film.json", "### Changes the user asks for")
     for old, new in STANDALONE_WORDS:

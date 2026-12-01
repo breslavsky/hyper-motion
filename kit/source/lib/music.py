@@ -1,12 +1,17 @@
-"""The film's soundtrack, written from source/film.json: the track of its look (or the one
+"""The film's soundtrack, written from film.json: the track of its look (or the one
 `music.track` names) at the film's tempo, as long as the film, and a sound on every cue of the
 plan: a tick as a part lands, a click of the cursor, a whoosh into a scene, a hit on a slam and on
 the end card, a riser into it. The sounds are the kit's of the film's look (`lib/sounds.json`:
 soft, punch, tech, play, cinema; `music.kit` names another), library sounds mixed into the
-track. In step with the picture because every time is the plan's own (`node lib/film.cjs plan`). After a change to film.json run it again:
-harness audio source/music.py
+track. In step with the picture because every time is the plan's own (`node lib/film.cjs plan`).
+After a change to film.json run it again, in the film's folder, and then `fit` as before:
 
-    PYTHONPATH=core/sound HARNESS_SOUNDS=sounds uv run python kit/source/music.py
+    python lib/music.py            # writes assets/music.m4a (numpy, scipy, soundfile, pyloudnorm; ffmpeg)
+
+The mixer is this folder's soundtrack.py. In a Motion Fab project the same script is the
+project's `source/music.py`, run with `harness audio source/music.py` on Motion Fab's sound
+library. Anywhere else the sounds that are not ours to hand out are played by the kit's open
+sounds (`open` of lib/sounds.json, lib/sounds/catalog.json: CC0, fetched from our CDN once).
 
 Tracks: `pulse` four on the floor with bright chords, `bounce` half-time with an 808, `drive`
 fast with an arpeggio, `air` calm plucks, `space` a drone with a ticking clock, `none` the sounds
@@ -18,17 +23,22 @@ tool made) plays that instead, from the beat its plan starts on. A film with a v
 import hashlib
 import json
 import math
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
-from soundtrack import Track, sound, synth
+from soundtrack import Track, sound, sounds, synth
 
-HERE = Path(__file__).resolve().parent
+# The film's folder: this file is the kit's (lib/music.py) or a copy beside the kit (music.py).
+HERE = Path(os.path.abspath(__file__)).parent
+HERE = HERE.parent if HERE.name == "lib" else HERE
 OUT = HERE / "assets" / "music.m4a"
-plan = json.loads(subprocess.run(
-    ["node", str(HERE / "lib" / "film.cjs"), "plan", str(HERE / "film.json")], capture_output=True, text=True, check=True,
-).stdout)
+asked = subprocess.run(["node", str(HERE / "lib" / "film.cjs"), "plan", str(HERE / "film.json")], capture_output=True, text=True)
+if asked.returncode:
+    sys.exit(asked.stderr.strip() or asked.stdout.strip() or "the film's plan could not be read: run `node lib/film.cjs` to see why")
+plan = json.loads(asked.stdout)
 
 seconds = plan["duration"]
 bpm = plan["bpm"]
@@ -101,7 +111,11 @@ BEDS = {"pulse": pulse, "bounce": bounce, "drive": drive, "air": air, "space": s
 # The sounds of the picture: the kit of the film's look (lib/sounds.json), for each kind of cue
 # the library sounds that play it, taken in turn. A kind a kit leaves out is synthesized, and one
 # whose list is empty is silent.
-KITS = json.loads((HERE / "lib" / "sounds.json").read_text(encoding="utf-8"))["kits"]
+SOUNDS = json.loads((HERE / "lib" / "sounds.json").read_text(encoding="utf-8"))
+KITS = SOUNDS["kits"]
+# A sound the library at hand does not have (outside Motion Fab) is played by its open one.
+HAVE = {s["id"] for s in sounds()}
+OPEN = SOUNDS.get("open", {})
 SYNTH = {
     "hit": lambda i, strength: (synth.boom(tone=52, seconds=0.7, noise=0.25), -8, "start"),
     "whoosh": lambda i, strength: (synth.whoosh(0.45 if strength < 1.15 else 0.7, seed=i + 1), -12, "peak"),
@@ -131,8 +145,13 @@ def played(kind: str, i: int, strength: float, kit: str | None = None):
     key = f"{kit}:{kind}"
     take = takes[-1] if kind == "whoosh" and strength >= 1.15 else takes[turn.get(key, 0) % len(takes)]
     turn[key] = turn.get(key, 0) + 1
+    if take["id"] not in HAVE:
+        if OPEN.get(take["id"]) is None:
+            return SYNTH[kind](i, strength) if kind in SYNTH else None
+        take = {**take, "id": OPEN[take["id"]]}
     audio = sound(take["id"], lufs=take["lufs"], semitones=take.get("semitones", 0), trim=take.get("trim"))
-    return (faded(audio) if take.get("trim") else audio), 0, "cue"
+    cut = take.get("trim") and audio.shape[-1] >= int(take["trim"] * 48000)
+    return (faded(audio) if cut else audio), 0, "cue"
 
 
 track = Track(seconds=seconds, bpm=bpm)

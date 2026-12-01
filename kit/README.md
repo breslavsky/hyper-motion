@@ -4,13 +4,14 @@ A film is written as data and compiled into native HyperFrames compositions.
 You write `source/film.json`; the kit lays every scene out, measures its text
 so nothing overflows, and writes the page HyperFrames renders.
 
-## A film in three commands
+## A film in four commands
 
 Node 22.12 or newer. From this folder:
 
 ```bash
 pnpm install --frozen-lockfile                              # the pinned HyperFrames (0.9.19)
 (cd source && node lib/film.cjs fit)                        # check film.json, then write index.html and compositions/
+(cd source && python3 lib/music.py)                         # the soundtrack, assets/music.m4a (see "Sound")
 node_modules/.bin/hyperframes render source -o film.mp4     # the video
 ```
 
@@ -61,10 +62,30 @@ node source/lib/scene.cjs recipe.json            # writes the composition, print
 
 `source/lib` is the whole kit and needs nothing outside itself. Copy it into
 your project's folder as `lib`, beside your `film.json`, and run `node
-lib/film.cjs fit --silent` there: `--silent` builds the page with no
-soundtrack, since nothing in the kit mixes one (without it the page plays
-`assets/music.m4a`, and a render refuses a file that is not there). Pictures
-and videos a film names are paths inside that folder.
+lib/film.cjs fit` and `python3 lib/music.py` there. Pictures and videos a
+film names are paths inside that folder.
+
+## Sound
+
+`lib/music.py` writes a film's soundtrack from the film itself: the track of
+its look at the film's tempo, and a sound on every action of the picture, at
+the times the kit's own plan gives. It is written with `lib/soundtrack.py`, a
+mixer on a beat grid (synthesized drums and effects, library sounds placed by
+their sync point, buses, ducking, loudness), which needs Python 3.10 or newer
+with `numpy`, `scipy`, `soundfile` and `pyloudnorm`
+(`requirements-dev.txt` pins them) and `ffmpeg`.
+
+The sounds are the kit's open ones, `lib/sounds/catalog.json`: 21 CC0 sounds
+of Kenney's packs and Sonic Pi's samples, each measured (its sync point, its
+loudness). The files are not in the repository; the mixer fetches each from
+our CDN the first time it is used and keeps it in
+`~/.cache/hyper-motion/sounds`. In Motion Fab the same kits play a designed
+pack that is not ours to hand out, so a film sounds simpler here; `open` of
+`lib/sounds.json` names the open sound in place of each.
+
+`node lib/film.cjs fit --silent` builds the page with no soundtrack, for a
+machine with no Python (without the flag the page plays `assets/music.m4a`,
+and a render refuses a file that is not there).
 
 Two files travel with the folder for the agent that works there:
 `lib/USAGE.md`, which says how to build a whole film and how to put one
@@ -80,10 +101,8 @@ scene type.
   (`harness ...`) are that product's. `source/lib/GUIDE.md` is the same
   guide for a film outside it, with none of them; both are written by
   `tools/kinetic/guide.py`.
-- `source/music.py` writes the demo's soundtrack with Motion Fab's sound
-  library and does not run without it. The kit itself says when each sound
-  belongs: `node lib/film.cjs plan` prints the film's length, tempo and sound
-  cues as JSON, and any mixer can use them.
+- `node lib/film.cjs plan` prints the film's length, tempo and sound cues as
+  JSON, for a mixer of your own.
 - `tools/` holds the tests and acceptances (`tools/README.md`).
 - `MAINTAINING.md` is for whoever adds or changes a scene here: one factory a
   component, the Glass rules, a card for every scene. A film's writer never
