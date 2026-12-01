@@ -200,7 +200,10 @@ def test_the_guide_of_a_film_that_stands_alone_is_what_its_builder_writes():
     written = (SOURCE / "lib" / "GUIDE.md").read_text(encoding="utf-8")
     assert written == module.standalone(), "run tools/kinetic/guide.py"
     assert not module.NOT_STANDALONE.search(written.split("### Keep the request intact", 1)[1])
-    listed = lambda text: set(re.findall(r"^- ([a-z0-9-]+) \{", text, flags=re.M))
+
+    def listed(text: str) -> set[str]:
+        return set(re.findall(r"^- ([a-z0-9-]+) \{", text, flags=re.M))
+
     assert listed(written) == listed((TEMPLATE / "AGENTS.md").read_text(encoding="utf-8"))
 
 
@@ -212,7 +215,9 @@ def test_a_whole_film_is_built_and_rendered_ready_in_a_folder_with_the_kit_alone
     shutil.copytree(SOURCE / "lib", film / "lib", symlinks=False)
     usage = (SOURCE / "lib" / "USAGE.md").read_text(encoding="utf-8")
     (film / "film.json").write_text(re.search(r"```json\n(\{ \"aspect\".*?)\n```", usage, flags=re.S).group(1), encoding="utf-8")
-    fit = lambda *args: subprocess.run(["node", "lib/film.cjs", "fit", *args], cwd=film, capture_output=True, text=True, timeout=120)
+
+    def fit(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["node", "lib/film.cjs", "fit", *args], cwd=film, capture_output=True, text=True, timeout=120)
 
     silent = fit("--silent")
     assert silent.returncode == 0, silent.stderr[-600:]
