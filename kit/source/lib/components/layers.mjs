@@ -1,6 +1,6 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
 export function createLayers({ maths, dom, moves }) {
-const { clamp, cubicInOut, quartOut, hash, lum, alpha } = maths;
+const { clamp, hash, lum, alpha } = maths;
 	const { el, set } = dom;
 	const { frac } = moves;
 
@@ -13,7 +13,6 @@ const { clamp, cubicInOut, quartOut, hash, lum, alpha } = maths;
 		const { W, H, S, plan } = film;
 		const canvasLayer = (parent, z) => moves.canvasLayer(parent, z, W, H);
 		const beatKick = (t, k = 8) => moves.beatKick(t, k, plan.beat);
-		const spring = (t, freq, damp) => maths.spring(t, freq, damp, film.M);
 
 		/** Particle field: stars warping toward the lens, embers rising, dust motes, a confetti burst,
 		 *  soft bokeh, or chrome glints. Brightens on every beat. */
@@ -178,180 +177,7 @@ const { clamp, cubicInOut, quartOut, hash, lum, alpha } = maths;
 			};
 		};
 
-		/** Synthwave floor: a perspective grid rolling toward the camera, pulsing on the beat. */
-		const gridFloor = (root, ps) => {
-			const pal = plan.palette;
-			const hz = H * (H > W ? 0.66 : 0.6);
-			// Horizon glow above, a dark ground below; the grid draws over it.
-			const sky = el("div", "deco", root);
-			set(sky, { background: `linear-gradient(180deg, transparent ${((hz / H) * 100 - 22).toFixed(1)}%, ${alpha(pal.electric, 0.3)} ${((hz / H) * 100 - 3).toFixed(1)}%, ${alpha(pal.coral, 0.55)} ${((hz / H) * 100).toFixed(1)}%, ${alpha(pal.ink, 0.9)} ${((hz / H) * 100 + 0.4).toFixed(1)}%, ${alpha(pal.ink, 0.6)} 100%)` });
-			const { g, clear } = canvasLayer(root);
-			return (l) => {
-				const t = ps.start + l;
-				const kick = beatKick(t, 6);
-				clear();
-				const lines = (pass) => {
-					g.lineWidth = (pass ? 2 : 9) * S;
-					g.globalAlpha = pass ? 0.9 : 0.16 + 0.12 * kick;
-					// Horizontals: depth 1 at the bottom edge, converging on the horizon.
-					g.strokeStyle = pal.coral;
-					const scroll = frac(t * 0.9);
-					for (let j = 0; j < 22; j++) {
-						const z = 1 + j - scroll;
-						if (z <= 0.2) continue;
-						const y = hz + (H - hz) * (0.8 / z);
-						g.globalAlpha = (pass ? 0.9 : 0.2) * clamp(1.2 - z / 16);
-						g.beginPath();
-						g.moveTo(0, y);
-						g.lineTo(W, y);
-						g.stroke();
-					}
-					// Verticals fanning out from the vanishing point.
-					g.strokeStyle = pal.lime;
-					g.globalAlpha = pass ? 0.75 : 0.18;
-					const sp = W * 0.11;
-					for (let k = -14; k <= 14; k++) {
-						g.beginPath();
-						g.moveTo(W / 2 + k * sp * 0.04, hz);
-						g.lineTo(W / 2 + k * sp * 1.9, H);
-						g.stroke();
-					}
-				};
-				lines(0);
-				lines(1);
-				g.globalAlpha = 1;
-			};
-		};
-
-		/** Maths-explainer axes: a faint grid and two axes drawing themselves on, then a curve. */
-		const axesPlane = (root, ps, bgHex) => {
-			const pal = plan.palette;
-			const ink = lum(bgHex) < 0.35 ? "#ffffff" : pal.ink;
-			const ns = "http://www.w3.org/2000/svg";
-			const svg = document.createElementNS(ns, "svg");
-			svg.setAttribute("class", "deco");
-			svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-			svg.setAttribute("width", String(W));
-			svg.setAttribute("height", String(H));
-			root.appendChild(svg);
-			const ox = W * (ps.index % 2 ? 0.86 : 0.12);
-			const oy = H * 0.84;
-			const cell = 80 * S;
-			const path = (d, stroke, w, op) => {
-				const p = document.createElementNS(ns, "path");
-				p.setAttribute("d", d);
-				p.setAttribute("fill", "none");
-				p.setAttribute("stroke", stroke);
-				p.setAttribute("stroke-width", String(w));
-				p.setAttribute("stroke-linecap", "round");
-				p.setAttribute("opacity", String(op));
-				svg.appendChild(p);
-				const len = p.getTotalLength?.() || W * 2;
-				p.setAttribute("stroke-dasharray", String(len));
-				p.setAttribute("stroke-dashoffset", String(len));
-				return { p, len };
-			};
-			let grid = "";
-			for (let x = ox % cell; x < W; x += cell) grid += `M${x.toFixed(1)} 0V${H}`;
-			for (let y = oy % cell; y < H; y += cell) grid += `M0 ${y.toFixed(1)}H${W}`;
-			const gridP = document.createElementNS(ns, "path");
-			gridP.setAttribute("d", grid);
-			gridP.setAttribute("stroke", pal.electric);
-			gridP.setAttribute("stroke-width", String(1.2 * S));
-			gridP.setAttribute("opacity", "0");
-			svg.appendChild(gridP);
-			const dir = ps.index % 2 ? -1 : 1;
-			const xAxis = path(`M${ox - dir * cell} ${oy}H${dir > 0 ? W - cell * 0.5 : cell * 0.5}`, ink, 3 * S, 0.55);
-			const yAxis = path(`M${ox} ${oy + cell}V${cell * 0.8}`, ink, 3 * S, 0.55);
-			let ticks = "";
-			for (let k = 1; k * cell < W; k++) ticks += `M${ox + dir * k * cell} ${oy - 8 * S}v${16 * S}`;
-			for (let k = 1; oy - k * cell > cell; k++) ticks += `M${ox - 8 * S} ${oy - k * cell}h${16 * S}`;
-			const tickP = path(ticks, ink, 2 * S, 0.4);
-			// A logistic curve climbing from the origin, the shape of growth.
-			let curve = "";
-			const span = (dir > 0 ? W - ox : ox) - cell;
-			for (let i = 0; i <= 60; i++) {
-				const u = i / 60;
-				const y = oy - (oy - cell * 1.6) / (1 + Math.exp(-(u - 0.55) * 9));
-				curve += `${i ? "L" : "M"}${(ox + dir * u * span).toFixed(1)} ${y.toFixed(1)}`;
-			}
-			const curveP = path(curve, pal.butter, 5 * S, 0.5);
-			return (l) => {
-				const a = cubicInOut(clamp(l / 0.9));
-				gridP.setAttribute("opacity", (0.16 * clamp(l / 0.6)).toFixed(3));
-				xAxis.p.setAttribute("stroke-dashoffset", (xAxis.len * (1 - a)).toFixed(1));
-				yAxis.p.setAttribute("stroke-dashoffset", (yAxis.len * (1 - a)).toFixed(1));
-				tickP.p.setAttribute("stroke-dashoffset", (tickP.len * (1 - cubicInOut(clamp((l - 0.4) / 0.8)))).toFixed(1));
-				curveP.p.setAttribute("stroke-dashoffset", (curveP.len * (1 - cubicInOut(clamp((l - 0.7) / 2.2)))).toFixed(1));
-			};
-		};
-
-		/** Playful vector shapes popping in around the frame edges with springs, then floating. */
-		const SHAPE_SPOTS = [[0.08, 0.16], [0.9, 0.13], [0.12, 0.84], [0.88, 0.82], [0.5, 0.07], [0.04, 0.5], [0.96, 0.48], [0.62, 0.93], [0.3, 0.06], [0.35, 0.94]];
-		const popShapes = (root, ps, bgHex) => {
-			const pal = plan.palette;
-			const cols = [pal.coral, pal.electric, pal.butter, pal.lime, pal.lilac, pal.peach, pal.ink].filter((c) => c && contrastHex(c, bgHex) > 1.35);
-			const ns = "http://www.w3.org/2000/svg";
-			const svg = document.createElementNS(ns, "svg");
-			svg.setAttribute("class", "deco");
-			svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-			svg.setAttribute("width", String(W));
-			svg.setAttribute("height", String(H));
-			svg.style.overflow = "visible";
-			root.appendChild(svg);
-			const kinds = ["ring", "squiggle", "star", "pill", "dot", "plus", "tri", "half"];
-			const spots = SHAPE_SPOTS.map((s, i) => ({ s, k: hash(i * 3.3 + ps.index * 7.9) })).sort((a, b) => a.k - b.k).slice(0, 6);
-			const shapes = spots.map(({ s }, i) => {
-				const kind = kinds[Math.floor(hash(i * 5.1 + ps.index * 2.3) * kinds.length)];
-				const col = cols[(i + ps.index) % Math.max(1, cols.length)] ?? pal.ink;
-				const r = (44 + hash(i * 9.7 + ps.index) * 46) * S;
-				const gEl = document.createElementNS(ns, "g");
-				svg.appendChild(gEl);
-				const add = (tag, attrs) => {
-					const n = document.createElementNS(ns, tag);
-					for (const k in attrs) n.setAttribute(k, String(attrs[k]));
-					gEl.appendChild(n);
-					return n;
-				};
-				let dash = null;
-				if (kind === "ring") add("circle", { r: r * 0.8, fill: "none", stroke: col, "stroke-width": r * 0.28 });
-				else if (kind === "dot") add("circle", { r: r * 0.7, fill: col });
-				else if (kind === "pill") add("rect", { x: -r * 1.1, y: -r * 0.42, width: r * 2.2, height: r * 0.84, rx: r * 0.42, fill: col });
-				else if (kind === "plus") add("path", { d: `M${-r} 0H${r}M0 ${-r}V${r}`, stroke: col, "stroke-width": r * 0.38, "stroke-linecap": "round" });
-				else if (kind === "tri") add("path", { d: `M0 ${-r}L${r * 0.95} ${r * 0.7}L${-r * 0.95} ${r * 0.7}Z`, fill: col, "stroke-linejoin": "round", stroke: col, "stroke-width": r * 0.2 });
-				else if (kind === "half") add("path", { d: `M${-r} ${r * 0.3}A${r} ${r} 0 0 1 ${r} ${r * 0.3}Z`, fill: col });
-				else if (kind === "star") {
-					const pts = Array.from({ length: 10 }, (_, k) => {
-						const a = (k * Math.PI) / 5 - Math.PI / 2;
-						const rr = k % 2 ? r * 0.45 : r;
-						return `${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)}`;
-					});
-					add("path", { d: `M${pts.join("L")}Z`, fill: col, stroke: col, "stroke-width": r * 0.12, "stroke-linejoin": "round" });
-				} else {
-					let d = `M${-r * 1.4} 0`;
-					for (let k = 0; k < 4; k++) d += `q${r * 0.35} ${k % 2 ? r * 0.7 : -r * 0.7} ${r * 0.7} 0`;
-					dash = add("path", { d, fill: "none", stroke: col, "stroke-width": r * 0.26, "stroke-linecap": "round" });
-					const len = dash.getTotalLength?.() || r * 6;
-					dash.setAttribute("stroke-dasharray", String(len));
-					dash.__len = len;
-				}
-				return { gEl, x: s[0] * W, y: s[1] * H, at: 0.1 + i * 0.08, rot0: (hash(i * 1.9 + ps.index) - 0.5) * 60, spin: (hash(i * 6.1) - 0.5) * 40, dash, ph: hash(i * 2.9) * 6 };
-			});
-			return (l) => {
-				for (const k of shapes) {
-					const sc = Math.max(0, spring(l - k.at, 2.4, 0.38));
-					const fy = Math.sin(l * 1.6 + k.ph) * 10 * S;
-					k.gEl.setAttribute("transform", `translate(${(k.x).toFixed(1)} ${(k.y + fy).toFixed(1)}) rotate(${(k.rot0 + l * k.spin + (1 - sc) * -90).toFixed(2)}) scale(${sc.toFixed(4)})`);
-					if (k.dash) k.dash.setAttribute("stroke-dashoffset", (k.dash.__len * (1 - quartOut(clamp((l - k.at) / 0.7)))).toFixed(1));
-				}
-			};
-		};
-		const contrastHex = (a, b) => {
-			const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-			return (x + 0.05) / (y + 0.05);
-		};
-
-		return { particleField, gridFloor, axesPlane, popShapes, contrastHex };
+		return { particleField };
 	};
 
 

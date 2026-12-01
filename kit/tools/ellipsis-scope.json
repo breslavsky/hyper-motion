@@ -44,23 +44,6 @@
         ],
         "reason": "Metric values, prose and artwork are meaningful content or nontext shapes; they do not inherit compact-label truncation."
       }
-    },
-    "hud": {
-      "file": "source/lib/components/decor.mjs",
-      "scope": "all catalog types when look.deco.hud is enabled",
-      "condition": "The look enables HUD decoration and the scene does not suppress it with plain:true.",
-      "singleLine": [
-        "brand.name (uppercase HUD brand label)"
-      ],
-      "preserved": {
-        "fields": [
-          "sequence number",
-          "timecode",
-          "coordinates",
-          "signal percentage"
-        ],
-        "reason": "Numeric telemetry and sequence identifiers remain complete; the brand leaf flexes within the remaining bounded row."
-      }
     }
   },
   "components": [
@@ -882,7 +865,7 @@
       "singleLine": [],
       "inherits": [],
       "preserved": {
-        "reason": "Word-led montage display copy. Shot layers contain supplied images or generated gradient plates, not mockUI. Conditional HUD brand text is covered by the global HUD helper."
+        "reason": "Word-led montage display copy. Shot layers contain supplied images or generated gradient plates, not mockUI."
       }
     },
     {

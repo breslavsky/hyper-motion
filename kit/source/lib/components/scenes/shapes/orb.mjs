@@ -16,7 +16,7 @@ export const factory = ({ p, cam, fg, accent, palette, bg, K }) => {
 	const ocy = H * (vertical ? 0.42 : 0.42);
 	// Sci-fi: not a soft gradient ball but a star, a hot core in the warm colours with a dark limb
 	// and thin metal rings turning round it.
-	const star = !!K.plan?.look?.deco?.hud;
+	const star = !!K.plan?.look?.deco?.fog;
 	const cols = star
 		? [palette.lime ?? accent, palette.peach ?? "#ff7a2f", palette.butter ?? "#ffd59a", palette.coral ?? "#ff5a2a", palette.lime ?? accent, "#fff3dc"]
 		: [accent, palette.sky ?? "#7cc6ff", palette.lilac ?? "#c9b6ff", palette.butter ?? "#ffe27a", palette.coral ?? "#ff8a73", palette.lime ?? "#c6f36b"];

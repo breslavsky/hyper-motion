@@ -28,7 +28,4 @@ test('ellipsis scope accounts for the complete catalog, inherited labels and jus
   assert.ok(mock.singleLine.length&&mock.singleLine.every(text)&&text(mock.preserved.reason));
   assert.ok(mock.callers.includes('between')&&mock.callers.includes('knockout'));
   assert.ok(!mock.callers.includes('montage'),'Montage gradient/photo plates do not invoke mockUI');
-  const hud=scope.sharedHelpers.hud;
-  assert.ok(text(hud.scope)&&text(hud.condition)&&hud.singleLine.length&&text(hud.preserved.reason));
-  assert.ok(!names.includes('hud'),'Conditional global chrome is not an extra public scene type');
 });

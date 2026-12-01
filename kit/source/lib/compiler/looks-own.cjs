@@ -578,8 +578,7 @@ module.exports = {
     "typeScale": 0.7,
     "deco": {
       "grain": 0,
-      "aurora": true,
-      "crosshair": true
+      "aurora": true
     },
     "track": "air",
     "bpm": 110
@@ -587,7 +586,7 @@ module.exports = {
   "candy": {
     "id": "candy",
     "name": "Candy",
-    "hint": "Pink, yellow and sky blue: playful shapes and bouncy round type",
+    "hint": "Pink, yellow and sky blue: confetti and bouncy round type",
     "palette": {
       "paper": "#fff5fb",
       "ink": "#2b1038",
@@ -636,7 +635,6 @@ module.exports = {
     },
     "deco": {
       "grain": 0.04,
-      "shapes": true,
       "particles": "confetti"
     },
     "track": "bounce",

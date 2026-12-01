@@ -389,17 +389,17 @@ reason each), never longer ones.
 | `onetake` | One continuous camera move: scenes slide into each other, never a cut | pulse, 118 |
 | `collage` | Paper cut-outs and halftone print, taped together on kraft paper | drive, 124 |
 | `sketch` | Hand-drawn: ink outlines that boil like a cartoon, serif type | air, 112 |
-| `neon` | Synthwave night: hot pink and cyan glow, a 3D grid floor, stars | drive, 124 |
+| `neon` | Synthwave night: hot pink and cyan glow, stars | drive, 124 |
 | `cinema` | Film trailer: letterbox, teal and amber grade, light leaks, serif type | air, 96 |
-| `explainer` | Maths-video look: dark slate, chalk type that writes itself, axes that draw on | air, 108 |
+| `explainer` | Maths-video look: dark slate, chalk type that writes itself | air, 108 |
 | `chrome` | Y3K liquid metal: chrome type, sparks, black and ice blue | drive, 126 |
-| `play` | Candy pastels, bouncy vector shapes and confetti, elastic type | bounce, 116 |
+| `play` | Candy pastels, confetti, elastic type | bounce, 116 |
 | `haze` | Dreamy pastel haze: soft bokeh, glowing light, type that blurs into focus | air, 100 |
 | `glitch` | Datamosh: black, white and signal red, RGB split on every beat | drive, 130 |
-| `soft` | Modern SaaS: mint and pink mesh light, calm medium type, serif accents, artboard crosshairs | air, 104 |
+| `soft` | Modern SaaS: mint and pink mesh light, calm medium type, serif accents | air, 104 |
 | `sting` | Brand-agency cut: cream and acid lime, hard cuts on the beat, quiet type, a blue selection caret | drive, 120 |
-| `toy` | Glossy pop: white stage, saturated colour rays, chunky bouncy type, shapes that pop | pulse, 120 |
-| `scifi` | Moody sci-fi trailer: black scope, amber glow, a HUD, anamorphic flares, wide tracked type | space, 88 |
+| `toy` | Glossy pop: white stage, saturated colour rays, chunky bouncy type | pulse, 120 |
+| `scifi` | Moody sci-fi trailer: black scope, amber glow, drifting haze, wide tracked type | space, 88 |
 | `liquid` | Liquid glass: clear panels that bend the light behind them, bright rims, soft colour drifting under the glass | air, 106 |
 | `frost` | Liquid glass by day: white light, pale blue depth, clear panels with bright rims | air, 108 |
 | `ocean` | Deep navy and aqua: calm water light, white type, one coral spark | air, 108 |
@@ -410,7 +410,7 @@ reason each), never longer ones.
 | `grape` | Night violet with lilac and lime: a bold launch with a glow | drive, 124 |
 | `ember` | Black with orange and amber: sparks, heavy condensed type that slams | drive, 126 |
 | `ice` | Cold white and blue: clear, precise, thin light type | air, 110 |
-| `candy` | Pink, yellow and sky blue: playful shapes and bouncy round type | bounce, 116 |
+| `candy` | Pink, yellow and sky blue: confetti and bouncy round type | bounce, 116 |
 | `noir` | Black and white with one yellow accent: hard light, strict grotesk | pulse, 120 |
 | `royal` | Navy and gold: a serif headline in a soft spotlight, slow and sure | air, 98 |
 | `lava` | Magenta into orange on black: hot gradients, big type, a bloom | drive, 124 |

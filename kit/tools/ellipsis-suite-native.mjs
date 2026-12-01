@@ -29,7 +29,6 @@ export function suiteManifest(){
       {id:'branches-geometry',kind:'branches',geometry:true,total:branchIds.length*3},
       {id:'canvas',kind:'canvas',total:10},
       {id:'fitter',kind:'fitter',total:fitterIds.length,pixelControls:2},
-      {id:'hud',kind:'hud',total:6},
       {id:'surface-motion',kind:'surface',total:surfaceIds.length*3*2},
     ]};
 }
@@ -48,7 +47,7 @@ export function validateChild(job,report,aggregate,manifest=suiteManifest()){
   if(report.errors)assert.deepEqual(report.errors,[]);
   const rows=job.kind==='canvas'?report.results.rows:report.results;
   assert.equal(rows.length,job.total,`${job.id}: missing/extra cases`);
-  if(['catalog','branches','surface','hud'].includes(job.kind))for(const row of rows){
+  if(['catalog','branches','surface'].includes(job.kind))for(const row of rows){
     assert.equal(row.passed,true,row.id);assert.equal(row.reverseExact,true,`${row.id}: missing reverse seek proof`);
   }
   if(job.kind==='catalog'){
@@ -95,9 +94,6 @@ export function validateChild(job,report,aggregate,manifest=suiteManifest()){
       assert.equal(row.whole.text,row.fullText);assert.equal(row.whole.truncated,false);
       assert.ok(row.measured<=row.limit&&row.width<=row.limit);
     }
-  }else if(job.kind==='hud'){
-    exact(rows.map(row=>`${row.name==='Nook'?'short':'long'}|${row.aspect}`),caseKeys(['short','long']),'HUD matrix');
-    for(const row of rows){assert.equal(row.samples,6);if(row.name!=='Nook')assert.equal(row.truncates,true);}
   }else if(job.kind==='surface'){
     exact(rows.map(row=>`${row.case}|${row.aspect}|${row.font}`),caseKeys(surfaceIds,['Geist','Archivo']),'Dense motion scope');
     for(const row of rows){
@@ -135,7 +131,7 @@ export async function run({out,source=path.resolve(here,'../source')}={}){
       }else if(job.kind==='fitter')child=await (await import('./ellipsis-fitter-native.mjs')).run({out:directory,source});
       else if(job.kind==='surface')child=await (await import('./surface-motion-regressions-native.mjs')).run({out:directory,source,baseline:source,aspects});
       else {
-        const filename=job.kind==='canvas'?'canvas-ellipsis-native.mjs':'ellipsis-hud-native.mjs';
+        const filename='canvas-ellipsis-native.mjs';
         const processResult=spawnSync(process.execPath,[path.join(here,filename),'--out',directory,'--source',source],{encoding:'utf8',timeout:300000});
         fs.writeFileSync(path.join(out,`${job.id}.log`),(processResult.stdout??'')+(processResult.stderr??''));
         assert.equal(processResult.status,0,`${filename}: ${processResult.error??processResult.stderr}`);

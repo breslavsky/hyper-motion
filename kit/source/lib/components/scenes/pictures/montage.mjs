@@ -11,7 +11,7 @@ export const factory = ({ p, cam, fg, accent, palette, bg, K }) => {
 	const pics = (s.images ?? []).map((u) => K.images[u]).filter(Boolean);
 	const lines = (s.lines?.length ? s.lines : ["Everyone has a plan.", "Few ship it."]).slice(0, 5);
 	// Sci-fi keeps its dark scope between shots, the line set in the style's wide display face.
-	const scope = !!K.plan?.look?.deco?.hud;
+	const scope = !!K.plan?.look?.deco?.fog;
 	const cardBg = scope || lum(bg) > 0.5 ? bg : "#f4f2ee";
 	const cardInk = lum(cardBg) > 0.5 ? "#141414" : "#f4f2ee";
 	// The cut list: two shots, then a line; repeat.

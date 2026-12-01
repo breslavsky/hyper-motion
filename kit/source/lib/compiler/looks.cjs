@@ -118,8 +118,7 @@ module.exports = {
     },
     "deco": {
       "grain": 0.14,
-      "misreg": true,
-      "ticks": true
+      "misreg": true
     },
     "track": "drive",
     "bpm": 128
@@ -985,7 +984,7 @@ module.exports = {
   "neon": {
     "id": "neon",
     "name": "Neon",
-    "hint": "Synthwave night: hot pink and cyan glow, a 3D grid floor, stars",
+    "hint": "Synthwave night: hot pink and cyan glow, stars",
     "palette": {
       "paper": "#140a2e",
       "ink": "#06030f",
@@ -1034,7 +1033,6 @@ module.exports = {
     },
     "deco": {
       "grain": 0.07,
-      "floor": true,
       "particles": "stars"
     },
     "post": {
@@ -1112,7 +1110,7 @@ module.exports = {
   "explainer": {
     "id": "explainer",
     "name": "Explainer",
-    "hint": "Maths-video look: dark slate, chalk type that writes itself, axes that draw on",
+    "hint": "Maths-video look: dark slate, chalk type that writes itself",
     "palette": {
       "paper": "#1b1e24",
       "ink": "#111317",
@@ -1159,8 +1157,7 @@ module.exports = {
     },
     "typeScale": 0.85,
     "deco": {
-      "grain": 0.03,
-      "axes": true
+      "grain": 0.03
     },
     "track": "air",
     "bpm": 108
@@ -1230,7 +1227,7 @@ module.exports = {
   "play": {
     "id": "play",
     "name": "Playful",
-    "hint": "Candy pastels, bouncy vector shapes and confetti, elastic type",
+    "hint": "Candy pastels, confetti, elastic type",
     "palette": {
       "paper": "#fff8ef",
       "ink": "#1f1a2e",
@@ -1280,7 +1277,6 @@ module.exports = {
     },
     "deco": {
       "grain": 0,
-      "shapes": true,
       "particles": "confetti"
     },
     "track": "bounce",
@@ -1413,7 +1409,7 @@ module.exports = {
   "soft": {
     "id": "soft",
     "name": "Soft",
-    "hint": "Modern SaaS: mint and pink mesh light, calm medium type, serif accents, artboard crosshairs",
+    "hint": "Modern SaaS: mint and pink mesh light, calm medium type, serif accents",
     "palette": {
       "paper": "#f4f6f3",
       "ink": "#0f1513",
@@ -1463,8 +1459,7 @@ module.exports = {
     "typeScale": 0.7,
     "deco": {
       "grain": 0.03,
-      "mesh": true,
-      "crosshair": true
+      "mesh": true
     },
     "post": {
       "grade": "saturate(1.05)"
@@ -1533,7 +1528,7 @@ module.exports = {
   "toy": {
     "id": "toy",
     "name": "Toy",
-    "hint": "Glossy pop: white stage, saturated colour rays, chunky bouncy type, shapes that pop",
+    "hint": "Glossy pop: white stage, saturated colour rays, chunky bouncy type",
     "palette": {
       "paper": "#ffffff",
       "ink": "#0c0d14",
@@ -1584,7 +1579,6 @@ module.exports = {
     "deco": {
       "grain": 0,
       "rays": true,
-      "shapes": true,
       "sheen": true
     },
     "post": {
@@ -1596,7 +1590,7 @@ module.exports = {
   "scifi": {
     "id": "scifi",
     "name": "Sci-fi",
-    "hint": "Moody sci-fi trailer: black scope, amber glow, a HUD, anamorphic flares, wide tracked type",
+    "hint": "Moody sci-fi trailer: black scope, amber glow, drifting haze, wide tracked type",
     "palette": {
       "paper": "#05070b",
       "ink": "#010203",
@@ -1647,8 +1641,7 @@ module.exports = {
       "grain": 0.1,
       "letterbox": true,
       "particles": "stars",
-      "hud": true,
-      "flare": true
+      "fog": true
     },
     "post": {
       "bloom": 0.45,

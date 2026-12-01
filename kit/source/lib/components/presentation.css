@@ -167,19 +167,6 @@
 	pointer-events: none;
 }
 
-/* Sky opener: a soft painted sky. */
-:where(.pk-stage) .sky {
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(180deg, #5aa6ff 0%, #8cc3ff 38%, #cfe6ff 72%, #f3f8ff 100%);
-}
-:where(.pk-stage) .cloud {
-	position: absolute;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.85);
-	filter: blur(38px);
-}
-
 /* Marker swipe behind a word. */
 :where(.pk-stage) .mark {
 	position: absolute;

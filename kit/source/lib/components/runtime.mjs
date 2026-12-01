@@ -33,16 +33,9 @@ function privateFilter(stage,id,scale,sketch){
   }
   return {blur,blurId:filter.id,boil};
 }
-function paintBackground(root,bg,index,ctx){
-  const {W,H,helpers:{maths:{hash},dom:{el,set,px}}}=ctx;
-  if(bg!=='sky'){root.style.background=bg;return ()=>{};}
-  const sky=el('div','sky',root);
-  const clouds=[0,1,2,3,4].map(i=>{
-    const c=el('div','cloud',sky),w=(.35+hash(i+index*7)*.4)*W;
-    set(c,{width:px(w),height:px(w*.32),top:px((.55+hash(i*3.1)*.5)*H-w*.16)});
-    return {c,x:hash(i*9.7)*1.2-.3,w,sp:.01+hash(i*1.3)*.02};
-  });
-  return l=>{for(const c of clouds)set(c.c,{left:px((c.x+l*c.sp)*W-c.w/2)});};
+// A ground is one flat colour: the editorial opener's "sky" is its palette's sky blue.
+function paintBackground(root,bg,palette){
+  root.style.background=bg==='sky'?palette.sky:bg;
 }
 function rendered(node){
   for(let el=node;el;el=el.parentElement){const s=getComputedStyle(el);if(s.display==='none'||s.visibility==='hidden'||Number(s.opacity)<.4)return false;}
@@ -140,7 +133,7 @@ export async function mountScene(host,config,variables={},gsap){
     if(post.bloom){sceneRoot.classList.add('fx-bloom');for(const [key,value] of Object.entries({bloom:post.bloom,'glow-fg':helpers.maths.alpha(foreground,.55),glow:helpers.maths.alpha(ps.accent,.6),'glow-soft':helpers.maths.alpha(ps.accent,.28)}))sceneRoot.style.setProperty(`--${key}`,String(value));}
     if(post.aberration)sceneRoot.classList.add('fx-ab');
     if(plan.look?.deco?.chrome)sceneRoot.classList.add('fx-chrome');
-    const sky=paintBackground(sceneRoot,ps.bg,ps.index,ctx);
+    paintBackground(sceneRoot,ps.bg,plan.palette);
     // A scene laid over footage on a track of its own has no ground: the footage is seen through it.
     if(scene.over)sceneRoot.style.background='transparent';
     const decoration=helpers.decor.of({W,H,S,plan,stage,get M(){return M;}});
@@ -171,7 +164,7 @@ export async function mountScene(host,config,variables={},gsap){
     const videoFrom=(metadata[scene.type]?.videoFrom?.(scene,ps.ldur??ps.dur*(ps.speed??1),sourcePlan.beat*(ps.speed??1))??0)/(ps.speed??1);
     const sceneVideos=await Promise.all(K.sceneVideos);
     await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode?.()));
-    const instance={id,root:stage,sceneRoot,plan,ps,context:ctx,life,cam,inner,draw,sky:l=>{sky(l);decoDraw(l);},...filter,
+    const instance={id,root:stage,sceneRoot,plan,ps,context:ctx,life,cam,inner,draw,sky:l=>{decoDraw(l);},...filter,
       surfaceForeground:K.surfaceForeground??foreground,duration:ps.dur,clipStart:config.clipStart??0,clipDuration:config.clipDuration??ps.dur,ab:post.aberration??0,lastVisible:true};
     const brandText=brand=>Object.fromEntries(Object.entries(brand??{}).filter(([key])=>!['font','colors','logo','tokens'].includes(key)));
     const contentChanged=changed.some(key=>key!=='background')||JSON.stringify(brandText(sourcePlan.brand))!==JSON.stringify(brandText(config.plan.brand))||JSON.stringify(sourcePlan.app)!==JSON.stringify(config.plan.app??{});

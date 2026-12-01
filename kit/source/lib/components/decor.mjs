@@ -1,9 +1,7 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
-import {truncateLine} from './design-system.mjs';
 export function createDecor({ maths, dom, moves, layers }) {
 const { clamp, expoOut, hash, lum, alpha } = maths;
 	const { el, set, px, plain } = dom;
-	const { pulse, blink } = moves;
 
 	/**
 	 * The decoration of a film. `film` is { W, H, S, plan, stage, M }: its size and scale, its plan
@@ -14,7 +12,7 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 	const of = (film) => {
 		const { W, H, S, plan, stage } = film;
 		const beatKick = (t, k = 8) => moves.beatKick(t, k, plan.beat);
-		const { particleField, gridFloor, axesPlane, popShapes } = layers.of(film);
+		const { particleField } = layers.of(film);
 
 		/** Style decorations behind a scene's content. Returns a draw(l) for any that move. */
 		const decorate = (root, ps) => {
@@ -140,9 +138,6 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 				set(n, { inset: "auto", left: px(-0.04 * H), bottom: px(-0.12 * H), fontFamily: '"Archivo", sans-serif', fontWeight: "900", fontSize: px(H * 0.62), lineHeight: "1", letterSpacing: "-0.06em", color: ink, fontVariationSettings: '"wdth" 90' });
 				draws.push((l) => set(n, { transform: `translateY(${px((1 - expoOut(clamp(l / 0.7))) * H * 0.25)})` }));
 			}
-			if (deco.floor) draws.push(gridFloor(root, ps));
-			if (deco.axes) draws.push(axesPlane(root, ps, bgHex));
-			if (deco.shapes) draws.push(popShapes(root, ps, bgHex));
 			if (deco.leak) {
 				// Light leaks: two warm, blown-out blobs sweeping across the frame, breathing.
 				const cols = [plan.palette.lime, plan.palette.coral];
@@ -176,28 +171,6 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 					set(sd, { left: px(W * (0.5 - 0.45 * Math.sin(t * 0.5 + ph)) - r / 2), top: px(H * (0.7 - 0.3 * Math.cos(t * 0.53 + ph)) - r / 2) });
 				});
 			}
-			if (deco.crosshair) {
-				// Artboard crosshairs at the corners of a frame round the middle, with a hairline between.
-				const ink = dark ? "rgba(255,255,255,0.85)" : lum(bgHex) < 0.5 ? "#ffffff" : alpha(plan.palette.ink, 0.5);
-				const fx = W * (W > H ? 0.3 : 0.38);
-				const fy = H * (W > H ? 0.32 : 0.26);
-				const a = 16 * S;
-				const th = 2 * S;
-				const marks = [-1, 1].flatMap((sx) =>
-					[-1, 1].map((sy) => {
-						const m = el("div", "deco", root);
-						set(m, { inset: "auto", left: px(W / 2 + sx * fx - a), top: px(H / 2 + sy * fy - a), width: px(a * 2), height: px(a * 2), background: `linear-gradient(${ink},${ink}) center/100% ${px(th)} no-repeat, linear-gradient(${ink},${ink}) center/${px(th)} 100% no-repeat` });
-						return m;
-					}),
-				);
-				const frame = el("div", "deco", root);
-				set(frame, { inset: "auto", left: px(W / 2 - fx), top: px(H / 2 - fy), width: px(fx * 2), height: px(fy * 2), boxSizing: "border-box", border: `${px(1.2 * S)} solid ${dark ? "rgba(255,255,255,0.1)" : alpha(plan.palette.ink, 0.07)}` });
-				draws.push((l) => {
-					const k = expoOut(clamp(l / 0.7));
-					marks.forEach((m, i) => set(m, { opacity: k.toFixed(3), transform: `rotate(${((1 - k) * (i % 2 ? 90 : -90)).toFixed(2)}deg) scale(${(0.4 + 0.6 * k).toFixed(3)})` }));
-					set(frame, { opacity: expoOut(clamp((l - 0.2) / 0.8)).toFixed(3) });
-				});
-			}
 			if (deco.rays && (typeLed || ps.scene.type === "endcard" || ps.scene.type === "tiles")) {
 				// Saturated rays bursting from the centre, white-hot in the middle, turning slowly.
 				const pal = plan.palette;
@@ -222,88 +195,20 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 				});
 			}
 			if (deco.particles) draws.push(particleField(root, ps, deco.particles, bgHex, typeLed || ps.scene.type === "endcard"));
-			if (deco.flare) {
-				// Anamorphic flare: a hairline streak of light across the frame with a soft bloom round its
-				// hot spot. It flashes as the scene opens, then idles and drifts.
-				const y = H * (0.3 + hash(ps.index * 5.3 + 1) * 0.4);
-				const hue = ps.index % 3 === 2 ? plan.palette.peach : plan.palette.lime;
-				const streak = el("div", "deco", root);
-				set(streak, { inset: "auto", left: px(-W * 0.2), width: px(W * 1.4), top: px(y - 1.5 * S), height: px(3 * S), mixBlendMode: "screen", background: `linear-gradient(90deg, transparent 0%, ${alpha(hue, 0.0)} 8%, ${alpha(hue, 0.55)} 38%, rgba(255,255,255,0.95) 50%, ${alpha(hue, 0.55)} 62%, ${alpha(hue, 0)} 92%, transparent 100%)`, zIndex: "790" });
-				const halo = el("div", "deco", root);
-				const hr = H * 0.34;
-				set(halo, { inset: "auto", width: px(hr * 2.6), height: px(hr * 0.5), top: px(y - hr * 0.25), borderRadius: "50%", mixBlendMode: "screen", background: `radial-gradient(ellipse, ${alpha("#ffffff", 0.35)} 0%, ${alpha(hue, 0.22)} 30%, transparent 70%)`, zIndex: "790" });
-				const dir = ps.index % 2 ? 1 : -1;
-				draws.push((l) => {
-					const pop = Math.exp(-Math.max(0, l - 0.05) * 2.4);
-					const k = clamp(0.28 + 0.72 * pop + 0.08 * Math.sin(l * 1.9 + ps.index));
-					const cx = W * (0.5 + dir * (0.22 - l * 0.045));
-					set(streak, { opacity: k.toFixed(3), transform: `translateX(${px(cx - W / 2)}) scaleY(${(0.7 + 0.6 * pop).toFixed(3)})` });
-					set(halo, { opacity: (k * 0.9).toFixed(3), left: px(cx - hr * 1.3) });
+			if (deco.fog && dark) {
+				// Moody atmosphere: cold haze and a warm one drifting through the dark, and a dim
+				// horizon glow low in the frame, so black never reads as empty.
+				const fogs = [[plan.palette.electric, 0.13, 0.25, 0.3], [plan.palette.lime, 0.09, 0.75, 0.62], [plan.palette.peach, 0.06, 0.4, 0.85]].map(([c, a, fx, fy], i) => {
+					const f = el("div", "deco", root);
+					const r = Math.max(W, H) * (0.9 + i * 0.2);
+					set(f, { inset: "auto", width: px(r), height: px(r * 0.55), borderRadius: "50%", background: `radial-gradient(ellipse, ${alpha(c, a)} 0%, ${alpha(c, a * 0.4)} 35%, transparent 70%)` });
+					return { f, r, fx, fy, ph: hash(i * 7.7 + ps.index) * 6.28 };
 				});
-			}
-			if (deco.hud) {
-				// Heads-up display: corner brackets inside the scope bars, a faint reticle that turns,
-				// and small live readouts in the corners. Mono, thin, never louder than the type.
-				const ink = dark ? plan.palette.lime : alpha(plan.palette.ink, 0.7);
-				const bar = deco.letterbox ? letterboxBar() : 0;
-				if (dark) {
-					// Moody atmosphere: cold haze and a warm one drifting through the dark, and a dim
-					// horizon glow low in the frame, so black never reads as empty.
-					const fogs = [[plan.palette.electric, 0.13, 0.25, 0.3], [plan.palette.lime, 0.09, 0.75, 0.62], [plan.palette.peach, 0.06, 0.4, 0.85]].map(([c, a, fx, fy], i) => {
-						const f = el("div", "deco", root);
-						const r = Math.max(W, H) * (0.9 + i * 0.2);
-						set(f, { inset: "auto", width: px(r), height: px(r * 0.55), borderRadius: "50%", background: `radial-gradient(ellipse, ${alpha(c, a)} 0%, ${alpha(c, a * 0.4)} 35%, transparent 70%)` });
-						return { f, r, fx, fy, ph: hash(i * 7.7 + ps.index) * 6.28 };
-					});
-					const horizon = el("div", "deco", root);
-					set(horizon, { background: `radial-gradient(ellipse 80% 22% at 50% 100%, ${alpha(plan.palette.lime, 0.12)} 0%, transparent 70%)` });
-					draws.push((l) => {
-						const t = ps.start + l;
-						for (const k of fogs) set(k.f, { left: px(W * k.fx + Math.sin(t * 0.13 + k.ph) * W * 0.12 - k.r / 2), top: px(H * k.fy + Math.cos(t * 0.11 + k.ph) * H * 0.06 - k.r * 0.275) });
-					});
-				}
-				const mx = 44 * S;
-				const my = bar + 30 * S;
-				const arm = 34 * S;
-				const th = 1.6 * S;
-				const brackets = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([sx, sy]) => {
-					const b = el("div", "deco", root);
-					set(b, { inset: "auto", width: px(arm), height: px(arm), left: px(sx ? W - mx - arm : mx), top: px(sy ? H - my - arm : my), boxSizing: "border-box", [sx ? "borderRight" : "borderLeft"]: `${px(th)} solid ${alpha(ink, 0.7)}`, [sy ? "borderBottom" : "borderTop"]: `${px(th)} solid ${alpha(ink, 0.7)}` });
-					return b;
-				});
-				const mono = { fontFamily: '"Geist Mono", ui-monospace, monospace', fontSize: px(15 * S), letterSpacing: "0.14em", color: alpha(ink, 0.72), whiteSpace: "nowrap", lineHeight: "1.5" };
-				const read = (pos) => {
-					const n = el("div", "deco", root);
-					set(n, { inset: "auto", ...mono, ...(pos.includes("t") ? { top: px(my + arm + 8 * S) } : { bottom: px(my + arm + 8 * S) }), ...(pos.includes("l") ? { left: px(mx) } : { right: px(mx), textAlign: "right" }) });
-					return n;
-				};
-				const tl = read("tl");
-				const tr = read("tr");
-				const bl = read("bl");
-				const br = read("br");
-				const two = (x) => String(Math.floor(x)).padStart(2, "0");
-				const name = (plan.brand?.name ?? "").toUpperCase();
-				set(br,{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:px(12*S),width:px(W/2-mx-32*S)});
-				const brandLabel=el("span","",br,name),sequenceLabel=el("span","",br);
-				set(brandLabel,{display:"block",minWidth:"0"});truncateLine(brandLabel);brandLabel.title=name;
-				brandLabel.dataset.ellipsisField="hud.brand";
-				set(sequenceLabel,{flex:"none"});
-				const ret = el("div", "deco", root);
-				const rr = Math.min(W, H) * 0.36;
-				set(ret, { inset: "auto", left: px(W / 2 - rr), top: px(H / 2 - rr), width: px(rr * 2), height: px(rr * 2), borderRadius: "50%", boxSizing: "border-box", border: `${px(1 * S)} dashed ${alpha(ink, 0.13)}`, background: `repeating-conic-gradient(${alpha(ink, 0.22)} 0deg 0.6deg, transparent 0.6deg 15deg)`, maskImage: "radial-gradient(circle, transparent 94%, #000 94.5%, #000 100%)", webkitMaskImage: "radial-gradient(circle, transparent 94%, #000 94.5%, #000 100%)" });
-				const lat = 34 + hash(ps.index * 2.1) * 20;
-				const lon = 110 + hash(ps.index * 3.3) * 40;
+				const horizon = el("div", "deco", root);
+				set(horizon, { background: `radial-gradient(ellipse 80% 22% at 50% 100%, ${alpha(plan.palette.lime, 0.12)} 0%, transparent 70%)` });
 				draws.push((l) => {
 					const t = ps.start + l;
-					const k = expoOut(clamp(l / 0.6));
-					brackets.forEach((b, i) => set(b, { opacity: k.toFixed(3), transform: `translate(${px((1 - k) * (i % 2 ? 16 : -16) * S)}, ${px((1 - k) * (i < 2 ? -16 : 16) * S)})` }));
-					const blink = Math.floor(t * 2) % 2 ? "●" : "○";
-					tl.textContent = `${blink} REC   T+00:${two(t / 60)}:${two(t % 60)}:${two((t * 24) % 24)}`;
-					tr.textContent = `${lat.toFixed(4)}° N   ${(lon + l * 0.013).toFixed(4)}° W`;
-					bl.textContent = `SIGNAL ${(92 + 6 * Math.sin(t * 3.1)).toFixed(1)}%`;
-					sequenceLabel.textContent = `SEQ ${two(ps.index + 1)}/${two(plan.scenes.length)}`;
-					for (const n of [tl, tr, bl, br]) set(n, { opacity: (k * (0.85 + 0.15 * Math.sin(t * 7 + ps.index))).toFixed(3) });
-					set(ret, { opacity: (0.9 * k).toFixed(3), transform: `rotate(${(t * 6).toFixed(3)}deg) scale(${(1.08 - 0.08 * k).toFixed(4)})` });
+					for (const k of fogs) set(k.f, { left: px(W * k.fx + Math.sin(t * 0.13 + k.ph) * W * 0.12 - k.r / 2), top: px(H * k.fy + Math.cos(t * 0.11 + k.ph) * H * 0.06 - k.r * 0.275) });
 				});
 			}
 			const vig = look.post?.vignette;
@@ -319,7 +224,7 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 		/** Cinema bar height: 2:1 scope on landscape, thin bars on square and vertical. */
 		const letterboxBar = () => (W / H > 1.3 ? (H - W / 2) / 2 : H * 0.05);
 
-		/** Overlays on every scene: figure labels and a beat counter, poster crumbs, beat ticks. */
+		/** Overlays on every scene: figure labels and a beat counter, poster crumbs. */
 		let overlays = [];
 		const buildOverlays = () => {
 			overlays = [];
@@ -365,23 +270,6 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 				overlays.push((t) => {
 					const k = expoOut(clamp(t / 0.9)).toFixed(4);
 					for (const b of bars) set(b, { transform: `scaleY(${k})` });
-				});
-			}
-			if (deco.ticks) {
-				// A row of thin bars along the bottom that kicks on every beat, like a waveform.
-				const row = el("div", "", stage);
-				set(row, { position: "absolute", left: px(W * 0.3), width: px(W * 0.4), bottom: px(36 * S), height: px(46 * S), display: "flex", alignItems: "flex-end", justifyContent: "space-between", zIndex: "950" });
-				const bars = Array.from({ length: 48 }, (_, i) => {
-					const b = el("div", "", row);
-					set(b, { width: px(3 * S), height: "100%", transformOrigin: "50% 100%" });
-					return { b, h: 0.2 + hash(i * 5.5) * 0.8 };
-				});
-				overlays.push((t, ps) => {
-					const kick = pulse(t % plan.beat, 7);
-					for (const [i, k] of bars.entries()) {
-						const wave = 0.5 + 0.5 * Math.sin(t * 6 + i * 0.5);
-						set(k.b, { background: ps.accent, transform: `scaleY(${(0.12 + k.h * (0.25 + 0.75 * kick) * (0.6 + 0.4 * wave)).toFixed(3)})` });
-					}
 				});
 			}
 		};
