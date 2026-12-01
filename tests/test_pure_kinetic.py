@@ -191,6 +191,48 @@ def test_every_ready_shape_of_the_guide_is_a_film_with_nothing_to_note():
         assert result["errors"] == [] and result["notes"] == [], (film["style"], result)
 
 
+def test_the_guide_of_a_film_that_stands_alone_is_what_its_builder_writes():
+    # source/lib/GUIDE.md travels with the kit to a project outside Motion Fab: the same parts as
+    # AGENTS.md, and nothing of that product's commands, tools or folders (the builder refuses them).
+    spec = importlib.util.spec_from_file_location("pure_kinetic_guide", TEMPLATE / "tools" / "kinetic" / "guide.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    written = (SOURCE / "lib" / "GUIDE.md").read_text(encoding="utf-8")
+    assert written == module.standalone(), "run tools/kinetic/guide.py"
+    assert not module.NOT_STANDALONE.search(written.split("### Keep the request intact", 1)[1])
+    listed = lambda text: set(re.findall(r"^- ([a-z0-9-]+) \{", text, flags=re.M))
+    assert listed(written) == listed((TEMPLATE / "AGENTS.md").read_text(encoding="utf-8"))
+
+
+def test_a_whole_film_is_built_and_rendered_ready_in_a_folder_with_the_kit_alone(tmp_path):
+    # What USAGE.md tells an agent outside Motion Fab: lib/ beside film.json, `fit --silent`. The
+    # page then names no soundtrack (nothing mixes one there, and a render refuses a missing file).
+    film = tmp_path / "film"
+    film.mkdir()
+    shutil.copytree(SOURCE / "lib", film / "lib", symlinks=False)
+    usage = (SOURCE / "lib" / "USAGE.md").read_text(encoding="utf-8")
+    (film / "film.json").write_text(re.search(r"```json\n(\{ \"aspect\".*?)\n```", usage, flags=re.S).group(1), encoding="utf-8")
+    fit = lambda *args: subprocess.run(["node", "lib/film.cjs", "fit", *args], cwd=film, capture_output=True, text=True, timeout=120)
+
+    silent = fit("--silent")
+    assert silent.returncode == 0, silent.stderr[-600:]
+    page = (film / "index.html").read_text(encoding="utf-8")
+    assert "data-pk-film-hash" in page and "<audio" not in page and "music.m4a" not in silent.stdout
+    assert len(list((film / "compositions").glob("*.html"))) == 6
+
+    loud = fit()
+    assert loud.returncode == 0 and "fit --silent" in loud.stdout  # said, for the file is not there
+    assert 'src="assets/music.m4a"' in (film / "index.html").read_text(encoding="utf-8")
+
+    # Refused before anything is written: a page made by other means, and a kit under another name.
+    (film / "index.html").write_text("<html><body>a film of my own</body></html>", encoding="utf-8")
+    assert fit("--silent").returncode == 1 and "a film of my own" in (film / "index.html").read_text(encoding="utf-8")
+    (film / "index.html").unlink()
+    (film / "lib").rename(film / "kit")
+    other = subprocess.run(["node", "kit/film.cjs", "fit", "--silent"], cwd=film, capture_output=True, text=True, timeout=120)
+    assert other.returncode == 1 and "named lib" in other.stderr and not (film / "index.html").exists()
+
+
 def test_the_soundtrack_is_held_to_the_film_by_its_mark_not_by_file_times(tmp_path):
     # A checkout sets file times anew: on CI the starting film was "newer" than its own
     # soundtrack, and so it would be in a project just made from the template (HISTORY 312).

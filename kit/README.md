@@ -60,16 +60,26 @@ node source/lib/scene.cjs recipe.json            # writes the composition, print
 ## A project of your own
 
 `source/lib` is the whole kit and needs nothing outside itself. Copy it into
-your project's folder beside your `film.json` and run `node lib/film.cjs fit`
-there. Pictures and videos a film names are paths inside that folder.
+your project's folder as `lib`, beside your `film.json`, and run `node
+lib/film.cjs fit --silent` there: `--silent` builds the page with no
+soundtrack, since nothing in the kit mixes one (without it the page plays
+`assets/music.m4a`, and a render refuses a file that is not there). Pictures
+and videos a film names are paths inside that folder.
+
+Two files travel with the folder for the agent that works there:
+`lib/USAGE.md`, which says how to build a whole film and how to put one
+scene into a film made by other means, and `lib/GUIDE.md`, the writing guide
+of a film that stands alone: every field, ready films, the looks and every
+scene type.
 
 ## What else is here
 
 - `AGENTS.md` is the writing guide for an agent that fills in `film.json`:
   every scene type in one line each, and the rules of a good film. It is
   written for Motion Fab's agent, so its commands for sound and publishing
-  (`harness ...`) are that product's; the parts about `film.json` hold
-  anywhere.
+  (`harness ...`) are that product's. `source/lib/GUIDE.md` is the same
+  guide for a film outside it, with none of them; both are written by
+  `tools/kinetic/guide.py`.
 - `source/music.py` writes the demo's soundtrack with Motion Fab's sound
   library and does not run without it. The kit itself says when each sound
   belongs: `node lib/film.cjs plan` prints the film's length, tempo and sound

@@ -47,7 +47,9 @@ function sceneHost({id,file,variables,config,start,duration,track,width,height})
   return `<div id="${id}" class="clip" data-composition-id="${id}" data-composition-src="compositions/${file}" data-variable-values='${escape(JSON.stringify(values))}' data-pk-config='${escape(JSON.stringify(config))}' data-start="${start}" data-duration="${duration}" data-track-index="${track}" data-track-kind="graphics" data-width="${width}" data-height="${height}" style="position:absolute;inset:0;z-index:${track}"></div>`;
 }
 
-function buildProject(source,film,plan,{options={}}={}) {
+// `sound: false` leaves the soundtrack's clip out: a film built where nothing mixes one
+// (assets/music.m4a), which a render would otherwise refuse for the missing file.
+function buildProject(source,film,plan,{options={},sound=true}={}) {
   const clips = nativeClips(plan),definitions = new Map();
   const compositionDir = path.join(source,'compositions');
   fs.mkdirSync(compositionDir,{recursive:true});
@@ -94,8 +96,8 @@ function buildProject(source,film,plan,{options={}}={}) {
 <script type="importmap">{"imports":{"three":"./lib/vendor/three/three.module.min.js"}}</script><script src="lib/vendor/gsap/gsap.min.js"></script></head><body>
 <div id="root" class="pk-film" data-composition-id="main" data-width="${plan.width}" data-height="${plan.height}" data-duration="${seconds(plan.duration)}" data-fps="${plan.fps}" data-pk-film-hash="${hash}">
 ${hosts.join('\n')}
-${videoInputs.length?`<div aria-hidden="true" style="position:absolute;inset:0;opacity:0;pointer-events:none">${videoInputs.join('\n')}</div>`:''}
-<audio id="music" src="assets/music.m4a" data-start="0" data-duration="${seconds(plan.duration)}" data-volume="1" data-track-index="${clips.length+1}"></audio>
+${videoInputs.length?`<div aria-hidden="true" style="position:absolute;inset:0;opacity:0;pointer-events:none">${videoInputs.join('\n')}</div>`:''}${sound?`
+<audio id="music" src="assets/music.m4a" data-start="0" data-duration="${seconds(plan.duration)}" data-volume="1" data-track-index="${clips.length+1}"></audio>`:''}
 </div><script>(function(){const root=document.getElementById('root');const config=${json(rootConfig)};
 const ready=import('./lib/components/runtime.mjs').then(({mountFilm})=>mountFilm(root,config,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines.main=timeline;}).catch(error=>{window.__pkErrors??=[];window.__pkErrors.push(String(error?.stack??error));console.error('film failed',error);throw error;});
 window.__hf??={};window.__hf.buildReady??={};window.__hf.buildReady.pk=ready;})();</script></body></html>`;

@@ -1116,6 +1116,9 @@ const changed = (film, change) => {
 module.exports = { BUNDLED_FONTS, problems, notes, review, pictures, videos, planOf, wallExamples, summary, soundMark, fitted, book, paletteOf, brandOf, changed, emojiOf, layOf, TRACKS, OPENERS, SIGNATURE };
 
 if (require.main === module) {
+	// --silent: build the page with no soundtrack clip, for a film nothing mixes a soundtrack for.
+	const silent = process.argv.includes("--silent");
+	if (silent) process.argv = process.argv.filter((arg) => arg !== "--silent");
 	const [command = "fit", file = path.join(SOURCE, "film.json")] = process.argv.slice(2);
 	if (command === "palette") {
 		const picture = path.resolve(process.argv[3] ?? "");
@@ -1205,8 +1208,18 @@ if (require.main === module) {
 		process.stdout.write(JSON.stringify(book(film, plan), null, 2));
 	} else if (command === "fit") {
 		const page = path.join(SOURCE, "index.html");
+		// A whole film is this folder's page. Refused before anything is written: a kit under another
+		// name is not found by the page it writes, and a page made by other means would be lost.
+		if (path.basename(__dirname) !== "lib") {
+			console.error(`A whole film is built with the kit in a folder named lib beside film.json (the page loads it by that name); this one is ${path.basename(__dirname)}. For one scene in a film of your own: node ${path.basename(__dirname)}/scene.cjs.`);
+			process.exit(1);
+		}
+		if (fs.existsSync(page) && !fs.readFileSync(page, "utf8").includes("data-pk-film-hash")) {
+			console.error("index.html here is a page the kit did not write, and building a whole film would replace it. For one scene in that film: node lib/scene.cjs. For a whole film of the kit's scenes: a folder with no page of its own.");
+			process.exit(1);
+		}
 		wallExamples(plan);
-		buildProject(SOURCE, film, plan);
+		buildProject(SOURCE, film, plan, { sound: !silent });
 		const emoji = `${JSON.stringify(emojiOf(film))}\n`;
 		const drawn = path.join(SOURCE, "assets", "emoji.json");
 		fs.mkdirSync(path.dirname(drawn), { recursive: true });
@@ -1223,8 +1236,10 @@ if (require.main === module) {
 		const lines = voiceLines(film, plan);
 		if (lines.length) console.log(`The voice-over: ${lines.length} line${lines.length > 1 ? "s" : ""}, each said where its scene begins, the last heard to ${(lines.at(-1).at + lines.at(-1).seconds).toFixed(1)} s of ${plan.duration.toFixed(1)} s. Now run harness audio source/music.py: it lays every take and lets the music give way.`);
 		console.log(`Review against the request (resolved recipe, not a visual inspection):\n${JSON.stringify(review(film, plan))}`);
+		// Said because the render's own message names only a missing source, not what to do about it.
+		if (!silent && !fs.existsSync(path.join(SOURCE, "assets", "music.m4a"))) console.log("The page plays assets/music.m4a and there is no such file, so a render will refuse it. Mix one from the cues of `node lib/film.cjs plan`, or build the film without sound: `node lib/film.cjs fit --silent`.");
 	} else {
-		console.error("usage: node lib/film.cjs fit | plan | check | review | book [film.json], or palette <picture>");
+		console.error("usage: node lib/film.cjs fit [--silent] | plan | check | review | book [film.json], or palette <picture>");
 		process.exit(2);
 	}
 }

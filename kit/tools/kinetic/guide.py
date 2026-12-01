@@ -553,6 +553,98 @@ def guide() -> str:
     return "\n".join(_ours(line) for line in "\n\n".join(parts).split("\n")).replace("@@FONT_LIBRARY@@", font_library())
 
 
+STANDALONE_HEAD = r'''# Writing a film with the kit
+
+A short motion-graphics film (a launch film, an ad, an announcement, an
+explainer) written as data. You write one small file, `film.json`: a look,
+and scenes of a type with their words and a length in beats. The kit draws
+everything and sets every time and colour. You never write HTML, CSS or
+animation (the one exception: a device's screen or a clip you draw yourself,
+`draw`). A film made this way is the kit's scenes from its first frame to its
+last: a scene written by hand beside them shares neither their look, their
+timing nor their transitions, so write none. Everything you need is on this
+page; do not search `lib/` to discover parameters.
+
+### The whole job
+
+The kit is the folder `lib/` (it must have that name: the page loads it by
+it), and the film is the folder that holds it. Every path on this page is
+from the film's folder.
+
+1. Write `film.json` beside `lib/`: match the requested actions and words.
+   For an open brief a ready shape below gives a useful beginning, proof and
+   ending; for a choreography the request spells out, follow it. A short
+   film may need only three scenes, and each further scene must say or show
+   something new.
+2. Build it:
+
+   ```sh
+   node lib/film.cjs fit --silent
+   ```
+
+   It checks the film and says what is wrong in words: the scene, the field
+   and the limit it broke. Correct `film.json` and run it again. A film that
+   passes is written as `index.html` and `compositions/`, a HyperFrames
+   project; never edit what it wrote, change `film.json` and build again.
+   The last line it prints is the film as built (each scene with its start,
+   its length, its colours and its words): hold it against the request.
+3. Render it with HyperFrames (the kit is tested with 0.9.19):
+
+   ```sh
+   npx --yes hyperframes@0.9.19 render . -o film.mp4
+   ```
+
+**Sound.** The kit mixes no sound of its own, so `fit --silent` builds a page
+with no soundtrack. `node lib/film.cjs plan` prints the film's length, its
+tempo and every sound cue of its scenes (kind, time, strength) as JSON, for a
+mixer of your own; a soundtrack mixed to `assets/music.m4a` is played by a
+page built with `node lib/film.cjs fit`, without `--silent`.
+
+'''
+
+# What the guide says in the words of Motion Fab's own project, said for a film that stands alone.
+# Each must be found: a guide that changed under one of them fails here, not in somebody's film.
+STANDALONE_WORDS = (
+    ("`logo` the path of the user's own logo, an upload\n  (`harness assets`), as seen from `source/`:", "`logo` the path of the user's own logo, a file of\n  the film's folder:"),
+    ("two #hex colours only when the user gave them or the brand card has them\n  (else leave it out)", "two #hex colours only when the user gave them (else leave it out)"),
+    ("from the brand card's own words or what\n  the user said", "from what the user said"),
+    ("first copy the supplied font from the path shown by `harness assets` into\n  `source/assets/fonts/` unchanged", "first copy the supplied font into\n  `assets/fonts/` unchanged"),
+    ("(the page picture of `screenshot_page`, or\nuploads)", "(a screenshot of the product, or other pictures of\nthe user's)"),
+    ("Use `fit` to check the recipe and rebuild the audio\n  after an edit.", "Use `fit` to check the recipe after an edit."),
+)
+STANDALONE_MUSIC = '''- `music`: `{ "bpm": 120 }` sets the film's tempo, and so how long a beat is;
+  leave it out for the look's own tempo (the table below). The kit lays no
+  track under the picture here (see "Sound" above).
+'''
+STANDALONE_PICTURES = '''- Pictures (`image`, `images`) and videos are only the user's own files, as
+  paths from the film's folder. With no picture, use scenes that need none
+  and never write `stock:` or `shot` values.
+'''
+# Nothing of Motion Fab's own project may be left in the guide of a film that stands alone.
+NOT_STANDALONE = re.compile(r"harness|screenshot_page|generate_[a-z]+|find_references|get_reference|derived/|media/<|brand card|source/|run_in_background|publish")
+
+
+def _between(text: str, start: str, end: str) -> str:
+    return text[text.index(start):text.index(end)]
+
+
+def standalone() -> str:
+    """The guide of a film made with the kit alone, outside Motion Fab (source/lib/GUIDE.md): the
+    same parts as AGENTS.md, without its commands, its tools and its sound."""
+    full = guide()
+    body = _between(full, "### Keep the request intact", "### The whole job") + _between(full, "### film.json", "### Changes the user asks for")
+    for old, new in STANDALONE_WORDS:
+        assert old in body, old
+        body = body.replace(old, new)
+    music = _between(body, "- `music`: leave it out", "- `scenes`: as many")
+    pictures = _between(body, "- Pictures (`image`, `images`)", "### Ready shapes")
+    body = body.replace(music, STANDALONE_MUSIC).replace(pictures, STANDALONE_PICTURES + "\n")
+    body = body.replace("`source/lib/", "`lib/")
+    left = sorted({found.group(0) for found in NOT_STANDALONE.finditer(body)})
+    assert not left, left
+    return STANDALONE_HEAD + body.rstrip("\n") + "\n"
+
+
 def usual() -> dict[str, list[int]]:
     """How long each scene usually is, in beats, as its line of the guide says ("4-5 beats"):
     what `film.cjs` holds a scene to, so a longer film gets more scenes and not longer ones."""
@@ -569,4 +661,5 @@ def usual() -> dict[str, list[int]]:
 if __name__ == "__main__":
     (TEMPLATE / "AGENTS.md").write_text(guide(), encoding="utf-8")
     (TEMPLATE / "source" / "lib" / "beats.json").write_text(json.dumps(usual(), indent=1) + "\n", encoding="utf-8")
-    print(f"AGENTS.md: {len(guide())} characters")
+    (TEMPLATE / "source" / "lib" / "GUIDE.md").write_text(standalone(), encoding="utf-8")
+    print(f"AGENTS.md: {len(guide())} characters, source/lib/GUIDE.md: {len(standalone())}")

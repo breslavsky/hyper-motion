@@ -1,15 +1,61 @@
-# Pure Kinetic's scenes in another film
+# The kit: a whole film, or one scene in a film of your own
 
 This folder is the whole kit: the scenes of Pure Kinetic (liquid glass panels,
 kinetic type, charts, a 3D phone and the rest), their compiler and their
-fonts. One scene of it can stand in any HyperFrames film as a native
-sub-composition. Nothing else of the Pure Kinetic template is needed, and
-nothing is installed from the network.
+fonts. Nothing else of the Pure Kinetic template is needed, and nothing is
+installed from the network. It is used in one of two ways:
+
+- **A film that does not exist yet** is written as data, `film.json`, and the
+  kit builds all of it: every scene, the looks, the lengths, the transitions.
+  This is the way to a good film, and the one to take unless the film already
+  has a page.
+- **A film that has a page of its own** (any HyperFrames film, made by any
+  means) takes single scenes of the kit as clips, one recipe each.
+
+Do not mix the two by writing scenes by hand around a few of the kit's: a
+film made that way has neither the kit's looks nor its timing between scenes.
+
+## A whole film
+
+The kit is a folder named `lib` in the film's folder, and `film.json` lies
+beside it:
+
+```json
+{ "aspect": "9:16", "style": "editorial", "seconds": 15, "brand": { "name": "Nook", "url": "nook.app" }, "scenes": [
+  { "type": "caption", "beats": 4, "text": "Still filling classes [by hand]?", "sub": "Every week." },
+  { "type": "title", "beats": 3, "text": "Meet *Nook*.", "sub": "Introducing" },
+  { "type": "agent", "beats": 7, "name": "Nook", "steps": ["Posts the class", "Fills the waitlist", "Takes the payment"], "done": "Class full." },
+  { "type": "compare", "beats": 5, "before": "Chasing people in chats", "after": "A waitlist that fills itself" },
+  { "type": "marquee", "beats": 3, "words": ["FULLER", "CALMER", "NOOK"] },
+  { "type": "endcard", "beats": 5, "cta": "nook.app", "tagline": "Explore Nook" }
+] }
+```
+
+```sh
+node lib/film.cjs fit --silent                       # check film.json, then write index.html and compositions/
+npx --yes hyperframes@0.9.19 render . -o film.mp4    # the video
+```
+
+`fit` says what is wrong with a film in words (the scene, the field, the
+limit it broke) and writes nothing until it is right. It shares the film's
+`seconds` out among the scenes, so no length is worked out by hand.
+
+**Read [`GUIDE.md`](GUIDE.md) before writing `film.json`**: every field of a
+film, ready films for the usual briefs, the 44 looks and every scene type
+with its fields, its limits and what it is for. `node lib/scene.cjs --list`
+prints the scene types by family, and `--list <type>` one of them with a
+recipe that works.
+
+The kit mixes no sound: `--silent` builds the page with no soundtrack, and
+`node lib/film.cjs plan` prints the film's tempo and sound cues for a mixer
+of your own (GUIDE.md, "Sound").
+
+## One scene in a film of your own
 
 The film keeps its own page, scenes and soundtrack. A scene of the kit is
-one more clip on it.
+one more clip on it, a native sub-composition.
 
-## Build a scene
+### Build a scene
 
 Run in the project's `source/` folder, where `index.html` is. `<kit>` is this
 folder's path from there.
@@ -49,7 +95,7 @@ and the dock on the screen is the dock that is launched.
 A recipe the kit cannot draw is refused with the reason, and nothing is
 written.
 
-### A glass scene over the film's own footage
+#### A glass scene over the film's own footage
 
 A film that already has footage on a track (a talking head, b-roll) lays a
 glass scene over it as it lays any graphic: give the scene `"over": true`,
@@ -77,7 +123,7 @@ Leave `background` out and the pane only frosts the footage: a blur of what
 lies under it, with no bending at the edge. Use that over anything that is
 not one `<video>`: a still, several clips, a page.
 
-## Put it on the page
+### Put it on the page
 
 The command writes `compositions/pk-<id>.html` and the scene's emoji into
 `assets/emoji.json`, and prints:
@@ -100,7 +146,7 @@ The command writes `compositions/pk-<id>.html` and the scene's emoji into
 The page must have GSAP as `window.gsap`, as HyperFrames films do. Build the
 scene again after changing its recipe; do not edit the written file.
 
-## What it does not do
+### What it does not do
 
 - It does not check the film around it: text of the film's own scenes that
   the clip covers, or a clip that runs past the film's end, are the film's.

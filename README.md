@@ -61,6 +61,7 @@ change.
 | `kit/source/lib` | The kit: a film written as data (`film.json`: scenes of a type, their words, beats and look) compiled into native HyperFrames sub-compositions. 100+ scene types (kinetic type, charts, UI, Glass, Metal, Three.js, the lens wall), 44 looks, text measured so nothing overflows. `lib/scene.cjs` builds one scene for a film of your own. A project takes this folder whole. |
 | `kit/source` | A film made with the kit, as a project: `film.json`, the page and compositions built from it. |
 | `kit/AGENTS.md` | The writing guide for an agent that fills in `film.json`: every scene type with its fields and limits. |
+| `kit/source/lib/GUIDE.md`, `USAGE.md` | What an agent reads in a project of its own, where only the kit's folder was copied: how to build a whole film from `film.json`, the same writing guide without Motion Fab's commands, and how to put one scene into a film made by other means. |
 | `kit/tools` | The kit's tests, acceptances and generators. |
 | `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `page-turn` (a page that turns as soft paper does, for albums and books), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
 | `skills/music-sync/` | A skill for agents: cuts a film to a music track by code. Measures the track, lays the shots on its hits, checks the rendered film. Runs locally, with no keys. |
