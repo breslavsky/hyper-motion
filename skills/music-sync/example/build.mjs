@@ -5,15 +5,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
 
-const require = createRequire(import.meta.url);
+const require = createRequire(path.join(process.cwd(), 'build.mjs'));
 const {buildScene} = require('./lib/scene.cjs');
 const definitions = require('./lib/components/metadata.cjs');
+// The cut and the pictures are beside this file; the page and its compositions are written where it is run, with the
+// kit in lib/ there. Another format is the same film: --aspect 9:16 --name <page>.
+const HERE = path.dirname(fileURLToPath(import.meta.url)), option = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
+const ASPECT = option('--aspect', '16:9'), NAME = option('--name', 'index');
+const [W, H] = {'16:9': [1920, 1080], '1:1': [1080, 1080], '9:16': [1080, 1920]}[ASPECT], SHAPE = {'16:9': 'landscape', '1:1': 'square', '9:16': 'portrait'}[ASPECT];
+const OWN = ASPECT === '16:9' ? '' : `-${SHAPE}`;
 const TRACK = 'https://motion-fab-share.b-cdn.net/components/music-sync/nobody.mp3';
-const cut = JSON.parse(fs.readFileSync('cut.js', 'utf8').match(/window\.beatCut = (.*);/)[1]);
+const cut = JSON.parse(fs.readFileSync(path.join(HERE, 'cut.js'), 'utf8').match(/window\.beatCut = (.*);/)[1]);
 const beat = cut.beat;
 
-const map = JSON.parse(fs.readFileSync('map.json', 'utf8'));
+const map = JSON.parse(fs.readFileSync(path.join(HERE, 'map.json'), 'utf8'));
 // A moment of the film as a beat of a scene that starts at `from`: what a scene's own fields are said in.
 const beatOf = (second, from = 0) => Number(((second - from) / beat).toFixed(3));
 // The key hits of the track, on the frames they sound in.
@@ -22,8 +29,8 @@ const LAID = cut.places[1].start;
 // The key hits after it: the screen is the whole frame on the first, the app is launched on the second.
 const [OPENS, CLICKED] = keyHits.filter(t => t > LAID + .1);
 // The marks of the agents and the pictures on the sheets that are thrown away.
-fs.cpSync('keyframes', 'compositions/keyframes', {recursive: true});
-fs.cpSync('marks', 'compositions/marks', {recursive: true});
+fs.cpSync(path.join(HERE, 'keyframes'), 'compositions/keyframes', {recursive: true});
+fs.cpSync(path.join(HERE, 'marks'), 'compositions/marks', {recursive: true});
 const mark = name => `compositions/marks/${name}.svg`;
 const AGENTS = [['DeepSeek', 'deepseek', '#6f88ff'], ['Claude', 'claude', '#e58a6b'], ['Cursor', 'cursor', '#c3cbd6'], ['Gemini', 'googlegemini', '#a08bff'], ['Copilot', 'githubcopilot', '#57c7a8'], ['Kimi', 'kimi', '#3fb0ff'], ['Qwen', 'qwen', '#bd6bff'], ['Mistral', 'mistralai', '#ff8f1f']];
 // The key hits inside a place.
@@ -91,7 +98,7 @@ spans.push({scene: LAST, start: stop.to, end: END});
 
 const heads = new Set(), mounts = [];
 spans.forEach(({scene, start, end}, i) => {
-  const built = buildScene({id: `m${i + 1}`, aspect: '16:9', style: 'terminal', brand: {name: 'Nook'}, music: {track: 'none', bpm: cut.bpm}, start, track: i + 1,
+  const built = buildScene({id: `m${i + 1}${OWN}`, aspect: ASPECT, style: 'terminal', brand: {name: 'Nook'}, music: {track: 'none', bpm: cut.bpm}, start, track: i + 1,
     before: spans[i - 1]?.scene, after: spans[i + 1]?.scene,
     scene: {beats: Math.max(2, Math.ceil((end - start) / beat - .05)), ...scene}}, process.cwd());
   if (built.errors) throw new Error(`${scene.type}: ${built.errors.join('; ')}`);
@@ -100,17 +107,17 @@ spans.forEach(({scene, start, end}, i) => {
   const mount = i < spans.length - 1 ? built.mount : built.mount.replace(/data-duration="[\d.]+"/, `data-duration="${(end - start).toFixed(4)}"`);
   mounts.push(`<div class="place" style="z-index:${i + 1}" id="place-${i}">${mount}</div>`);
 });
-fs.writeFileSync('index.html', `<!doctype html>
-<html lang="en" data-resolution="landscape">
+fs.writeFileSync(`${NAME}.html`, `<!doctype html>
+<html lang="en" data-resolution="${SHAPE}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1920, height=1080">
+<meta name="viewport" content="width=${W}, height=${H}">
 <title>Cut to a track by music-sync</title>
 ${[...heads].join('\n')}
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
-  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
+  #root { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; }
   .place { position: absolute; inset: 0; }
   #stop { position: absolute; inset: 0; z-index: 100; background: #000; visibility: hidden; }
 </style>
@@ -118,7 +125,7 @@ ${[...heads].join('\n')}
 <script src="lib/vendor/gsap/gsap.min.js"></script>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-duration="${END}" data-fps="${cut.fps}">
+<div id="root" data-composition-id="main" data-width="${W}" data-height="${H}" data-duration="${END}" data-fps="${cut.fps}">
 ${mounts.join('\n')}
 <div id="stop"></div>
 <audio id="music" src="${TRACK}" data-start="0" data-duration="${cut.length}" data-volume="1" data-track-index="40"></audio>

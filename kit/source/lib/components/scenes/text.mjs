@@ -63,17 +63,27 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 	// The line reads as a line of an editor, not as a poster: a sixth of a wide frame's height at most, a
 	// tenth of a square or tall one, and with a clip between the words still inside the frame.
 	const { H } = K;
-	K.design.fitSize(line, K.safe.w * (hasClip ? 0.56 : 0.86), K.safe.h * (W > H * 1.2 ? 0.17 : 0.11), "sceneTitle", { wrap: "nowrap" });
+	// A line that does not fit in one row, in a square or a tall frame, stands in two, one part under the other:
+	// they change places up and down, and the clip opens between the rows.
+	let stacked = false;
+	try { K.design.fitSize(line, K.safe.w * (hasClip ? 0.56 : 0.86), K.safe.h * (W > H * 1.2 ? 0.17 : 0.11), "sceneTitle", { wrap: "nowrap" }); } catch (error) {
+		if (W > H * 1.2) throw error;
+		stacked = true;
+		for (const node of [a, b]) set(node, { display: "table", margin: "0 auto" });
+		set(gap, { display: "none" });
+		K.design.fitSize(line, K.safe.w * 0.86 / (hasClip ? 1.24 : 1), K.safe.h * 0.2, "sceneTitle", { wrap: "nowrap" });
+	}
 	const em = parseFloat(getComputedStyle(line).fontSize) || 48;
 	const wa = a.getBoundingClientRect().width / (K.scale || 1), wb = b.getBoundingClientRect().width / (K.scale || 1);
-	const sp = gap.getBoundingClientRect().width / (K.scale || 1), high = em * 1.15;
-	const full = wa + sp + wb;
+	const sp = stacked ? em * 0.12 : gap.getBoundingClientRect().width / (K.scale || 1), high = em * 1.15;
+	const full = stacked ? Math.max(wa, wb) : wa + sp + wb;
 	gap.remove();
-	set(line, { width: px(full), height: px(high) });
-	for (const node of [a, b]) set(node, { position: "absolute", left: "0", top: "0", willChange: "transform" });
-	// Where each part stands, from the line's left: in the order it ends in, and in the wrong one.
-	const ends = first ? { a: 0, b: wa + sp } : { a: wb + sp, b: 0 };
-	const begins = first ? { a: wb + sp, b: 0 } : { a: 0, b: wa + sp };
+	set(line, { width: px(full), height: px(stacked ? 2 * high + sp : high) });
+	for (const node of [a, b]) set(node, { position: "absolute", display: "inline-block", margin: "0", left: "0", top: "0", willChange: "transform" });
+	// Where each part stands, from the line's left (its top, in two rows): in the order it ends in, and in the wrong one.
+	const long = stacked ? { a: high, b: high } : { a: wa, b: wb }, middle = { a: (full - wa) / 2, b: (full - wb) / 2 };
+	const ends = first ? { a: 0, b: long.a + sp } : { a: long.b + sp, b: 0 };
+	const begins = first ? { a: long.b + sp, b: 0 } : { a: 0, b: long.a + sp };
 	// The line is a sign of one tube of light: standing, the second light of the family; taken, the first.
 	const { lights, tube, core, glow: tubeGlow } = kineticSign(K, palette, accent, em);
 	// A tube does not come on at once: it flickers for the first third of a second, at 24 frames a second.
@@ -84,7 +94,7 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 	set(caret, { position: "absolute", top: px(-high * 0.08), width: px(caretW), height: px(caretH), background: accent, borderRadius: px(em * 0.02), opacity: "0" });
 
 	// The clip between the words: a strip of its frames over a band of sound, in a selection of the accent.
-	const stripH = high * 1.5, stripW = hasClip ? Math.min(K.safe.w * 0.34, stripH * 4.2) : 0;
+	const stripH = high * 1.5, stripW = hasClip ? Math.min(K.safe.w * (stacked ? 0.86 : 0.34), stripH * 4.2) : 0;
 	// A source drawn into a box as large as needed to cover it, the rest cut off.
 	const cover = (g, source, x, y, w, h) => {
 		const sw = source.videoWidth || source.naturalWidth || source.width, sh = source.videoHeight || source.naturalHeight || source.height;
@@ -175,7 +185,7 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 		return 0.72 + 0.28 * inOut((u - 0.68) / 0.32);
 	};
 	return (l) => {
-		const between = Math.min(ends.a, ends.b) + (first ? wa : wb) + sp / 2;
+		const between = Math.min(ends.a, ends.b) + (first ? long.a : long.b) + sp / 2;
 		const taken = smooth(at(t.select, t.select + 0.12, l));
 		const u = at(t.carry, t.drop, l);
 		// Down onto the line in the last tenth of the carry, a little past it, and back.
@@ -190,24 +200,27 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 		// With a clip the line opens: the words part by the strip's width and the whole line gives room.
 		// The clip opens in a burst that takes its time to stop, and goes a little past its width and back.
 		const opening = hasClip ? at(t.open, t.placed, l) : 0, opened = swift(opening);
-		const room = opened * (stripW + sp);
+		const room = opened * (stacked ? stripH + em * 0.5 : stripW + sp);
 		const left = (which) => begins[which] + (ends[which] - begins[which]) * (which === "a" ? carried : made);
 		// Then the clip grows a little from its own middle and the words go out to the sides.
 		const leaving = hasClip ? at(t.leave, out ? t.arrive : Math.max(t.leave + 0.2, length - 0.05), l) : 0, gone = firm(leaving);
 		// As it grows the line goes out, to nothing by the end of the scene: what follows starts clean.
 		const faded = inOut(at(out ? 0 : 0.25, out ? 0.55 : 1, leaving));
-		const shift = (which) => (ends[which] > ends[which === "a" ? "b" : "a"] ? 1 : -1) * (room / 2 + gone * W * 0.3);
+		const shift = (which) => (ends[which] > ends[which === "a" ? "b" : "a"] ? 1 : -1) * (room / 2 + gone * (stacked ? H * 0.2 : W * 0.3));
 		// As the line opens the words grow and go apart, out of the frame if they must: the clip takes the middle.
 		const grown = 1 + 0.24 * opened;
 		// Nothing stands still once the clip is in: the frame keeps coming closer, slowly, until it goes in.
 		const nearer = hasClip ? 0.07 * inOut(at(t.placed - 0.1, t.leave + 0.15, out ? Math.min(l, t.leave) : l)) : 0;
-		set(line, { scale: ((1 + nearer) * (1 + (out ? 0 : ZOOM) * gone)).toFixed(4), transformOrigin: `${px(between)} 50%`, opacity: (1 - faded).toFixed(3) });
+		set(line, { scale: ((1 + nearer) * (1 + (out ? 0 : ZOOM) * gone)).toFixed(4), transformOrigin: stacked ? `50% ${px(between)}` : `${px(between)} 50%`, opacity: (1 - faded).toFixed(3) });
 		const side = begins.a > ends.a ? -1 : 1;
-		set(a, { translate: `${px(left("a") + shift("a"))} ${px(-height)}`, scale: ((1 + 0.14 * held - 0.03 * Math.sin(Math.PI * settle)) * grown).toFixed(4), transformOrigin: opened > 0 ? `${ends.a < ends.b ? 100 : 0}% 60%` : "50% 60%",
+		// Where a part is from the line's corner: along the line, and across it as it is carried.
+		const along = (which, aside) => (stacked ? `${px(middle[which] + aside)} ${px(left(which) + shift(which))}` : `${px(left(which) + shift(which))} ${px(-aside)}`);
+		const edge0 = (which, other) => (stacked ? `50% ${ends[which] < ends[other] ? 100 : 0}%` : `${ends[which] < ends[other] ? 100 : 0}% 60%`);
+		set(a, { translate: along("a", height), scale: ((1 + 0.14 * held - 0.03 * Math.sin(Math.PI * settle)) * grown).toFixed(4), transformOrigin: opened > 0 ? edge0("a", "b") : "50% 60%",
 			rotate: `${(side * 2.4 * held * Math.sin(Math.PI * u)).toFixed(3)}deg`,
 			// Nearly white at the core, in a glow of the tube's own colour, wider while the words are taken.
 			color: core(selected), textShadow: tubeGlow(selected, 1 + 0.3 * selected) });
-		set(b, { translate: `${px(left("b") + shift("b"))} 0`, scale: grown.toFixed(4), transformOrigin: `${ends.b < ends.a ? 100 : 0}% 60%`, opacity: ((1 - 0.55 * selected) * lit(l)).toFixed(3), color: core(0), textShadow: tubeGlow(0) });
+		set(b, { translate: along("b", 0), scale: grown.toFixed(4), transformOrigin: edge0("b", "a"), opacity: ((1 - 0.55 * selected) * lit(l)).toFixed(3), color: core(0), textShadow: tubeGlow(0) });
 		a.style.opacity = lit(l).toFixed(3);
 		// The caret stands where the words were taken from, then jumps to where they will be put: in front of
 		// the rest of the line, and it stays at that word's first letter while the word steps aside.
@@ -215,17 +228,23 @@ sceneFactories["kinetic-swap-words"] = ({ p, cam, fg, accent, palette, K }) => {
 		const jumped = swift(at(t.carry + (t.drop - t.carry) * 0.46, t.carry + (t.drop - t.carry) * 0.62, l));
 		// With a clip the caret comes back between the words, and the clip grows out of it.
 		const waits = hasClip && l >= t.open - Math.min(0.3, (t.open - t.drop) * 0.5) && opened <= 0.001;
-		set(caret, { left: px(waits ? between - caretW / 2 : from + (to - from) * jumped), opacity: waits || (selected > 0.5 && Math.floor(l / 0.26) % 4 !== 3) ? "1" : "0" });
+		// In two rows it stands before the words of its row, and lies between the rows where the clip will open.
+		const row = begins.a + (ends.a - begins.a) * jumped;
+		set(caret, stacked ? (waits ? { left: px((full - caretH) / 2), top: px(between - caretW / 2), width: px(caretH), height: px(caretW) } : { left: px(middle.a - em * 0.16), top: px(row - high * 0.08), width: px(caretW), height: px(caretH) })
+			: { left: px(waits ? between - caretW / 2 : from + (to - from) * jumped) });
+		set(caret, { opacity: waits || (selected > 0.5 && Math.floor(l / 0.26) % 4 !== 3) ? "1" : "0" });
 		if (strip) {
 			// A window that opens from the caret's own width and height to the strip's, wider first and then to
 			// its full height: the clip behind it fills the room as it comes.
-			const wide = caretW + (stripW - caretW) * (opened + 0.05 * Math.sin(Math.PI * opening) * opened), tall = caretH + (stripH - caretH) * firm(at(0.2, 1, opened));
-			set(strip, { left: px(between - wide / 2), top: px((high - tall) / 2), width: px(wide), height: px(tall), opacity: opened > 0.001 ? "1" : "0" });
+			const burst = opened + 0.05 * Math.sin(Math.PI * opening) * opened, after = firm(at(0.2, 1, opened));
+			const wide = stacked ? caretH + (stripW - caretH) * after : caretW + (stripW - caretW) * burst, tall = stacked ? caretW + (stripH - caretW) * burst : caretH + (stripH - caretH) * after;
+			const stripX = (stacked ? full / 2 : between) - wide / 2, stripY = stacked ? between - tall / 2 : (high - tall) / 2;
+			set(strip, { left: px(stripX), top: px(stripY), width: px(wide), height: px(tall), opacity: opened > 0.001 ? "1" : "0" });
 			// The lights go once round the clip in three seconds, now quicker and now slower; the same turn at the
 			// same moment of the scene.
 			const edge = Math.max(2, em * 0.05), turn = (((l * 120 + 26 * Math.sin(l * 2.1)) % 360 + 360) % 360).toFixed(1);
 			const lightsRound = `conic-gradient(from ${turn}deg, ${lights[0]}, ${lights[1]}, #fff 52%, ${lights[1]}, ${lights[0]})`;
-			for (const [node, grow] of [[ring, edge], [halo, edge * 2.2]]) set(node, { left: px(between - wide / 2 - grow), top: px((high - tall) / 2 - grow), width: px(wide + 2 * grow), height: px(tall + 2 * grow),
+			for (const [node, grow] of [[ring, edge], [halo, edge * 2.2]]) set(node, { left: px(stripX - grow), top: px(stripY - grow), width: px(wide + 2 * grow), height: px(tall + 2 * grow),
 				borderRadius: px(em * 0.12 + grow), background: lightsRound, opacity: opened > 0.001 ? (node === halo ? "0.9" : "1") : "0" });
 			if (drawn) drawn.at(l - t.open);
 			if ((video || drawn) && opened > 0.001 && !(out && leaving > 0)) paint(video ?? drawn.element);

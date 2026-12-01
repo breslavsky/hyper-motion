@@ -2,6 +2,7 @@
 // Each is a plain HyperFrames composition with the turn mounted from the
 // example's recipe; the buttons jump to the moments worth looking at.
 import {loadPlayer, element} from './render.mjs';
+import {whenDrawable} from './drawable.mjs';
 
 export function renderTurn(example) {
   const {turns, ...rest} = example.recipe;
@@ -21,12 +22,12 @@ export function renderTurn(example) {
     player.style.aspectRatio = String(example.width / example.height);
     player.setAttribute('aria-label', `Page Turn: ${example.name}`);
     const buttons = [];
-    player.addEventListener('ready', () => {
+    whenDrawable(player).then(() => {
       status.textContent = `${player.compositionWidth} × ${player.compositionHeight} · ${player.duration.toFixed(2)} s`;
       for (const button of buttons) button.disabled = false;
       shell.dataset.state = 'ready';
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) player.seek(example.moments[0].at); else player.play();
-    }, {once: true});
+    }).catch(error => { status.textContent = error.message; shell.dataset.state = 'error'; });
     player.addEventListener('error', event => { status.textContent = event.detail?.message ?? 'Playback error.'; shell.dataset.state = 'error'; });
     player.setAttribute('src', new URL(`pk/turn-${example.id}.html`, document.baseURI).href);
     screen.append(player);

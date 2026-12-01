@@ -444,7 +444,7 @@
       "files": {
         "camera.mjs": "e79fdcddf4abce7374516814187db483bcab67bfe297f9f1591214f3c8ce53e3",
         "hits.mjs": "f2b7f73a55df42592ecd56171e6e89eb91c677a8aebce3c14214363c87939e88",
-        "USAGE.md": "01f8af5fdcbb562ba8830989e61fc0dc886cf334facf05d57f037d1f62cdeca7",
+        "USAGE.md": "c1886f52e61e67aa5c2c705888e80bc431b75ea68ffe9f2bee3a68f7be053233",
         "SOURCE.json": "146694bdaad39605c5c3b614e2d0b7c5890b759b57c9354340f9398a789f5702"
       }
     },
@@ -546,7 +546,7 @@
       "files": {
         "finish.mjs": "080227cf732937a16633234738d8a48a82d57a58440bf5beb95cf4713f547bcf",
         "events.mjs": "10b6212b6ee9d53fab6d2e864149726378b051d881dba5038bb72a8d7c527f1b",
-        "USAGE.md": "e2859eca4d3d2d2ba4ba97d963bdccc56733f00d102193cf45734fc7712d887a",
+        "USAGE.md": "6b72499c250e07a58b996a749a2d3509ceed17e0dec1fe6a5e697040a4dc7b02",
         "SOURCE.json": "7eb3657542d34b68f12a8bafae886fb1db5a51153b0ed5fa2822df4e99ba7ed2"
       }
     },
@@ -640,7 +640,7 @@
       "files": {
         "turn.mjs": "e94d10d07a09904885948be8168a2ed2cc17da58c10d7b890fc79432b7c4bff0",
         "build.mjs": "cdca64071bbf34fc1ca17108d68bed30b7723015d2b80044205ffd2c26f57bff",
-        "USAGE.md": "6124a22fda54ce7729415e7736c1a3978b2dc1b8de937c4d559f8699aad18542",
+        "USAGE.md": "e96ab091d5559d28af3354fa0ca807263a1007369fad6bdfbe4c709eae8f544f",
         "SOURCE.json": "58762a8767ed45396c95abde7b3b4ac9b1d07e69b465be55df49bc076378dd07"
       }
     },
@@ -746,7 +746,7 @@
         "SOURCE.json": "572950e9e840e532f93ea9478308afce2944e23ff2774470dc45c8912c2ae1a7",
         "USAGE.md": "842a06525712307eb7368d84d08bcf51b100f8e4fd9a09d66dd9d4a587924332",
         "beats.json": "d65e3958a594e1e0a38e38532fd9beccd632d08768e004472f41d64e532aa65d",
-        "build.cjs": "254582f4fb7afa2537a56df2c34d0868d069911c08d1799243a93217ec5cf071",
+        "build.cjs": "6232a71481dbeafce9a1e54232147a4a45c18b7ca17511393857648d6cb85d36",
         "compiler/SOURCE.json": "e6f0c9bf3e603940f7a00f289ae17bb3fee51cc24e41a3806bbd234f1f7ae491",
         "compiler/definitions.cjs": "f94bdaa2f653040abd91af76e2ed0b6fbdc0d9b2561f64f5b9dcaccf38a6de32",
         "compiler/fields.cjs": "64518f0d34c852caa90da58c0a674c90d3d2f5dff331ade7cfd3f1b020dd1316",
@@ -778,7 +778,7 @@
         "components/drawn-screen.mjs": "00e52d960dd345c912d1be950aa8613b092888212b23c1280ab19d7a88dc35e3",
         "components/fit.mjs": "fd6c695bde168dcd6a9a08b23bcb1a03f4e72a6ad9f363cbca934297b7c30e28",
         "components/folders.json": "803c167b42947a4feee660206420f5eef1d0eefff10861fcf73e304e12a02525",
-        "components/glass/background.mjs": "b4a17a783585bddde8509c8c738abad406d790dc90d37eb839fee14185bd8cb4",
+        "components/glass/background.mjs": "ee6eca72c5ea70aa6c79bd90f9adc67d0e2c11bb7baec873d3dc3960de233986",
         "components/glass/components.mjs": "1cafcc412e0bc4142c710fd576c59ff50cf29c11935a1bb00630dc8e9a5c15f6",
         "components/glass/controls.mjs": "03f1b0ac53f3c67b032ea0c4ceec955929a151348094e6e5814ada65ccdb0e8d",
         "components/glass/geometry.mjs": "2965136f62a921f52928d7e1e66918684a4dafec4516e811113ecf46d1e536cb",
@@ -804,8 +804,8 @@
         "components/lens-wall/wall.mjs": "b1cad92ee8584c707b37c3795993de9210199802811cd0554d0b2593df8e1bb7",
         "components/maths.mjs": "c6f28a9ea6ec79cd9dc0240618fecbe97dee9c4ce3a82fb6d61885c4b7a2c326",
         "components/matter.mjs": "608f88dd402b7f553e83581e8bcc2614e0944ba93a07c44ae709c84c5adbd34f",
-        "components/metadata.cjs": "f134ea4905e176504537bfa64b89c934596e03218a9c6b47911ae48152a13a06",
-        "components/metadata.mjs": "feafb413ef8200db72cef359c59ab10e6baaa795cf7aa771c48a4c81992c1c2b",
+        "components/metadata.cjs": "edd17a758aadf23c88f763e61066960eab3632a40f478aed6152638dbfec9bfa",
+        "components/metadata.mjs": "46150c044e9a8babf1baabf4d6c857a24d4298748454ab0602f6b937e381f000",
         "components/metal/metal.mjs": "51241e7e7e3c098407400876b5986a80d885137a492ef48c58ca04bd3441e53a",
         "components/metal/vendor/INTEGRITY.json": "f4659b79328c9c56ac42bd3ed266949f33fd5c67a68a9fec5760918e88cafc45",
         "components/metal/vendor/METAL-LICENSE": "915a283980628a0ca9e7b423ebafc6f3a0fa1e630ff17d34e59034808d92011c",
@@ -822,8 +822,8 @@
         "components/phone-menu.mjs": "e1b247ad8004707d2700164438190e2a2e567a8da88fa7fcf5b4436039efcc90",
         "components/presentation.css": "ab65419f17a3ac3c8060c9b9eaced088ff931a1ee37db51bfd68a2943d82b7ba",
         "components/presentation.mjs": "1526fe442fbc3e13883b1e94a4ed2a067ca472eebbed12cbc823ca43062881be",
-        "components/registry.mjs": "7126dd55946bad3d21946330eddf4fc59f319cd21f79dae21f36a70e30dff5ac",
-        "components/runtime.mjs": "5e50370742a3efdc3506df6fa885f32cbfef8581dc18cb4214af7c881b94248f",
+        "components/registry.mjs": "7fee7ce48420b400a99253ac80cd37f4cd82d45a2ac1bb771bc2db8db6eb29a8",
+        "components/runtime.mjs": "4c0f56a217fd20ef7e1ea7c12113cc4b75c2b0bc694ea993e3a13f595ec82390",
         "components/scene-moments.cjs": "8ba45ed7faeafdeac3788f3b8adca50a0badbacb9f1648cb20603826d5dcf379",
         "components/scene-moments.mjs": "e831e5d7a88c80cdb4fa33e3e8ee1b5a4bc3cd69e0bd942cd4c78093d41d3251",
         "components/scenes/_shared/charts.mjs": "d86591fee36bd51c9d37c8d9025f17d8b27d0045d08eb807cdf02365ce921f71",
@@ -926,7 +926,7 @@
         "components/scenes/shapes/polar.mjs": "971f30960cd29e13b4cf975ca9795e48a3c8e7eb135b9d8beaa89e70b4f06697",
         "components/scenes/shapes/thinking-orb.mjs": "d00b86b88b8a1bf252c127355365f35b1ad2c52f65ec839e9ad2f6f8ffe0035f",
         "components/scenes/synth3d.mjs": "26fcbaacd2167ceb6ee3bf5ed025dc7bf70f7ad3a60bde59c3d20c24cb86f82a",
-        "components/scenes/text.mjs": "459b8fef55e49c01bfbcd09d55a10b84ba6d57dc07a971e5229117bbff28d88f",
+        "components/scenes/text.mjs": "ed2ae9503cf2bcd7f93151e13d521416588e0753282e43cc486af84c2ae4434f",
         "components/scenes/three.mjs": "475ebcd96c80a3e1590768c99a77c0d21aecc179037d9d9ca7e885f8e2a67d68",
         "components/scenes/trash-drop.mjs": "f38293ced676ab9e3ae6bad0556eab1010aa3280324bea8e00a4950c085ac868",
         "components/scenes/ui.mjs": "05bd65dd8b35c94ae97515fa4c56e59bd66df8f9a1f17a962f77dab73d34760c",

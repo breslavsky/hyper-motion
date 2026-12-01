@@ -69,14 +69,17 @@ component draws only the sheet in the air and its shadow, over them.
 
 ```html
 <div id="turn" style="position:absolute;inset:0;z-index:50"></div>
-<script type="module">
-  import {mountTurn, frameOf} from "./<kit>/turn.mjs";
+<script>
+  const ready = import("./<kit>/turn.mjs").then(({mountTurn, frameOf}) => {
   const turn = mountTurn(document.getElementById("turn"), {
     width: 1080, height: 1920, duration: 30,
     turns: [{at: 6.4, front: paintPageOne}, {at: 13.4, front: paintPageTwo}],
   });
-  await turn.ready;
   turn.attach(tl);              // tl is the page's own paused GSAP timeline
+  return turn.ready;
+  });
+  // The film waits for this: without it a slow network plays the page before the page is there.
+  ((window.__hf ??= {}).buildReady ??= {}).turn = ready;
 </script>
 ```
 

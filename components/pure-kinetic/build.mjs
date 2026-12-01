@@ -49,7 +49,9 @@ export function buildProject(destination, spec) {
 <style>#root{position:absolute;inset:0;overflow:hidden}#root *{box-sizing:border-box}</style>
 <div id="content-${s.id}" class="clip" data-start="0" data-duration="${s.duration}" data-track-index="0" style="position:absolute;inset:0"></div>
 <script>(function(){const root=document.getElementById('content-${s.id}');const variables=window.__hyperframes?.getVariables?.()||{};
-import('./assets/pk/runtime.mjs').then(({mount})=>mount(root,${json(s)},variables,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines["${s.kind}"]=timeline;}).catch(e=>{window.__mfErrors??=[];window.__mfErrors.push(e.message);console.error(e);});})();</script>
+const ready=import('./assets/pk/runtime.mjs').then(({mount})=>mount(root,${json(s)},variables,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines["${s.kind}"]=timeline;});
+const host=root.closest('[data-composition-file],[data-composition-src]');window.__hf??={};window.__hf.buildReady??={};window.__hf.buildReady['component:'+(host?.dataset.compositionId??"${s.id}")]=ready;
+ready.catch(e=>{window.__mfErrors??=[];window.__mfErrors.push(e.message);console.error(e);});})();</script>
 </div></template></body></html>`);
   }
   const hosts=scenes.map((s,i)=>{const values=Object.fromEntries(nativeVariables(s.kind,s.data,s.style,s.duration).map(v=>[v.id,v.default]));return `<div id="${s.id}" class="clip" data-composition-id="${s.id}" data-composition-src="compositions/${definitionFile(s)}" data-variable-values='${escape(JSON.stringify(values))}' data-start="${s.start}" data-duration="${s.duration}" data-track-index="${i+1}" data-track-kind="graphics" data-width="${width}" data-height="${height}" style="position:absolute;inset:0"></div>`;}).join('\n');

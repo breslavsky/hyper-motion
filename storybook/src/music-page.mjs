@@ -2,7 +2,8 @@
 // what the skill read in its track: every hit, and the places the shots stand
 // on. The playhead follows the film; a click on a place goes to it.
 import {element} from './render.mjs';
-import {filmPlayer} from './film.mjs';
+import {SHAPES, filmPlayer} from './film.mjs';
+import {whenDrawable} from './drawable.mjs';
 import {FILMS} from './film-credit.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -68,41 +69,66 @@ export function renderMusic({map, cut, parts, film}, page = 'music-sync') {
   write('parts: from the measured loudness and bass', {x: W - 6, y: H - 11, 'font-size': 13, fill: '#8b93a5', 'text-anchor': 'end'});
   const head = draw('rect', {x: 0, y: 4, width: 2, height: MID + 58, fill: '#fff'});
 
+  // The film in another format is another page of it: it goes on from where this one is, playing or standing.
+  const screen = element('div', 'pk-screen'), bar = element('div', 'pk-shapes');
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Format of the film');
+  let playing = null, shown = null;
+  const buttons = Object.entries(SHAPES).map(([shape, {name, icon: [left, top, wide, tall]}]) => {
+    const button = element('button');
+    Object.assign(button, {type: 'button', title: name});
+    button.setAttribute('aria-label', name);
+    button.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="${left}" y="${top}" width="${wide}" height="${tall}" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+    button.addEventListener('click', () => { if (shape !== shown) show(shape); });
+    return [shape, button];
+  });
+  bar.append(...buttons.map(([, button]) => button));
   // With its sound: the track is what this page is about.
-  filmPlayer({page}).then(player => {
-    const screen = element('div', 'pk-screen');
-    player.style.setProperty('--pk-player-width', `min(1280px, calc(max(240px, calc(100vh - var(--pk-preview-reserve, 420px))) * ${16 / 9}))`);
-    player.addEventListener('ready', () => {
-      const size = `${player.compositionWidth} × ${player.compositionHeight} · ${player.duration.toFixed(2)} s`;
-      status.textContent = size;
-      shell.dataset.state = 'ready';
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) player.seek(cut.places[1].start); else {
+  const show = async shape => {
+    shown = shape;
+    for (const [name, button] of buttons) button.setAttribute('aria-pressed', String(name === shape));
+    const before = playing, at = before?.currentTime ?? 0, going = before ? !before.paused : !matchMedia('(prefers-reduced-motion: reduce)').matches, muted = Boolean(before?.muted);
+    before?.pause();
+    status.textContent = 'Loading…';
+    shell.dataset.state = 'loading';
+    try {
+      const player = await filmPlayer({page, shape});
+      if (shown !== shape) return;
+      playing = player;
+      player.muted = muted;
+      player.style.setProperty('--pk-player-width', `min(1280px, calc(max(240px, calc(100vh - var(--pk-preview-reserve, 420px))) * ${SHAPES[shape].ratio}))`);
+      whenDrawable(player, text => { if (playing === player) status.textContent = text; }).then(() => {
+        if (playing !== player) return;
+        const size = `${player.compositionWidth} × ${player.compositionHeight} · ${player.duration.toFixed(2)} s`;
+        status.textContent = size;
+        shell.dataset.state = 'ready';
+        if (before) player.seek(at); else if (!going) player.seek(cut.places[1].start);
+        if (!going) return;
         player.play();
         // A page nobody has clicked yet may not play sound: the browser says so by leaving the film where it is.
-        setTimeout(() => { if (player.paused) status.textContent = 'Press play: the browser waits for a click before it plays sound.'; }, 1500);
+        setTimeout(() => { if (playing === player && player.paused) status.textContent = 'Press play: the browser waits for a click before it plays sound.'; }, 1500);
         player.addEventListener('play', () => { status.textContent = size; });
-      }
-      const follow = () => {
-        if (!shell.isConnected) return;
-        const t = player.currentTime ?? 0;
-        head.setAttribute('x', String(x(Math.min(t, seconds))));
-        cut.places.forEach((place, i) => blocks[i].setAttribute('opacity', t >= place.start && t < place.end ? '1' : '.5'));
-        parts.forEach((part, i) => bars[i].setAttribute('opacity', t >= part.from && t < part.to ? '1' : '.6'));
-        requestAnimationFrame(follow);
-      };
-      follow();
-    }, {once: true});
-    player.addEventListener('error', event => { status.textContent = event.detail?.message ?? 'Playback error.'; shell.dataset.state = 'error'; });
-    svg.addEventListener('click', event => { const box = svg.getBoundingClientRect(); player.seek((event.clientX - box.left) / box.width * seconds); });
-    screen.append(player);
-    const details = element('details', 'pk-recipe');
-    details.open = true;
-    details.append(element('summary', '', 'The three commands'), element('p', '', 'Measure the track, lay the film on it, check the film that came out. They run on your machine and cost nothing. See skills/music-sync/SKILL.md.'),
-      element('pre', '', about.commands));
-    const credit = element('p', 'pk-credit', about.note ?? 'Inspired by ');
-    if (about.credit) credit.append(Object.assign(element('a', '', about.credit.name), {href: about.credit.url, target: '_blank', rel: 'noopener'}));
-    shell.append(screen, credit, svg, details);
-  }).catch(error => { status.textContent = error.message; shell.dataset.state = 'error'; });
+      }).catch(error => { if (playing === player) { status.textContent = error.message; shell.dataset.state = 'error'; } });
+      player.addEventListener('error', event => { if (playing !== player) return; status.textContent = event.detail?.message ?? 'Playback error.'; shell.dataset.state = 'error'; });
+      screen.replaceChildren(player);
+    } catch (error) { status.textContent = error.message; shell.dataset.state = 'error'; }
+  };
+  const follow = () => {
+    const t = playing?.currentTime ?? 0;
+    head.setAttribute('x', String(x(Math.min(t, seconds))));
+    cut.places.forEach((place, i) => blocks[i].setAttribute('opacity', t >= place.start && t < place.end ? '1' : '.5'));
+    parts.forEach((part, i) => bars[i].setAttribute('opacity', t >= part.from && t < part.to ? '1' : '.6'));
+    if (shell.isConnected || !playing) requestAnimationFrame(follow);
+  };
+  svg.addEventListener('click', event => { const box = svg.getBoundingClientRect(); playing?.seek((event.clientX - box.left) / box.width * seconds); });
+  const details = element('details', 'pk-recipe');
+  details.open = true;
+  details.append(element('summary', '', 'The three commands'), element('p', '', 'Measure the track, lay the film on it, check the film that came out. They run on your machine and cost nothing. See skills/music-sync/SKILL.md.'),
+    element('pre', '', about.commands));
+  const credit = element('p', 'pk-credit', about.note ?? 'Inspired by ');
+  if (about.credit) credit.append(Object.assign(element('a', '', about.credit.name), {href: about.credit.url, target: '_blank', rel: 'noopener'}));
+  shell.append(bar, screen, credit, svg, details);
+  show('landscape').then(follow);
   const root = element('div', 'pk-page');
   root.append(shell);
   return root;

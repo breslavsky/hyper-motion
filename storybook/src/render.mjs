@@ -3,6 +3,7 @@ import {aspectOf, makeFilm} from './model.mjs';
 import definitions from '../generated/metadata.mjs';
 import {createPreviewController, createVisibilityCoordinator} from './visibility.mjs';
 import {backgroundPicker} from './glass-background.mjs';
+import {whenDrawable} from './drawable.mjs';
 
 let playerReady;
 export function loadPlayer() {
@@ -168,7 +169,9 @@ class ComponentStory extends HTMLElement {
               if (!settled) rejectMount(error);
               else if (!destroyed) { destroy(); fail(error); }
             });
-            player.addEventListener('ready', () => {
+            // The thirty seconds are for the page; its files come as fast as the network brings them.
+            player.addEventListener('ready', () => clearTimeout(timer), {once: true});
+            whenDrawable(player).then(() => {
               if (settled || signal.aborted || !this.isConnected) return;
               settled = true; cleanup(); this.dataset.state = 'ready';
               status.textContent = `${player.compositionWidth} × ${player.compositionHeight} · ${player.duration.toFixed(2)} s`;
@@ -179,7 +182,7 @@ class ComponentStory extends HTMLElement {
                 get duration() { return player.duration; },
                 play: () => player.play(), pause: () => player.pause(), seek: at => player.seek(at), destroy,
               });
-            }, {once: true});
+            }, rejectMount);
             const url = new URL('pk/preview.html', document.baseURI); url.hash = encodeURIComponent(JSON.stringify(film));
             if (background?.file) {
               blobUrl = URL.createObjectURL(background.file);
@@ -238,7 +241,9 @@ class ComponentStory extends HTMLElement {
       // Audio must be decoded and the first native frame painted before a
       // trusted click can start the full score. Ordinary visual previews keep
       // their existing ready/autoplay behaviour.
-      player.addEventListener(story.hasAudio ? 'painted' : 'ready', () => {
+      player.addEventListener('ready', () => clearTimeout(this.timer), {once: true});
+      const painted = story.hasAudio && new Promise(done => player.addEventListener('painted', done, {once: true}));
+      Promise.all([whenDrawable(player, text => { status.textContent = text; }), painted]).then(() => {
         if (!this.isConnected || this.failed || initialized) return;
         initialized = true;
         clearTimeout(this.timer); this.dataset.state = 'ready';
@@ -247,7 +252,7 @@ class ComponentStory extends HTMLElement {
         if (soundButton) soundButton.disabled = false;
         if (story.hasAudio || matchMedia('(prefers-reduced-motion: reduce)').matches) player.seek(story.steps?.[0].at ?? player.duration * .6);
         else player.play();
-      });
+      }, error => fail(error.message));
       const url = new URL(story.url, document.baseURI);
       player.setAttribute('src', url.href); screen.append(player); shell.append(screen);
       this.timer = setTimeout(() => fail('The preview did not load within 30 seconds. Check the console and asset paths.'), 30000);

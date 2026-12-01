@@ -27,13 +27,17 @@ function sceneVariables(plan,ps) {
 }
 
 // The file of one scene definition, which a native host points at. `runtime`
-// is the kit's runtime module as the page sees it.
+// is the kit's runtime module as the page sees it. The scene tells HyperFrames
+// when it can be drawn (`buildReady`), whoever's film it stands in: a player
+// and a render wait for that, and without it they begin on an empty frame.
 function sceneDefinition({definitionId,duration,variables,config,runtime='./lib/components/runtime.mjs'}) {
   return `<!doctype html><html data-composition-id="${definitionId}" data-composition-duration="${duration}" data-composition-variables='${escape(JSON.stringify(variables))}'><body><template>
 <div id="scene-root" data-composition-id="${definitionId}" data-duration="${duration}" style="position:absolute;inset:0">
 <div id="scene-content" class="clip" data-start="0" data-duration="${duration}" data-track-index="0" style="position:absolute;inset:0"></div>
 <script>(function(){const root=document.getElementById('scene-content');const host=root.closest('[data-composition-file],[data-composition-src]');const config=JSON.parse(host?.getAttribute('data-pk-config')||${json(JSON.stringify(config))});const variables=window.__hyperframes?.getVariables?.()||{};
-import('${runtime}').then(({mountScene})=>mountScene(root,config,variables,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines[${json(definitionId)}]=timeline;}).catch(error=>{window.__pkErrors??=[];window.__pkErrors.push(String(error?.stack??error));console.error('component failed',config.id,error);});})();</script>
+const ready=import('${runtime}').then(({mountScene})=>mountScene(root,config,variables,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines[${json(definitionId)}]=timeline;});
+window.__hf??={};window.__hf.buildReady??={};window.__hf.buildReady['pk:'+config.id]=ready;
+ready.catch(error=>{window.__pkErrors??=[];window.__pkErrors.push(String(error?.stack??error));console.error('component failed',config.id,error);});})();</script>
 </div></template></body></html>`;
 }
 

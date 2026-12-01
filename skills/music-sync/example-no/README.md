@@ -5,11 +5,15 @@ no to the rest. A drum of ideas stops on "Too many ideas."; "NO" three times, a
 beat each; a hand takes the one thing that is left, a phone, taps its app, and
 the app is the whole frame as the track's main theme comes in. The rule goes on:
 the manual is thrown away ("Just your hands"), a laptop is opened with one hand,
-"Take away everything until only the idea is left.", "hello" is written on a
-tablet. "One more thing"? "NO." From the library's own scenes.
+"Take away everything until only the idea is left.", a tablet is laid down. "One more thing"? "NO." From the library's own scenes.
 
 It is a film of a fan of Apple, made to show the library. It is not Apple's and
-Apple has nothing to do with it; "One more thing" and the marks are Apple's. The hand of "hello" is ours (`hello.mjs`). The track is "Clean Hit",
+Apple has nothing to do with it; "One more thing", the marks and the clips are Apple's.
+The clips on the wall, the laptop and the tablet are moments of Apple's films on
+its YouTube channel (iPhone 18 Pro, iPhone Duo, AirPods 5, AirPods Max 2, HomeView,
+MacBook Neo, HomePod mini 2, Mac Studio); they are on our CDN, small, and under no
+licence of this repository. The path of the mark on the phone's app
+(`marks/apple.svg`) is from Material Design Icons (Apache-2.0). The track is "Clean Hit",
 made with Suno.
 
 The words and the scenes are in `build.mjs`; every time is in `cut.js`, which

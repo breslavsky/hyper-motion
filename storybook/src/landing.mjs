@@ -3,6 +3,7 @@
 import catalog from '../generated/catalog.json';
 import {landingHtml} from './landing-page.mjs';
 import {filmPlayer} from './film.mjs';
+import {whenDrawable} from './drawable.mjs';
 
 export function renderLanding() {
   const page = Object.assign(document.createElement('main'), {className: 'hm-landing'});
@@ -25,7 +26,7 @@ function showFilm(place) {
   const play = player => { place.dataset.state = 'playing'; player.setAttribute('controls', ''); player.seek(0); player.play(); };
   const rest = player => { asked = false; place.dataset.state = 'still'; player.removeAttribute('controls'); player.seek(STILL); };
   const load = () => film ??= filmPlayer({loop: false, controls: false}).then(player => {
-    player.addEventListener('ready', () => { ready = true; if (asked) play(player); else rest(player); }, {once: true});
+    whenDrawable(player).then(() => { ready = true; if (asked) play(player); else rest(player); }, () => { place.dataset.state = 'still'; });
     player.addEventListener('ended', () => rest(player));
     player.addEventListener('error', () => { place.dataset.state = 'still'; });
     place.prepend(player);

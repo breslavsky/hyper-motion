@@ -119,7 +119,11 @@ export async function loadVideoSource(context,{path,inputId,width,height,whole=f
   if(decoder){
     decoder.muted=true;decoder.playsInline=true;decoder.preload='auto';
     if(foreign(url,doc))decoder.crossOrigin='anonymous';
-    const ready=waitFor('loadeddata');
+    // Ready is when it can play to its end as fast as it is asked for, or the browser has fetched all it will: at its
+    // first frame alone the picture would stand still while the rest comes.
+    const ready=Promise.all([waitFor('loadeddata'),Promise.race([waitFor('canplaythrough'),waitFor('loadeddata').then(()=>waitFor('suspend'))])]);
+    // Safari on a phone fetches no picture of a video nobody has played: one without sound may be played for a moment.
+    decoder.addEventListener('suspend',()=>{if(decoder.readyState<2)decoder.play().then(()=>decoder.pause(),()=>{});},{once:true});
     decoder.src=url;decoder.load();await ready;
     if(!Number.isFinite(decoder.duration)||decoder.duration<=0)throw new Error(`${label} has no finite duration: ${path}`);
     blit(decoder,decoder.videoWidth,decoder.videoHeight);painted=0;

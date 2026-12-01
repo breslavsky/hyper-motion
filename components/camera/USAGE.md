@@ -20,9 +20,9 @@ It is not a 3D camera: nothing has depth. A scene with real depth has its own
   <div data-cam="chart" style="position:absolute;left:1700px;top:520px;width:620px;height:380px">…</div>
   <button data-cam="button" style="position:absolute;left:2500px;top:1250px">Export</button>
 </div>
-<script type="module">
-  import {mountCamera} from './<kit>/camera.mjs';
+<script>
   const tl = window.__timelines.main;            // the page's own paused GSAP timeline
+  const ready = Promise.all([import('./<kit>/camera.mjs'), document.fonts.ready]).then(([{mountCamera}]) => {
   mountCamera(document.getElementById('world'), {
     width: 1920, height: 1080, duration: 8,
     stops: [
@@ -34,6 +34,9 @@ It is not a 3D camera: nothing has depth. A scene with real depth has its own
     hits: [0.5, 1, 2.5, 3, 4.5, 5],
     life: {amount: 5, seed: 2},
   }).attach(tl, 0);
+  });
+  // The film waits for this: without it a slow network plays the page before the camera is there.
+  ((window.__hf ??= {}).buildReady ??= {}).camera = ready;
 </script>
 ```
 

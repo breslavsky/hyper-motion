@@ -28,7 +28,9 @@ export async function buildProject(destination,spec={}) {
 <style>#root{position:absolute;inset:0;overflow:hidden}#root *{box-sizing:border-box}</style>
 <div id="world-content" class="clip" data-start="0" data-duration="${duration}" data-track-index="0" style="position:absolute;inset:0"></div>
 <script>(function(){const root=document.getElementById('world-content');const variables=window.__hyperframes?.getVariables?.()||{};
-import('./assets/ui-world/runtime.mjs').then(({mount})=>mount(root,${json(config)},variables,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines['ui-world']=timeline;}).catch(e=>{window.__mfErrors??=[];window.__mfErrors.push(e.message);console.error(e);});})();</script>
+const ready=import('./assets/ui-world/runtime.mjs').then(({mount})=>mount(root,${json(config)},variables,window.gsap)).then(({timeline})=>{window.__timelines=window.__timelines||{};window.__timelines['ui-world']=timeline;});
+window.__hf??={};window.__hf.buildReady??={};window.__hf.buildReady['ui-world']=ready;
+ready.catch(e=>{window.__mfErrors??=[];window.__mfErrors.push(e.message);console.error(e);});})();</script>
 </div></template></body></html>`);
   const clips=audio.clips.map((clip,index)=>`<audio id="${escape(clip.id)}" src="${escape(clip.src)}" data-start="${clip.start}" data-duration="${clip.duration}" data-volume="${clip.gain}" data-track-index="${index+2}" data-ui-event="${escape(clip.eventId)}"></audio>`).join('\n');
   fs.writeFileSync(path.join(dest,'index.html'),`<!doctype html><html><head><meta charset="utf-8"><style>${fonts}\nhtml,body{margin:0;width:${width}px;height:${height}px;overflow:hidden;background:${plan.style.bg}}#main{position:relative;width:${width}px;height:${height}px}</style><link rel="stylesheet" href="assets/fonts.css"></head><body>

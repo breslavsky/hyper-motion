@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -98,6 +99,9 @@ for (const [folder, page] of [['example', 'music-sync'], ['example-no', 'music-s
   const example = path.resolve(here, '../skills/music-sync', folder);
   fs.copyFileSync(path.join(example, 'index.html'), path.join(output, `${page}.html`));
   fs.cpSync(path.join(example, 'compositions'), path.join(output, 'compositions'), {recursive: true});
+  // The same film in the other formats, built here: nothing of them is kept.
+  for (const [aspect, shape] of [['1:1', 'square'], ['9:16', 'portrait']])
+    execFileSync(process.execPath, [path.join(example, 'build.mjs'), '--aspect', aspect, '--name', `${page}-${shape}`], {cwd: output, stdio: ['ignore', 'ignore', 'inherit']});
   const cut = JSON.parse(fs.readFileSync(path.join(example, 'cut.js'), 'utf8').match(/window\.beatCut = (.*);/)[1]);
   fs.writeFileSync(path.join(generated, `${page}.json`), JSON.stringify({map: JSON.parse(fs.readFileSync(path.join(example, 'map.json'), 'utf8')), cut,
     parts: JSON.parse(fs.readFileSync(path.join(example, 'parts.json'), 'utf8')).parts,

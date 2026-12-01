@@ -19,9 +19,9 @@ It draws nothing of the film: it is laid over what the page already shows.
     <h1>Everything the film shows</h1>
   </div>
 </div>
-<script type="module">
-  import {mountFinish} from './<kit>/finish.mjs';
+<script>
   const tl = window.__timelines.main;            // the page's own paused GSAP timeline
+  const ready = import('./<kit>/finish.mjs').then(({mountFinish}) => {
   mountFinish(document.getElementById('root'), {
     width: 1920, height: 1080, fps: 30, duration: 6, seed: 3,
     grain: 0.1,
@@ -30,6 +30,9 @@ It draws nothing of the film: it is laid over what the page already shows.
     shakes: [{t: 2, d: 0.25, amp: 0.012}, {t: 4.5, d: 0.25, amp: 0.02}],
     hits: [2, 3, 4.5],
   }).attach(tl, 0);
+  });
+  // The film waits for this: without it a slow network plays the page before the finish is there.
+  ((window.__hf ??= {}).buildReady ??= {}).finish = ready;
 </script>
 ```
 

@@ -1,7 +1,7 @@
 import {createContext,applyTypography,loadFonts,loadImages,loadEmoji} from './context.mjs';
 import {createComponentLibrary,preloadFamilies} from './index.mjs';
 import {fitScene} from './fit.mjs';
-import {registerScene,rejectScene,unregisterScene} from './registry.mjs';
+import {announceScene,registerScene,rejectScene,unregisterScene} from './registry.mjs';
 import {componentTiming,resolveContent} from './timing.mjs';
 import {resolveBrandStyle,surfaceForeground} from './brand-tokens.mjs';
 import {loadGlassBackground,loadVideoSource} from './glass/background.mjs';
@@ -64,15 +64,13 @@ function withMeasurable(stage,run){
     for(const [prop,value,priority] of saved)value?stage.style.setProperty(prop,value,priority):stage.style.removeProperty(prop);
   }
 }
-async function bounded(promise,label,ms=15000){
-  let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(`${label} timed out`)),ms);})]);}finally{clearTimeout(timer);}
-}
 
 /** A single independent native component. The parent timeline never calls its clock. */
 export async function mountScene(host,config,variables={},gsap){
   const nativeHost=host.closest('[data-composition-file],[data-composition-src]');
   const id=nativeHost?.dataset.compositionId??config.id;
   let ownedStage,ownedContext;
+  announceScene(id);
   try{
     await preloadFamilies((config.plan.scenes??[]).map(planned=>planned.scene?.type).filter(Boolean));
     const sourcePlan=structuredClone(config.plan),sourcePs=structuredClone(config.ps);
@@ -122,7 +120,7 @@ export async function mountScene(host,config,variables={},gsap){
     // A font a scene sets its words in whatever the film's own (a sign of tubes): asked for with the scene's letters.
     for(const font of metadata[ps.scene.type]?.fonts?.(ps.scene)??[])await host.ownerDocument.fonts.load(font,[...new Set(JSON.stringify(ps.scene))].join(''));
     await loadImages(ctx);
-    if(ps.scene.background)K.glassBackground=await bounded(loadGlassBackground(ctx,id),'Glass background');
+    if(ps.scene.background)K.glassBackground=await loadGlassBackground(ctx,id);
     // A scene that plays videos inside its own picture asks for them here,
     // in the size it draws them: K.videoSource(index or path,width,height).
     K.sceneVideos=[];
@@ -166,11 +164,13 @@ export async function mountScene(host,config,variables={},gsap){
     const inner=selfCamera?null:el('div','layer',cam);
     const draw=withMeasurable(stage,()=>builder({p:{...ps,dur:ps.ldur??ps.dur,beatLen:plan.beat*(ps.speed??1)},root:sceneRoot,cam:inner??cam,fg:foreground,accent:ps.accent,palette:plan.palette,bg:ps.bg==='sky'?plan.palette.sky:ps.bg,K}));
     if(typeof draw!=='function')throw new Error(`${scene.type}: factory did not return a draw function`);
-    await bounded(Promise.all(ctx.pending),'Component assets');
+    // A file is waited for as long as it takes to come: on a slow network a scene is late, not lost. One that cannot
+    // be loaded fails by itself.
+    await Promise.all(ctx.pending);
     // A scene that shows its videos later than it starts says when (`videoFrom`).
     const videoFrom=(metadata[scene.type]?.videoFrom?.(scene,ps.ldur??ps.dur*(ps.speed??1),sourcePlan.beat*(ps.speed??1))??0)/(ps.speed??1);
-    const sceneVideos=await bounded(Promise.all(K.sceneVideos),'Scene videos');
-    await bounded(Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode?.())),'Component image decoding');
+    const sceneVideos=await Promise.all(K.sceneVideos);
+    await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode?.()));
     const instance={id,root:stage,sceneRoot,plan,ps,context:ctx,life,cam,inner,draw,sky:l=>{sky(l);decoDraw(l);},...filter,
       surfaceForeground:K.surfaceForeground??foreground,duration:ps.dur,clipStart:config.clipStart??0,clipDuration:config.clipDuration??ps.dur,ab:post.aberration??0,lastVisible:true};
     const brandText=brand=>Object.fromEntries(Object.entries(brand??{}).filter(([key])=>!['font','colors','logo','tokens'].includes(key)));

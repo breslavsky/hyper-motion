@@ -53,8 +53,9 @@ a.hm-shield:hover { filter: brightness(1.12); }
 .hm-film button:hover { background: rgba(8, 10, 16, .22); }
 .hm-film button span { display: inline-flex; align-items: center; gap: 12px; padding: 18px 32px 18px 26px; border-radius: 999px; background: #fff; }
 .hm-film button:focus-visible { outline: 3px solid #2463eb; outline-offset: -6px; }
-.hm-film[data-state="loading"] button { cursor: progress; }
-.hm-film[data-state="loading"] button span { opacity: .6; }
+/* Asked for before it has come: the button gives way to the ring of drawable.mjs. */
+.hm-film[data-state="loading"] button { display: none; }
+.hm-film[data-state="still"] hyperframes-player { --pk-loading-sign: hidden; }
 .hm-film[data-state="playing"] button { display: none; }
 .hm-logo { display: inline-flex; }
 .hm-logo img { display: block; height: 22px; width: auto; }
