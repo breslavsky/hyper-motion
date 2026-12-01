@@ -1,0 +1,2632 @@
+{
+ "tracks": [
+  {
+   "id": "acoustic-bed",
+   "title": "Organic Acoustic",
+   "genre": "acoustic",
+   "use": "bed",
+   "bpm": 100.0,
+   "measuredBpm": 100.0,
+   "key": "G major",
+   "seconds": 60.03,
+   "file": "acoustic/acoustic-bed.m4a",
+   "sha256": "2a930954ee652db05bcdbf1839065120c92e042a1ce4e5fd1556dcfc92bae3cb",
+   "bytes": 1464229,
+   "starts": {
+    "start": 0.0,
+    "drop": 38.446
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 19.24,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 19.24,
+     "to": 38.45,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 38.45,
+     "to": 57.55,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 57.55,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 41,
+   "sound": "organic acoustic folk-pop, fingerpicked acoustic guitar, soft percussion, upright piano, warm strings",
+   "prompt": "organic acoustic folk-pop, fingerpicked acoustic guitar, soft percussion, upright piano, warm strings, 100 BPM, G major. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "acoustic-story",
+   "title": "Organic Acoustic",
+   "genre": "acoustic",
+   "use": "story",
+   "bpm": 100.0,
+   "measuredBpm": 100.0,
+   "key": "G major",
+   "seconds": 60.03,
+   "file": "acoustic/acoustic-story.m4a",
+   "sha256": "53acb4b0e4d716a6103914b71dafe65abab085c7c6e012589b645f6831912682",
+   "bytes": 1461030,
+   "starts": {
+    "start": 0.0,
+    "build": 18.043
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 18.33,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 18.33,
+     "to": 38.62,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 38.62,
+     "to": 57.69,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 57.69,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 57,
+   "sound": "organic acoustic folk-pop, fingerpicked acoustic guitar, soft percussion, upright piano, warm strings",
+   "prompt": "organic acoustic folk-pop, fingerpicked acoustic guitar, soft percussion, upright piano, warm strings, 100 BPM, G major. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "afro-house-bed",
+   "title": "Afro House",
+   "genre": "afro-house",
+   "use": "bed",
+   "bpm": 122.0,
+   "measuredBpm": 122.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "afro-house/afro-house-bed.m4a",
+   "sha256": "4555c81d108a189bcaa881314b2616cc95e798463c8d3ed171eaa3db1495a830",
+   "bytes": 1483501,
+   "starts": {
+    "start": 0.0,
+    "build": 16.253,
+    "drop": 31.499
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 16.03,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 16.03,
+     "to": 23.3,
+     "energy": 3
+    },
+    {
+     "kind": "break",
+     "from": 23.3,
+     "to": 31.51,
+     "energy": 2
+    },
+    {
+     "kind": "drop",
+     "from": 31.51,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 91,
+   "sound": "afro house, deep rolling kick, live congas and shakers, melodic piano, flute and kalimba, warm bass",
+   "prompt": "afro house, deep rolling kick, live congas and shakers, melodic piano, flute and kalimba, warm bass, 122 BPM, A minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "afro-house-hype",
+   "title": "Afro House",
+   "genre": "afro-house",
+   "use": "hype",
+   "bpm": 122.0,
+   "measuredBpm": 122.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "afro-house/afro-house-hype.m4a",
+   "sha256": "ad81ff2e11f56d662ab58efa9f267804458c31c58ba5b994ffc1e47efaa1c2c1",
+   "bytes": 1511850,
+   "starts": {
+    "start": 0.0,
+    "build": 12.326,
+    "drop": 27.575
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 12.2,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 12.2,
+     "to": 25.7,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 25.7,
+     "to": 27.56,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 27.56,
+     "to": 60.03,
+     "energy": 5
+    }
+   ],
+   "keyHits": 78,
+   "sound": "afro house, deep rolling kick, live congas and shakers, melodic piano, flute and kalimba, warm bass",
+   "prompt": "afro house, deep rolling kick, live congas and shakers, melodic piano, flute and kalimba, warm bass, 122 BPM, A minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "afro-house-promo",
+   "title": "Afro House",
+   "genre": "afro-house",
+   "use": "promo",
+   "bpm": 122.0,
+   "measuredBpm": 122.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "afro-house/afro-house-promo.m4a",
+   "sha256": "d3ec38d99f6f728be6d84067b9e38390d829a477c89dc3d8644a14084f8a86f4",
+   "bytes": 1494787,
+   "starts": {
+    "start": 0.0,
+    "build": 15.764,
+    "drop": 31.501
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 14.45,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 14.45,
+     "to": 15.77,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 15.77,
+     "to": 30.3,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 30.3,
+     "to": 31.51,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 31.51,
+     "to": 60.03,
+     "energy": 5
+    }
+   ],
+   "keyHits": 120,
+   "sound": "afro house, deep rolling kick, live congas and shakers, melodic piano, flute and kalimba, warm bass",
+   "prompt": "afro house, deep rolling kick, live congas and shakers, melodic piano, flute and kalimba, warm bass, 122 BPM, A minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "afrobeats-bed",
+   "title": "Afrobeats",
+   "genre": "afrobeats",
+   "use": "bed",
+   "bpm": 104.0,
+   "measuredBpm": 104.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "afrobeats/afrobeats-bed.m4a",
+   "sha256": "543b83cc0a4275f5606c704a574bf407bca00733c50b650b039bda61d752520c",
+   "bytes": 1492674,
+   "starts": {
+    "start": 0.0,
+    "build": 18.493
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 17.1,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 17.1,
+     "to": 18.49,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 18.49,
+     "to": 35.6,
+     "energy": 4
+    },
+    {
+     "kind": "build",
+     "from": 35.6,
+     "to": 36.95,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 36.95,
+     "to": 55.85,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 55.85,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 116,
+   "sound": "afrobeats, bouncy syncopated drums, warm guitar riffs, smooth bass, light percussion",
+   "prompt": "afrobeats, bouncy syncopated drums, warm guitar riffs, smooth bass, light percussion, 104 BPM, D minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "afrobeats-promo",
+   "title": "Afrobeats",
+   "genre": "afrobeats",
+   "use": "promo",
+   "bpm": 104.0,
+   "measuredBpm": 104.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "afrobeats/afrobeats-promo.m4a",
+   "sha256": "e95dc3c023eb82fdf720c520b5e0cd938c37bf5858fa111940fd5e01621ab8db",
+   "bytes": 1491149,
+   "starts": {
+    "start": 0.0,
+    "build": 9.256,
+    "drop": 36.375
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 9.25,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 9.25,
+     "to": 18.88,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 18.88,
+     "to": 34.15,
+     "energy": 4
+    },
+    {
+     "kind": "break",
+     "from": 34.15,
+     "to": 36.38,
+     "energy": 1
+    },
+    {
+     "kind": "drop",
+     "from": 36.38,
+     "to": 55.75,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 55.75,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 114,
+   "sound": "afrobeats, bouncy syncopated drums, warm guitar riffs, smooth bass, light percussion",
+   "prompt": "afrobeats, bouncy syncopated drums, warm guitar riffs, smooth bass, light percussion, 104 BPM, D minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "amapiano-bed",
+   "title": "Amapiano",
+   "genre": "amapiano",
+   "use": "bed",
+   "bpm": 112.0,
+   "measuredBpm": 112.0,
+   "key": "G minor",
+   "seconds": 60.03,
+   "file": "amapiano/amapiano-bed.m4a",
+   "sha256": "1f6de3f8412468ff253e82f9e75dd42a22bea967d5f5c913633692fc5d8fdc8b",
+   "bytes": 1475225,
+   "starts": {
+    "start": 0.0,
+    "build": 17.705,
+    "drop": 34.315
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 17.49,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 17.49,
+     "to": 29.65,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 29.65,
+     "to": 34.32,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 34.32,
+     "to": 51.3,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 51.3,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 85,
+   "sound": "amapiano, log drum bassline, shakers, jazzy piano chords, deep house harmony",
+   "prompt": "amapiano, log drum bassline, shakers, jazzy piano chords, deep house harmony, 112 BPM, G minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "amapiano-promo",
+   "title": "Amapiano",
+   "genre": "amapiano",
+   "use": "promo",
+   "bpm": 112.0,
+   "measuredBpm": 112.0,
+   "key": "G minor",
+   "seconds": 60.03,
+   "file": "amapiano/amapiano-promo.m4a",
+   "sha256": "40e65a42ddc5d5d6db17231206d7a2daff76c7dd7caa28cff75cf4f6101fc326",
+   "bytes": 1486345,
+   "starts": {
+    "start": 0.0,
+    "build": 17.174,
+    "drop": 34.319
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 17.43,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 17.43,
+     "to": 31.75,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 31.75,
+     "to": 34.32,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 34.32,
+     "to": 51.5,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 51.5,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 84,
+   "sound": "amapiano, log drum bassline, shakers, jazzy piano chords, deep house harmony",
+   "prompt": "amapiano, log drum bassline, shakers, jazzy piano chords, deep house harmony, 112 BPM, G minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "baile-funk-hype",
+   "title": "Brazilian Funk",
+   "genre": "baile-funk",
+   "use": "hype",
+   "bpm": 130.0,
+   "measuredBpm": 130.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "baile-funk/baile-funk-hype.m4a",
+   "sha256": "9946ba7d272ef6a4c3c3243e4fd5c2d9bd7942240eb8d77223926b7cc2b7acf7",
+   "bytes": 1502528,
+   "starts": {
+    "start": 0.0,
+    "build": 22.645,
+    "drop": 29.569
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 12.9,
+     "energy": 3
+    },
+    {
+     "kind": "intro",
+     "from": 12.9,
+     "to": 15.03,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 15.03,
+     "to": 22.57,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 22.57,
+     "to": 29.8,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 29.8,
+     "to": 44.48,
+     "energy": 5
+    },
+    {
+     "kind": "main",
+     "from": 44.48,
+     "to": 52.69,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 52.69,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 87,
+   "sound": "brazilian funk, baile funk tamborzao beat, abrasive 808 bass, punchy percussive synth stabs",
+   "prompt": "brazilian funk, baile funk tamborzao beat, abrasive 808 bass, punchy percussive synth stabs, 130 BPM, A minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "bass-house-hype",
+   "title": "Bass House",
+   "genre": "bass-house",
+   "use": "hype",
+   "bpm": 128.0,
+   "measuredBpm": 128.0,
+   "key": "F minor",
+   "seconds": 60.03,
+   "file": "bass-house/bass-house-hype.m4a",
+   "sha256": "9d453cf7e0ad603a746725fdae56e83b6c148f5c44f9f5a7b69ba83e961fcc89",
+   "bytes": 1492709,
+   "starts": {
+    "start": 0.0,
+    "build": 7.524,
+    "drop": 29.089
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.5,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 7.5,
+     "to": 12.9,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 12.9,
+     "to": 15.03,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 15.03,
+     "to": 28.1,
+     "energy": 4
+    },
+    {
+     "kind": "break",
+     "from": 28.1,
+     "to": 29.09,
+     "energy": 1
+    },
+    {
+     "kind": "drop",
+     "from": 29.09,
+     "to": 60.03,
+     "energy": 5
+    }
+   ],
+   "keyHits": 127,
+   "sound": "bass house, heavy wobbling mid-bass, punchy kick, tight claps, energetic stabs",
+   "prompt": "bass house, heavy wobbling mid-bass, punchy kick, tight claps, energetic stabs, 128 BPM, F minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "bass-house-promo",
+   "title": "Bass House",
+   "genre": "bass-house",
+   "use": "promo",
+   "bpm": 128.0,
+   "measuredBpm": 128.0,
+   "key": "F minor",
+   "seconds": 60.03,
+   "file": "bass-house/bass-house-promo.m4a",
+   "sha256": "a79ead9361aca94e9082773b9aa68f5c873b80cd37ae166d0018471a9b03d4d6",
+   "bytes": 1502310,
+   "starts": {
+    "start": 0.0,
+    "build": 7.526,
+    "drop": 15.027
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.52,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 7.52,
+     "to": 15.02,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 15.02,
+     "to": 45.74,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 45.74,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 136,
+   "sound": "bass house, heavy wobbling mid-bass, punchy kick, tight claps, energetic stabs",
+   "prompt": "bass house, heavy wobbling mid-bass, punchy kick, tight claps, energetic stabs, 128 BPM, F minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "drift-phonk-hype",
+   "title": "Drift Phonk",
+   "genre": "drift-phonk",
+   "use": "hype",
+   "bpm": 128.0,
+   "measuredBpm": 128.0,
+   "key": "C# minor",
+   "seconds": 60.03,
+   "file": "drift-phonk/drift-phonk-hype.m4a",
+   "sha256": "adea7b420be24564e9858a5967dd8cd1e260a140974f57bad6b5ccc6399e9674",
+   "bytes": 1470401,
+   "starts": {
+    "start": 0.0,
+    "build": 7.529,
+    "drop": 15.03
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.63,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 7.63,
+     "to": 15.17,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 15.17,
+     "to": 30.28,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 30.28,
+     "to": 45.3,
+     "energy": 5
+    },
+    {
+     "kind": "drop",
+     "from": 45.3,
+     "to": 57.3,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 57.3,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 85,
+   "sound": "drift phonk, heavy distorted 808 bass, cowbell melody, hard trap drums, fuzz",
+   "prompt": "drift phonk, heavy distorted 808 bass, cowbell melody, hard trap drums, fuzz, 128 BPM, C# minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "drift-phonk-promo",
+   "title": "Drift Phonk",
+   "genre": "drift-phonk",
+   "use": "promo",
+   "bpm": 128.0,
+   "measuredBpm": 128.0,
+   "key": "C# minor",
+   "seconds": 60.03,
+   "file": "drift-phonk/drift-phonk-promo.m4a",
+   "sha256": "62159d8435e5a876bd1d550b14108d8ced96eb01b13a3d9c56326e2de6b47f61",
+   "bytes": 1504053,
+   "starts": {
+    "start": 0.0,
+    "build": 7.059,
+    "drop": 14.559
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 6.83,
+     "energy": 1
+    },
+    {
+     "kind": "build",
+     "from": 6.83,
+     "to": 14.56,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 14.56,
+     "to": 30.12,
+     "energy": 5
+    },
+    {
+     "kind": "main",
+     "from": 30.12,
+     "to": 45.16,
+     "energy": 5
+    },
+    {
+     "kind": "main",
+     "from": 45.16,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 76,
+   "sound": "drift phonk, heavy distorted 808 bass, cowbell melody, hard trap drums, fuzz",
+   "prompt": "drift phonk, heavy distorted 808 bass, cowbell melody, hard trap drums, fuzz, 128 BPM, C# minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "funk-hype",
+   "title": "Modern Funk",
+   "genre": "funk",
+   "use": "hype",
+   "bpm": 110.0,
+   "measuredBpm": 110.0,
+   "key": "E minor",
+   "seconds": 60.03,
+   "file": "funk/funk-hype.m4a",
+   "sha256": "3ed08cab7c890071ffd431a713f31e41e39bffaf963a9e6fb9de6b577ba5965a",
+   "bytes": 1489332,
+   "starts": {
+    "start": 0.0,
+    "build": 8.754,
+    "drop": 34.938
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 8.78,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 8.78,
+     "to": 14.6,
+     "energy": 3
+    },
+    {
+     "kind": "break",
+     "from": 14.6,
+     "to": 17.55,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 17.55,
+     "to": 35.09,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 35.09,
+     "to": 56.2,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 56.2,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 67,
+   "sound": "modern funk, tight groovy drums, slap bass, wah guitar, brass stabs",
+   "prompt": "modern funk, tight groovy drums, slap bass, wah guitar, brass stabs, 110 BPM, E minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "funk-promo",
+   "title": "Modern Funk",
+   "genre": "funk",
+   "use": "promo",
+   "bpm": 110.0,
+   "measuredBpm": 110.0,
+   "key": "E minor",
+   "seconds": 60.03,
+   "file": "funk/funk-promo.m4a",
+   "sha256": "699685461a480df9205ba53ec6838e768239fb451b981cc2ffda36ac971a0e13",
+   "bytes": 1477772,
+   "starts": {
+    "start": 0.0,
+    "drop": 31.937
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 16.1,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 16.1,
+     "to": 32.1,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 32.1,
+     "to": 55.4,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 55.4,
+     "to": 57.4,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 57.4,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 84,
+   "sound": "modern funk, tight groovy drums, slap bass, wah guitar, brass stabs",
+   "prompt": "modern funk, tight groovy drums, slap bass, wah guitar, brass stabs, 110 BPM, E minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "hip-hop-bed",
+   "title": "Modern Hip-Hop",
+   "genre": "hip-hop",
+   "use": "bed",
+   "bpm": 92.0,
+   "measuredBpm": 92.0,
+   "key": "F minor",
+   "seconds": 60.03,
+   "file": "hip-hop/hip-hop-bed.m4a",
+   "sha256": "e3adb87724483a821d9a3d1122e6a0733d419a9c35d5fb22f6cf58a5f1837ee9",
+   "bytes": 1507181,
+   "starts": {
+    "start": 0.0
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 10.47,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 10.47,
+     "to": 31.91,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 31.91,
+     "to": 52.95,
+     "energy": 3
+    },
+    {
+     "kind": "outro",
+     "from": 52.95,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 42,
+   "sound": "modern hip-hop beat, punchy boom bap drums, deep 808, crisp snares, soulful keys",
+   "prompt": "modern hip-hop beat, punchy boom bap drums, deep 808, crisp snares, soulful keys, 92 BPM, F minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "hip-hop-hype",
+   "title": "Modern Hip-Hop",
+   "genre": "hip-hop",
+   "use": "hype",
+   "bpm": 92.0,
+   "measuredBpm": 92.0,
+   "key": "F minor",
+   "seconds": 60.01,
+   "file": "hip-hop/hip-hop-hype.m4a",
+   "sha256": "0328d3517c9c5207ec581f5e2e40bf0f7f1571f22aea2e99b6019e81dbba7556",
+   "bytes": 1490922,
+   "starts": {
+    "start": 0.0
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 6.6,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 6.6,
+     "to": 7.86,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 7.86,
+     "to": 9.35,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 9.35,
+     "to": 10.46,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 10.46,
+     "to": 53.25,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 53.25,
+     "to": 60.01,
+     "energy": 1
+    }
+   ],
+   "keyHits": 41,
+   "sound": "modern hip-hop beat, punchy boom bap drums, deep 808, crisp snares, soulful keys",
+   "prompt": "modern hip-hop beat, punchy boom bap drums, deep 808, crisp snares, soulful keys, 92 BPM, F minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "hip-hop-promo",
+   "title": "Modern Hip-Hop",
+   "genre": "hip-hop",
+   "use": "promo",
+   "bpm": 92.0,
+   "measuredBpm": 92.0,
+   "key": "F minor",
+   "seconds": 60.03,
+   "file": "hip-hop/hip-hop-promo.m4a",
+   "sha256": "bcf9c2b30431b2edb12c72c30283f680640fcfd5401c168a5f744f0a7ee6f852",
+   "bytes": 1487318,
+   "starts": {
+    "start": 0.0,
+    "build": 10.465
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 10.68,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 10.68,
+     "to": 21.31,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 21.31,
+     "to": 54.3,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 54.3,
+     "to": 55.8,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 55.8,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 45,
+   "sound": "modern hip-hop beat, punchy boom bap drums, deep 808, crisp snares, soulful keys",
+   "prompt": "modern hip-hop beat, punchy boom bap drums, deep 808, crisp snares, soulful keys, 92 BPM, F minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "indie-pop-bed",
+   "title": "Indie Pop",
+   "genre": "indie-pop",
+   "use": "bed",
+   "bpm": 118.0,
+   "measuredBpm": 118.0,
+   "key": "D major",
+   "seconds": 60.03,
+   "file": "indie-pop/indie-pop-bed.m4a",
+   "sha256": "e677ac252addb7ed80812f5cf7746d084e9e429ef876efc3b382c32af4558ba7",
+   "bytes": 1488988,
+   "starts": {
+    "start": 0.0,
+    "drop": 18.334
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 2.05,
+     "energy": 1
+    },
+    {
+     "kind": "intro",
+     "from": 2.05,
+     "to": 10.19,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 10.19,
+     "to": 18.33,
+     "energy": 2
+    },
+    {
+     "kind": "drop",
+     "from": 18.33,
+     "to": 60.03,
+     "energy": 5
+    }
+   ],
+   "keyHits": 68,
+   "sound": "upbeat indie pop, clean electric guitars, bouncy bass, handclaps, bright synths",
+   "prompt": "upbeat indie pop, clean electric guitars, bouncy bass, handclaps, bright synths, 118 BPM, D major. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "indie-pop-promo",
+   "title": "Indie Pop",
+   "genre": "indie-pop",
+   "use": "promo",
+   "bpm": 118.0,
+   "measuredBpm": 118.0,
+   "key": "D major",
+   "seconds": 60.03,
+   "file": "indie-pop/indie-pop-promo.m4a",
+   "sha256": "ae8e9407f8d7ec2aadfe782fb5746b0ac679a3ae2a55a3daa80b9de3d31a98d0",
+   "bytes": 1480257,
+   "starts": {
+    "start": 0.0,
+    "drop": 16.806
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 1.04,
+     "energy": 1
+    },
+    {
+     "kind": "main",
+     "from": 1.04,
+     "to": 17.05,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 17.05,
+     "to": 33.98,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 33.98,
+     "to": 54.13,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 54.13,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 91,
+   "sound": "upbeat indie pop, clean electric guitars, bouncy bass, handclaps, bright synths",
+   "prompt": "upbeat indie pop, clean electric guitars, bouncy bass, handclaps, bright synths, 118 BPM, D major. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "indie-pop-story",
+   "title": "Indie Pop",
+   "genre": "indie-pop",
+   "use": "story",
+   "bpm": 118.0,
+   "measuredBpm": 118.0,
+   "key": "D major",
+   "seconds": 60.03,
+   "file": "indie-pop/indie-pop-story.m4a",
+   "sha256": "86c07224491d7ee48d0b1a7c7f3b6f5277285051002ffdc203032be704bb7fb0",
+   "bytes": 1494804,
+   "starts": {
+    "start": 0.0,
+    "build": 16.551,
+    "drop": 32.823
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 16.4,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 16.4,
+     "to": 32.77,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 32.77,
+     "to": 56.67,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 56.67,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 59,
+   "sound": "upbeat indie pop, clean electric guitars, bouncy bass, handclaps, bright synths",
+   "prompt": "upbeat indie pop, clean electric guitars, bouncy bass, handclaps, bright synths, 118 BPM, D major. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "liquid-dnb-hype",
+   "title": "Liquid Drum & Bass",
+   "genre": "liquid-dnb",
+   "use": "hype",
+   "bpm": 174.0,
+   "measuredBpm": 174.0,
+   "key": "B minor",
+   "seconds": 60.03,
+   "file": "liquid-dnb/liquid-dnb-hype.m4a",
+   "sha256": "1165ecd50f8275cbdc1ff738721e4f27f984f989bff36b49b13f97510905ebf1",
+   "bytes": 1495504,
+   "starts": {
+    "start": 0.0,
+    "build": 11.064,
+    "drop": 22.097
+   },
+   "sections": [
+    {
+     "kind": "main",
+     "from": 0.0,
+     "to": 11.05,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 11.05,
+     "to": 22.1,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 22.1,
+     "to": 44.8,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 44.8,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 88,
+   "sound": "liquid drum and bass, crisp fast breakbeats, deep rolling reese bass, lush pads, airy piano",
+   "prompt": "liquid drum and bass, crisp fast breakbeats, deep rolling reese bass, lush pads, airy piano, 174 BPM, B minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "liquid-dnb-story",
+   "title": "Liquid Drum & Bass",
+   "genre": "liquid-dnb",
+   "use": "story",
+   "bpm": 174.0,
+   "measuredBpm": 174.0,
+   "key": "B minor",
+   "seconds": 60.03,
+   "file": "liquid-dnb/liquid-dnb-story.m4a",
+   "sha256": "3ced28d6772b44da8f394ebf0f60d0c97c7025d328f9ae3df6cea392abeb83b5",
+   "bytes": 1526406,
+   "starts": {
+    "start": 0.0,
+    "build": 11.404,
+    "drop": 22.438
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 11.4,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 11.4,
+     "to": 22.55,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 22.55,
+     "to": 55.3,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 55.3,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 85,
+   "sound": "liquid drum and bass, crisp fast breakbeats, deep rolling reese bass, lush pads, airy piano",
+   "prompt": "liquid drum and bass, crisp fast breakbeats, deep rolling reese bass, lush pads, airy piano, 174 BPM, B minor. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "lofi-bed",
+   "title": "Lo-fi",
+   "genre": "lofi",
+   "use": "bed",
+   "bpm": 82.0,
+   "measuredBpm": 82.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "lofi/lofi-bed.m4a",
+   "sha256": "0bc11cbf0c2ac1d1ae238fc10aabbc951f494cce481a8145b59361dbeeb63a3e",
+   "bytes": 1460552,
+   "starts": {
+    "start": 0.0
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 11.74,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 11.74,
+     "to": 19.85,
+     "energy": 3
+    },
+    {
+     "kind": "break",
+     "from": 19.85,
+     "to": 23.44,
+     "energy": 1
+    },
+    {
+     "kind": "main",
+     "from": 23.44,
+     "to": 30.35,
+     "energy": 3
+    },
+    {
+     "kind": "break",
+     "from": 30.35,
+     "to": 32.23,
+     "energy": 1
+    },
+    {
+     "kind": "main",
+     "from": 32.23,
+     "to": 34.45,
+     "energy": 3
+    },
+    {
+     "kind": "break",
+     "from": 34.45,
+     "to": 55.65,
+     "energy": 1
+    },
+    {
+     "kind": "main",
+     "from": 55.65,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 50,
+   "sound": "lo-fi hip-hop, dusty soft drums, warm Rhodes chords, vinyl warmth, light rain and room ambience",
+   "prompt": "lo-fi hip-hop, dusty soft drums, warm Rhodes chords, vinyl warmth, light rain and room ambience, 82 BPM, A minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "lofi-story",
+   "title": "Lo-fi",
+   "genre": "lofi",
+   "use": "story",
+   "bpm": 82.0,
+   "measuredBpm": 82.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "lofi/lofi-story.m4a",
+   "sha256": "7c21f36a6aec220cd0884f0c77415ce491eb1007da7443e117ef6abc95c5c6cb",
+   "bytes": 1471314,
+   "starts": {
+    "start": 0.0,
+    "build": 16.129,
+    "drop": 24.178
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 3.75,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 3.75,
+     "to": 7.72,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 7.72,
+     "to": 9.6,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 9.6,
+     "to": 11.74,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 11.74,
+     "to": 15.8,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 15.8,
+     "to": 17.6,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 17.6,
+     "to": 24.0,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 24.0,
+     "to": 48.02,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 48.02,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 74,
+   "sound": "lo-fi hip-hop, dusty soft drums, warm Rhodes chords, vinyl warmth, light rain and room ambience",
+   "prompt": "lo-fi hip-hop, dusty soft drums, warm Rhodes chords, vinyl warmth, light rain and room ambience, 82 BPM, A minor. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "melodic-techno-hype",
+   "title": "Melodic House & Techno",
+   "genre": "melodic-techno",
+   "use": "hype",
+   "bpm": 124.0,
+   "measuredBpm": 124.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "melodic-techno/melodic-techno-hype.m4a",
+   "sha256": "41a7a1191a5a28abbef6036c1b94a910d140b23cd75ca1396eab9780418bc4d8",
+   "bytes": 1499817,
+   "starts": {
+    "start": 0.0,
+    "build": 15.514,
+    "drop": 30.999
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 15.51,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 15.51,
+     "to": 29.0,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 29.0,
+     "to": 31.0,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 31.0,
+     "to": 60.03,
+     "energy": 5
+    }
+   ],
+   "keyHits": 204,
+   "sound": "melodic techno, deep driving kick, atmospheric pads, intricate arpeggios, cinematic sound design",
+   "prompt": "melodic techno, deep driving kick, atmospheric pads, intricate arpeggios, cinematic sound design, 124 BPM, D minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "melodic-techno-promo",
+   "title": "Melodic House & Techno",
+   "genre": "melodic-techno",
+   "use": "promo",
+   "bpm": 124.0,
+   "measuredBpm": 124.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "melodic-techno/melodic-techno-promo.m4a",
+   "sha256": "87cfa1f221dbfac61782383aa07ed16f8c6a339996f227f64de4ba73b9030aab",
+   "bytes": 1503529,
+   "starts": {
+    "start": 0.0,
+    "build": 7.775,
+    "drop": 31.486
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.87,
+     "energy": 1
+    },
+    {
+     "kind": "build",
+     "from": 7.87,
+     "to": 15.64,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 15.64,
+     "to": 31.45,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 31.45,
+     "to": 47.18,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 47.18,
+     "to": 60.03,
+     "energy": 3
+    }
+   ],
+   "keyHits": 186,
+   "sound": "melodic techno, deep driving kick, atmospheric pads, intricate arpeggios, cinematic sound design",
+   "prompt": "melodic techno, deep driving kick, atmospheric pads, intricate arpeggios, cinematic sound design, 124 BPM, D minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "melodic-techno-story",
+   "title": "Melodic House & Techno",
+   "genre": "melodic-techno",
+   "use": "story",
+   "bpm": 124.0,
+   "measuredBpm": 124.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "melodic-techno/melodic-techno-story.m4a",
+   "sha256": "666515128998ee1fc5ec9d11baed9bbdbf7f6c0bc0157b67bfacce5927d4cf0f",
+   "bytes": 1513333,
+   "starts": {
+    "start": 0.0,
+    "build": 30.027,
+    "drop": 45.512
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.2,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 7.2,
+     "to": 15.2,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 15.2,
+     "to": 29.95,
+     "energy": 4
+    },
+    {
+     "kind": "build",
+     "from": 29.95,
+     "to": 45.59,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 45.59,
+     "to": 54.3,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 54.3,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 112,
+   "sound": "melodic techno, deep driving kick, atmospheric pads, intricate arpeggios, cinematic sound design",
+   "prompt": "melodic techno, deep driving kick, atmospheric pads, intricate arpeggios, cinematic sound design, 124 BPM, D minor. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "minimal-tech-bed",
+   "title": "Minimal Tech",
+   "genre": "minimal-tech",
+   "use": "bed",
+   "bpm": 110.0,
+   "measuredBpm": 110.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "minimal-tech/minimal-tech-bed.m4a",
+   "sha256": "63e68c627994a8493b93e2a63c50309f472b81cf802f877735928eb51f20e2c7",
+   "bytes": 1495285,
+   "starts": {
+    "start": 0.0,
+    "drop": 36.573
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 18.73,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 18.73,
+     "to": 36.41,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 36.41,
+     "to": 53.8,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 53.8,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 67,
+   "sound": "minimal modern electronic, clean plucks, soft sub bass, tight minimal percussion, glassy textures",
+   "prompt": "minimal modern electronic, clean plucks, soft sub bass, tight minimal percussion, glassy textures, 110 BPM, A minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "minimal-tech-promo",
+   "title": "Minimal Tech",
+   "genre": "minimal-tech",
+   "use": "promo",
+   "bpm": 110.0,
+   "measuredBpm": 110.0,
+   "key": "A minor",
+   "seconds": 60.03,
+   "file": "minimal-tech/minimal-tech-promo.m4a",
+   "sha256": "97df5c3ae9b3e429b3ff1f1f0f69ff1108ae97cf77e23ecd4489303f40749a58",
+   "bytes": 1500043,
+   "starts": {
+    "start": 0.0,
+    "drop": 35.209
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 17.15,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 17.15,
+     "to": 35.25,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 35.25,
+     "to": 52.2,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 52.2,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 125,
+   "sound": "minimal modern electronic, clean plucks, soft sub bass, tight minimal percussion, glassy textures",
+   "prompt": "minimal modern electronic, clean plucks, soft sub bass, tight minimal percussion, glassy textures, 110 BPM, A minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "nu-disco-bed",
+   "title": "Nu-Disco House",
+   "genre": "nu-disco",
+   "use": "bed",
+   "bpm": 122.0,
+   "measuredBpm": 122.0,
+   "key": "C minor",
+   "seconds": 60.03,
+   "file": "nu-disco/nu-disco-bed.m4a",
+   "sha256": "ba52452a3763cabd786325d8812a3e112136598a81fae6896cc697f7b240b004",
+   "bytes": 1508223,
+   "starts": {
+    "start": 0.0,
+    "drop": 31.501
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 15.81,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 15.81,
+     "to": 31.61,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 31.61,
+     "to": 47.41,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 47.41,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 107,
+   "sound": "nu-disco house, four-on-the-floor, funky bass guitar, filtered disco strings, groovy guitar licks",
+   "prompt": "nu-disco house, four-on-the-floor, funky bass guitar, filtered disco strings, groovy guitar licks, 122 BPM, C minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "nu-disco-promo",
+   "title": "Nu-Disco House",
+   "genre": "nu-disco",
+   "use": "promo",
+   "bpm": 122.0,
+   "measuredBpm": 122.0,
+   "key": "C minor",
+   "seconds": 60.03,
+   "file": "nu-disco/nu-disco-promo.m4a",
+   "sha256": "faf9d71a910282991e36e680321212980d9c8a0d8ea21a77b2453e7f2083a2b2",
+   "bytes": 1486850,
+   "starts": {
+    "start": 0.0,
+    "build": 15.762,
+    "drop": 31.007
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 15.78,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 15.78,
+     "to": 31.2,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 31.2,
+     "to": 55.85,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 55.85,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 107,
+   "sound": "nu-disco house, four-on-the-floor, funky bass guitar, filtered disco strings, groovy guitar licks",
+   "prompt": "nu-disco house, four-on-the-floor, funky bass guitar, filtered disco strings, groovy guitar licks, 122 BPM, C minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "organic-house-bed",
+   "title": "Organic House",
+   "genre": "organic-house",
+   "use": "bed",
+   "bpm": 118.0,
+   "measuredBpm": 118.0,
+   "key": "E minor",
+   "seconds": 60.03,
+   "file": "organic-house/organic-house-bed.m4a",
+   "sha256": "28b4beee716659aaa07c59036388704ac751389b99f9254673d4eb53a7fd32a8",
+   "bytes": 1491075,
+   "starts": {
+    "start": 0.0,
+    "build": 16.296,
+    "drop": 32.568
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 16.3,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 16.3,
+     "to": 32.58,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 32.58,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 121,
+   "sound": "organic house, soft deep kick, hand percussion, acoustic guitar plucks, warm pads, earthy textures",
+   "prompt": "organic house, soft deep kick, hand percussion, acoustic guitar plucks, warm pads, earthy textures, 118 BPM, E minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "organic-house-story",
+   "title": "Organic House",
+   "genre": "organic-house",
+   "use": "story",
+   "bpm": 118.0,
+   "measuredBpm": 118.0,
+   "key": "E minor",
+   "seconds": 60.03,
+   "file": "organic-house/organic-house-story.m4a",
+   "sha256": "0ba4a8a4758b7526bc65dcb49cbce9d47412a96057c500bc873d3b21ce6cde38",
+   "bytes": 1499776,
+   "starts": {
+    "start": 0.0,
+    "build": 16.3,
+    "drop": 32.572
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 3.1,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 3.1,
+     "to": 12.23,
+     "energy": 2
+    },
+    {
+     "kind": "intro",
+     "from": 12.23,
+     "to": 16.2,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 16.2,
+     "to": 32.6,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 32.6,
+     "to": 58.0,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 58.0,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 114,
+   "sound": "organic house, soft deep kick, hand percussion, acoustic guitar plucks, warm pads, earthy textures",
+   "prompt": "organic house, soft deep kick, hand percussion, acoustic guitar plucks, warm pads, earthy textures, 118 BPM, E minor. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "pluggnb-bed",
+   "title": "PluggnB",
+   "genre": "pluggnb",
+   "use": "bed",
+   "bpm": 140.0,
+   "measuredBpm": 140.0,
+   "key": "E minor",
+   "seconds": 60.03,
+   "file": "pluggnb/pluggnb-bed.m4a",
+   "sha256": "e0e01c6c074c989cb150f02bcfd734415d9286c912f117631bb2aaa3c4424fe7",
+   "bytes": 1502617,
+   "starts": {
+    "start": 0.0
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.05,
+     "energy": 3
+    },
+    {
+     "kind": "intro",
+     "from": 7.05,
+     "to": 9.46,
+     "energy": 3
+    },
+    {
+     "kind": "intro",
+     "from": 9.46,
+     "to": 13.74,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 13.74,
+     "to": 42.3,
+     "energy": 4
+    },
+    {
+     "kind": "break",
+     "from": 42.3,
+     "to": 43.74,
+     "energy": 1
+    },
+    {
+     "kind": "main",
+     "from": 43.74,
+     "to": 55.1,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 55.1,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 44,
+   "sound": "pluggnb, laid-back half-time trap drums, dreamy synth bells, warm 90s R&B chords, soft 808",
+   "prompt": "pluggnb, laid-back half-time trap drums, dreamy synth bells, warm 90s R&B chords, soft 808, 140 BPM, E minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "pluggnb-story",
+   "title": "PluggnB",
+   "genre": "pluggnb",
+   "use": "story",
+   "bpm": 140.0,
+   "measuredBpm": 140.0,
+   "key": "E minor",
+   "seconds": 60.03,
+   "file": "pluggnb/pluggnb-story.m4a",
+   "sha256": "f310b5c7041717dc2aa4296d15c9ed2202dac4884a182949ba48afbe19bbd59b",
+   "bytes": 1488889,
+   "starts": {
+    "start": 0.0,
+    "drop": 37.745
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 13.74,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 13.74,
+     "to": 37.55,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 37.55,
+     "to": 54.95,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 54.95,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 40,
+   "sound": "pluggnb, laid-back half-time trap drums, dreamy synth bells, warm 90s R&B chords, soft 808",
+   "prompt": "pluggnb, laid-back half-time trap drums, dreamy synth bells, warm 90s R&B chords, soft 808, 140 BPM, E minor. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "rock-revival-hype",
+   "title": "Rock Revival",
+   "genre": "rock-revival",
+   "use": "hype",
+   "bpm": 140.0,
+   "measuredBpm": 140.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "rock-revival/rock-revival-hype.m4a",
+   "sha256": "c0a0384211b6cec19c579f371d1af3a17a8517b01d967f18b91930d8e9070b5c",
+   "bytes": 1476608,
+   "starts": {
+    "start": 0.0,
+    "build": 14.173,
+    "drop": 21.459
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 14.24,
+     "energy": 4
+    },
+    {
+     "kind": "build",
+     "from": 14.24,
+     "to": 21.37,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 21.37,
+     "to": 35.61,
+     "energy": 5
+    },
+    {
+     "kind": "main",
+     "from": 35.61,
+     "to": 48.96,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 48.96,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 76,
+   "sound": "modern alt rock, live drums, distorted electric guitars, driving bass, raw energy",
+   "prompt": "modern alt rock, live drums, distorted electric guitars, driving bass, raw energy, 140 BPM, D minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "rock-revival-promo",
+   "title": "Rock Revival",
+   "genre": "rock-revival",
+   "use": "promo",
+   "bpm": 140.0,
+   "measuredBpm": 140.0,
+   "key": "D minor",
+   "seconds": 60.03,
+   "file": "rock-revival/rock-revival-promo.m4a",
+   "sha256": "9527112d73c08f295fd1689d9c897e9f1406f942acde5a67dd5015779179a66f",
+   "bytes": 1471028,
+   "starts": {
+    "start": 0.0,
+    "build": 27.685,
+    "drop": 13.97
+   },
+   "sections": [
+    {
+     "kind": "build",
+     "from": 0.0,
+     "to": 13.91,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 13.91,
+     "to": 27.7,
+     "energy": 5
+    },
+    {
+     "kind": "build",
+     "from": 27.7,
+     "to": 41.66,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 41.66,
+     "to": 55.09,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 55.09,
+     "to": 60.03,
+     "energy": 2
+    }
+   ],
+   "keyHits": 81,
+   "sound": "modern alt rock, live drums, distorted electric guitars, driving bass, raw energy",
+   "prompt": "modern alt rock, live drums, distorted electric guitars, driving bass, raw energy, 140 BPM, D minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "tech-house-bed",
+   "title": "Tech House",
+   "genre": "tech-house",
+   "use": "bed",
+   "bpm": 126.0,
+   "measuredBpm": 126.0,
+   "key": "G minor",
+   "seconds": 60.03,
+   "file": "tech-house/tech-house-bed.m4a",
+   "sha256": "9e0a00101f8423aeaf33f68000634e08fb97e029076b622eb985a430f68fb4bc",
+   "bytes": 1504169,
+   "starts": {
+    "start": 0.0,
+    "build": 7.64,
+    "drop": 30.498
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 7.6,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 7.6,
+     "to": 13.05,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 13.05,
+     "to": 15.74,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 15.74,
+     "to": 28.3,
+     "energy": 4
+    },
+    {
+     "kind": "break",
+     "from": 28.3,
+     "to": 30.51,
+     "energy": 1
+    },
+    {
+     "kind": "drop",
+     "from": 30.51,
+     "to": 60.03,
+     "energy": 5
+    }
+   ],
+   "keyHits": 111,
+   "sound": "tech house, punchy sidechained kick, rolling bassline, crisp shuffled hats, chopped vocal-like synth stabs",
+   "prompt": "tech house, punchy sidechained kick, rolling bassline, crisp shuffled hats, chopped vocal-like synth stabs, 126 BPM, G minor. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "tech-house-hype",
+   "title": "Tech House",
+   "genre": "tech-house",
+   "use": "hype",
+   "bpm": 126.0,
+   "measuredBpm": 126.0,
+   "key": "G minor",
+   "seconds": 60.03,
+   "file": "tech-house/tech-house-hype.m4a",
+   "sha256": "b5af5b839b89db3053b4b50d59c0c409ea12efbe8139beee2aaf56f03765c4f3",
+   "bytes": 1497304,
+   "starts": {
+    "start": 0.0,
+    "build": 15.741,
+    "drop": 31.455
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 15.62,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 15.62,
+     "to": 31.23,
+     "energy": 4
+    },
+    {
+     "kind": "drop",
+     "from": 31.23,
+     "to": 43.8,
+     "energy": 5
+    },
+    {
+     "kind": "break",
+     "from": 43.8,
+     "to": 46.22,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 46.22,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 101,
+   "sound": "tech house, punchy sidechained kick, rolling bassline, crisp shuffled hats, chopped vocal-like synth stabs",
+   "prompt": "tech house, punchy sidechained kick, rolling bassline, crisp shuffled hats, chopped vocal-like synth stabs, 126 BPM, G minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "tech-house-promo",
+   "title": "Tech House",
+   "genre": "tech-house",
+   "use": "promo",
+   "bpm": 126.0,
+   "measuredBpm": 126.0,
+   "key": "G minor",
+   "seconds": 60.03,
+   "file": "tech-house/tech-house-promo.m4a",
+   "sha256": "80cef6a90a095950d1169610291cd4fa4711ceef001802b127c1f6bd4787f067",
+   "bytes": 1505718,
+   "starts": {
+    "start": 0.0,
+    "build": 14.312
+   },
+   "sections": [
+    {
+     "kind": "main",
+     "from": 0.0,
+     "to": 14.3,
+     "energy": 3
+    },
+    {
+     "kind": "build",
+     "from": 14.3,
+     "to": 28.3,
+     "energy": 4
+    },
+    {
+     "kind": "build",
+     "from": 28.3,
+     "to": 30.98,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 30.98,
+     "to": 46.02,
+     "energy": 4
+    },
+    {
+     "kind": "build",
+     "from": 46.02,
+     "to": 60.03,
+     "energy": 4
+    }
+   ],
+   "keyHits": 81,
+   "sound": "tech house, punchy sidechained kick, rolling bassline, crisp shuffled hats, chopped vocal-like synth stabs",
+   "prompt": "tech house, punchy sidechained kick, rolling bassline, crisp shuffled hats, chopped vocal-like synth stabs, 126 BPM, G minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "trailer-hype",
+   "title": "Hybrid Trailer",
+   "genre": "trailer",
+   "use": "hype",
+   "bpm": 90.0,
+   "measuredBpm": 180.0,
+   "key": "C minor",
+   "seconds": 60.03,
+   "file": "trailer/trailer-hype.m4a",
+   "sha256": "ddac9a1e627abafd998adac7d8555d9e7da93fa42953c0c6b5958aa71e78992a",
+   "bytes": 1459713,
+   "starts": {
+    "start": 0.0,
+    "build": 6.704,
+    "drop": 23.707
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 6.71,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 6.71,
+     "to": 23.68,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 23.68,
+     "to": 44.11,
+     "energy": 5
+    },
+    {
+     "kind": "break",
+     "from": 44.11,
+     "to": 47.47,
+     "energy": 2
+    },
+    {
+     "kind": "drop",
+     "from": 47.47,
+     "to": 55.6,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 55.6,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 56,
+   "sound": "hybrid cinematic trailer, pulsing synth ostinato, huge taiko and hybrid drums, deep braams, rising strings",
+   "prompt": "hybrid cinematic trailer, pulsing synth ostinato, huge taiko and hybrid drums, deep braams, rising strings, 90 BPM, C minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "trailer-promo",
+   "title": "Hybrid Trailer",
+   "genre": "trailer",
+   "use": "promo",
+   "bpm": 90.0,
+   "measuredBpm": 180.0,
+   "key": "C minor",
+   "seconds": 60.03,
+   "file": "trailer/trailer-promo.m4a",
+   "sha256": "5f6e200e6faa0b76c1c1f2870faac151f03739d8a6eb035baa45608a2a8edbdc",
+   "bytes": 1466279,
+   "starts": {
+    "start": 0.0,
+    "build": 11.368,
+    "drop": 22.7
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 11.46,
+     "energy": 2
+    },
+    {
+     "kind": "build",
+     "from": 11.46,
+     "to": 22.77,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 22.77,
+     "to": 41.11,
+     "energy": 4
+    },
+    {
+     "kind": "break",
+     "from": 41.11,
+     "to": 44.23,
+     "energy": 1
+    },
+    {
+     "kind": "drop",
+     "from": 44.23,
+     "to": 56.9,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 56.9,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 45,
+   "sound": "hybrid cinematic trailer, pulsing synth ostinato, huge taiko and hybrid drums, deep braams, rising strings",
+   "prompt": "hybrid cinematic trailer, pulsing synth ostinato, huge taiko and hybrid drums, deep braams, rising strings, 90 BPM, C minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "uk-garage-hype",
+   "title": "UK Garage",
+   "genre": "uk-garage",
+   "use": "hype",
+   "bpm": 134.0,
+   "measuredBpm": 134.0,
+   "key": "F# minor",
+   "seconds": 60.03,
+   "file": "uk-garage/uk-garage-hype.m4a",
+   "sha256": "157711bfd13803f3235aa94698743158d49733fbb96a78177a2921d6eda1cdbb",
+   "bytes": 1498886,
+   "starts": {
+    "start": 0.0
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 14.37,
+     "energy": 3
+    },
+    {
+     "kind": "main",
+     "from": 14.37,
+     "to": 43.11,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 43.11,
+     "to": 57.4,
+     "energy": 5
+    },
+    {
+     "kind": "outro",
+     "from": 57.4,
+     "to": 60.03,
+     "energy": 3
+    }
+   ],
+   "keyHits": 155,
+   "sound": "UK garage 2-step, shuffled swung hi-hats, skippy kicks, deep rolling sub bass, chopped organ stabs",
+   "prompt": "UK garage 2-step, shuffled swung hi-hats, skippy kicks, deep rolling sub bass, chopped organ stabs, 134 BPM, F# minor. Fast-cut edit: high energy, hard-hitting drums, punchy accents a cut can land on. Structure: 2-bar intro, build with riser, big drop, break, bigger drop, hard stop. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "uk-garage-promo",
+   "title": "UK Garage",
+   "genre": "uk-garage",
+   "use": "promo",
+   "bpm": 134.0,
+   "measuredBpm": 89.3,
+   "key": "F# minor",
+   "seconds": 60.03,
+   "file": "uk-garage/uk-garage-promo.m4a",
+   "sha256": "0bf00aa9f292ad030be2308a8db29dfa64eb71aac1d4f9761d16199cc6c3f4b1",
+   "bytes": 1510619,
+   "starts": {
+    "start": 0.0,
+    "drop": 14.132
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 11.25,
+     "energy": 3
+    },
+    {
+     "kind": "intro",
+     "from": 11.25,
+     "to": 14.36,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 14.36,
+     "to": 29.54,
+     "energy": 4
+    },
+    {
+     "kind": "main",
+     "from": 29.54,
+     "to": 58.2,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 58.2,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 92,
+   "sound": "UK garage 2-step, shuffled swung hi-hats, skippy kicks, deep rolling sub bass, chopped organ stabs",
+   "prompt": "UK garage 2-step, shuffled swung hi-hats, skippy kicks, deep rolling sub bass, chopped organ stabs, 134 BPM, F# minor. Product launch and promo: confident, bright, forward momentum, a clear hook motif. Structure: short intro, build, drop on the hook, second drop, clean ending on the downbeat. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "underscore-bed",
+   "title": "Cinematic Underscore",
+   "genre": "underscore",
+   "use": "bed",
+   "bpm": 80.0,
+   "measuredBpm": 160.0,
+   "key": "D major",
+   "seconds": 60.03,
+   "file": "underscore/underscore-bed.m4a",
+   "sha256": "6f490aaad155984209e9933e49a3908d8eb019cb3aed649cf3696a1f04cb144a",
+   "bytes": 1484265,
+   "starts": {
+    "start": 0.0,
+    "build": 12.216
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 12.15,
+     "energy": 1
+    },
+    {
+     "kind": "build",
+     "from": 12.15,
+     "to": 23.45,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 23.45,
+     "to": 48.62,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 48.62,
+     "to": 60.03,
+     "energy": 3
+    }
+   ],
+   "keyHits": 98,
+   "sound": "cinematic ambient underscore, soft felt piano, warm string pads, subtle pulses, airy textures",
+   "prompt": "cinematic ambient underscore, soft felt piano, warm string pads, subtle pulses, airy textures, 80 BPM, D major. Background under a voice-over: steady groove, no busy lead melody, mid-range left open for speech. Structure: soft intro, steady main groove with gentle variation every 8 bars, no big drops, soft ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  },
+  {
+   "id": "underscore-story",
+   "title": "Cinematic Underscore",
+   "genre": "underscore",
+   "use": "story",
+   "bpm": 106.7,
+   "measuredBpm": 106.7,
+   "key": "D major",
+   "seconds": 60.03,
+   "file": "underscore/underscore-story.m4a",
+   "sha256": "86121268e0f703324ff91a5de7d3e2be633794e2647ef0ae99374af886ef926e",
+   "bytes": 1467846,
+   "starts": {
+    "start": 0.0,
+    "build": 14.954,
+    "drop": 39.142
+   },
+   "sections": [
+    {
+     "kind": "intro",
+     "from": 0.0,
+     "to": 15.03,
+     "energy": 1
+    },
+    {
+     "kind": "build",
+     "from": 15.03,
+     "to": 26.95,
+     "energy": 2
+    },
+    {
+     "kind": "main",
+     "from": 26.95,
+     "to": 39.1,
+     "energy": 3
+    },
+    {
+     "kind": "drop",
+     "from": 39.1,
+     "to": 51.1,
+     "energy": 4
+    },
+    {
+     "kind": "outro",
+     "from": 51.1,
+     "to": 60.03,
+     "energy": 1
+    }
+   ],
+   "keyHits": 33,
+   "sound": "cinematic ambient underscore, soft felt piano, warm string pads, subtle pulses, airy textures",
+   "prompt": "cinematic ambient underscore, soft felt piano, warm string pads, subtle pulses, airy textures, 80 BPM, D major. Emotional storytelling: warm, evolving, builds feeling over time. Structure: gentle intro, slow build, emotional peak, resolved ending. modern 2026 production, polished streaming master, high fidelity, instrumental, no vocals.",
+   "model": "elevenlabs/music_v2_5",
+   "made": "2026-11-28"
+  }
+ ]
+}

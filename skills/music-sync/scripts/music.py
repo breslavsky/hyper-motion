@@ -5,6 +5,11 @@
     music.py lay <track> --places 16 [--js f.js]  the ordered places the film's shots stand on
     music.py check <film.mp4> <track>             does the finished film stand on those places
 
+A film with no music of its own takes a track of the library (music/ of this repository):
+
+    music.py tracks [--use promo] [--bpm 120]     the library's tracks that fit
+    music.py take <id> [--from drop] [--seconds 15]   one of them into assets/, cut on its beat, its map kept ready
+
 Run it in the project's folder. Needs ffmpeg and `pip install -r requirements.txt` (numpy, scipy);
 nothing is uploaded and nothing is paid.
 """
@@ -20,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import numpy as np
-    from music_sync import check, lay, sections, track_map, track_parts
+    from music_sync import check, lay, library, sections, track_map, track_parts
 except ImportError as exc:
     sys.exit(f"{exc.name} is missing: python3 -m pip install -r {Path(__file__).resolve().parent.parent / 'requirements.txt'}")
 
@@ -81,6 +86,39 @@ def say_map(track: Path, found: dict) -> str:
     return "\n".join(lines)
 
 
+def say_tracks(found: dict) -> str:
+    lines = []
+    for t in found["tracks"]:
+        starts = ", ".join(f"{name} {at:g} s" for name, at in t.get("starts", {}).items() if name != "start")
+        lines.append(f"{t['id']:28} {t['use']:6} {t['bpm']:5g} BPM  {t['seconds']:5.1f} s  {t.get('key', ''):10} {t.get('sound', '')}"
+                     + (f"\n{'':28} starts also from: {starts}" if starts else ""))
+    lines.append(f"{len(found['tracks'])} of {found['total']} tracks. Uses: {', '.join(found['uses'])}. Genres: {', '.join(sorted(found['genres']))}.")
+    lines.append("take one: music.py take <id> [--from build|drop] [--seconds <the film's length>]")
+    return "\n".join(lines)
+
+
+def take(args: argparse.Namespace) -> None:
+    """A track of the library in the project, whole or the piece asked for, with its map kept as the file's own."""
+    try:
+        root = Path(args.library)
+        entry = library.entries(root).get(args.id)
+        if entry is None:
+            sys.exit(f"no track {args.id!r} in the library: `music.py tracks` lists them")
+        what = library.piece(entry, args.start, args.seconds)
+        track = Path(args.to) / f"{what['stem']}.m4a"
+        source = library.fetched(entry, Path(args.cache).expanduser(), args.address)
+        found = library.cut(source, track, entry, library.map_of(entry, root), what)
+    except library.MusicLibraryError as exc:
+        sys.exit(str(exc))
+    found = {"sound": True, **found, "of": named(track), "sha1": lay.sha1(track)}
+    path = kept(track, "")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{track.as_posix()}: {entry['title']}, {found['seconds']:g} s from its {what['start']}, {entry['bpm']:g} BPM, "
+          f"first beat at {library.first_beat(found, entry['bpm']):g} s\nits map: {path.as_posix()} (measured when the track came into the library)\n"
+          f"next: music.py lay {track.as_posix()} --places <shots>")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -100,7 +138,33 @@ def main() -> None:
     k.add_argument("track")
     k.add_argument("--cut", help="the cut it was laid by (default: derived/track/<track>.cut.json)")
     k.add_argument("--json", action="store_true")
+    t = sub.add_parser("tracks", help="the music library's tracks")
+    t.add_argument("--use", choices=library.USES, help="what the music is for: promo, hype (fast cuts), bed (under a voice), story")
+    t.add_argument("--genre", help="for example tech-house, afro-house, lofi, trailer")
+    t.add_argument("--bpm", type=float, help="the nearest tempo first")
+    t.add_argument("--seconds", type=float, help="at least this long")
+    t.add_argument("--search", help="words of the genre, the title or the sound")
+    t.add_argument("--json", action="store_true")
+    g = sub.add_parser("take", help="a track of the library into the project, with its map")
+    g.add_argument("id", help="the track's id, as `tracks` prints it")
+    g.add_argument("--from", dest="start", choices=library.STARTS, help="begin at the track's first build or drop instead of its start")
+    g.add_argument("--seconds", type=float, help="the film's length: the track is cut to it and faded out")
+    g.add_argument("--to", default="assets", help="the folder the file goes to (default assets)")
+    g.add_argument("--cache", default="~/.cache/hyper-motion/music", help="where fetched tracks are kept on this machine")
+    g.add_argument("--address", default=library.PUBLIC, help="where the library's files are served (default: our CDN)")
+    for one in (t, g):
+        one.add_argument("--library", default=str(library.ROOT), help="the library's folder, with catalog.json and maps/ (default: music/ of this repository)")
     args = ap.parse_args()
+    if args.command == "tracks":
+        try:
+            found = library.listing(Path(args.library), use=args.use, genre=args.genre, bpm=args.bpm, seconds=args.seconds, text=args.search)
+        except library.MusicLibraryError as exc:
+            sys.exit(str(exc))
+        print(json.dumps(found, indent=1, ensure_ascii=False) if args.json else say_tracks(found))
+        return
+    if args.command == "take":
+        take(args)
+        return
     track = Path(args.track)
     if args.command == "map":
         found = measured(track, args.again)

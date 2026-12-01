@@ -1,6 +1,6 @@
 ---
 name: music-sync
-description: Cuts a film to a music track by code. Measures the track (key hits, loud and quiet parts, where its parts begin, where it stops), lays the film's shots on it as ordered places with times, and checks the rendered film against them. Use it whenever a film has music, before you set the time of any shot; never place shots by the tempo alone.
+description: Cuts a film to a music track by code. Measures the track (key hits, loud and quiet parts, where its parts begin, where it stops), lays the film's shots on it as ordered places with times, and checks the rendered film against them. Also holds the music library: 48 instrumental tracks with their maps ready, listed and downloaded by one command when a film has no music of its own. Use it whenever a film has music or needs some, before you set the time of any shot; never place shots by the tempo alone.
 ---
 
 # Music sync
@@ -20,6 +20,62 @@ $M check out.mp4 assets/track.mp3                # 3. after the render: does the
 ```
 
 Everything runs on this machine: nothing is uploaded and nothing is paid.
+
+## A film with no music of its own: the music library
+
+The library is `music/` of this repository: 48 instrumental tracks in 22
+genres, each made for a use and measured once already. Take one from it; do
+not look for music elsewhere and do not cut a track yourself.
+
+```sh
+$M tracks                                        # all of them
+$M tracks --use promo --bpm 120 --seconds 20     # the ones that fit, the nearest tempo first
+$M tracks --genre lofi                           # or --search "piano strings"
+$M take nu-disco-promo --from drop --seconds 15  # download it into assets/, with its map
+```
+
+**Choose.** `--use` is what the music is for: `promo` (a product or a
+launch), `hype` (fast cuts), `bed` (under a voice-over, nothing busy), `story`
+(a film that tells something). `tracks` prints for each its id, use, tempo,
+length, key and what it sounds like in words, and the starts it has besides
+its beginning: `build` (the rise before the main part) and `drop` (the main
+part itself). You cannot hear them: choose by the use first, then by the
+words of the sound and a tempo near the film's pace. `--json` prints the same
+with every track's sections.
+
+**Take.** `take <id>` downloads the file and writes it to `assets/` (`--to`
+another folder):
+
+- `--from build` or `--from drop` starts the film's music there instead of at
+  the track's beginning. A short film nearly always wants `--from drop`: the
+  beginning of a track is a quiet intro. A track without that start is
+  refused with the starts it has.
+- `--seconds 15` is the film's length: the track is cut to it and faded out
+  over its last second and a half. Without it the track runs to its end (60 s).
+
+It prints the file's path and its first beat. The file is named by what was
+asked (`assets/nu-disco-promo-from-drop-15s.m4a`) and its map is kept beside
+the project's other maps (`derived/track/<the same name>.json`), moved to the
+piece's start. Go straight to `lay` with the printed path; `map` has nothing
+to measure. Ask for another length or start with another `take`, never with
+ffmpeg: a cut off the beat, or the map of the uncut file, puts every shot
+past its hit.
+
+**Where the files are.** Not in the repository: on a public CDN, fetched on
+first use into `~/.cache/hyper-motion/music` (`--cache`) and checked against
+the SHA-256 the catalogue names, with no key and nothing paid. Whole files,
+without the command:
+
+```sh
+# music/catalog.json: "file": "nu-disco/nu-disco-promo.m4a", "sha256": "faf9d71a91028299…"
+# the address: https://motion-fab-share.b-cdn.net/music/<first 16 characters of sha256>/<file>
+curl -O https://motion-fab-share.b-cdn.net/music/faf9d71a91028299/nu-disco/nu-disco-promo.m4a
+```
+
+A file taken that way is the whole track with no map of its own in the
+project: `take` is the way that keeps the two together. The catalogue is
+`music/catalog.json`, every track's whole map `music/maps/<id>.json`; more in
+[music/README.md](../../music/README.md).
 
 ## 1. Map
 

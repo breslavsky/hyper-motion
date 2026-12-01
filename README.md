@@ -64,6 +64,7 @@ change.
 | `kit/tools` | The kit's tests, acceptances and generators. |
 | `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `page-turn` (a page that turns as soft paper does, for albums and books), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
 | `skills/music-sync/` | A skill for agents: cuts a film to a music track by code. Measures the track, lays the shots on its hits, checks the rendered film. Runs locally, with no keys. |
+| `music/` | The music library: 48 instrumental tracks by genre and use, each with its map measured already (`catalog.json`, `maps/`). The files are on the public CDN; `music.py tracks` lists them and `music.py take <id>` brings one into a project, cut on its beat. |
 | `storybook/` | A Storybook of every scene type with live controls, formats, materials and brand books. |
 | `tests/` | The kit's tests under pytest. Every push runs the quick ones before the Storybook is published. |
 | `catalog.json` | The catalogue of what can be installed, with a SHA-256 per file. |
@@ -92,6 +93,18 @@ what chance would give. For Claude Code copy the folder into
 `.claude/skills/`; any agent that runs a command can use it. A whole film made
 this way is in [`skills/music-sync/example`](skills/music-sync/example), a second
 one in [`skills/music-sync/example-no`](skills/music-sync/example-no).
+
+A film with no music of its own takes a track of the library in
+[`music/`](music/README.md): 48 instrumental tracks, each measured once, so
+nothing is measured again.
+
+```sh
+python3 skills/music-sync/scripts/music.py tracks --use promo --bpm 120
+python3 skills/music-sync/scripts/music.py take nu-disco-promo --from drop --seconds 15
+```
+
+`take` fetches the file from the CDN, checks it against the catalogue, cuts it
+from the start and to the length asked, and keeps its map where `lay` reads it.
 
 ## Running it
 

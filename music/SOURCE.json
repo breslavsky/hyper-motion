@@ -1,0 +1,4 @@
+{
+  "note": "The music library: instrumental tracks made for Motion Fab with Eleven Music v2.5 (ElevenLabs, https://elevenlabs.io/music) from the prompts in briefs.json; catalog.json keeps each with the prompt it was made from. They are published here, and their files served from Motion Fab's public CDN, by the owner's agreement with ElevenLabs. The files carry no tags: each was remuxed with its container metadata taken off, the audio itself untouched. The maps (maps/) were measured by this repository's skill music-sync. The MIT License of LICENSE covers the repository's code, not these tracks.",
+  "sources": []
+}
