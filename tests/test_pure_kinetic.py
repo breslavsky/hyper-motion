@@ -260,8 +260,7 @@ def test_every_sound_of_the_kits_has_an_open_one_for_a_film_mixed_outside_motion
                     continue
                 assert take["id"] in sounds["open"], (name, kind, take["id"])
                 other = sounds["open"][take["id"]]
-                assert other is False or (other in free if other else kind in synthesized), (name, kind, take["id"], other)
-                assert (other is False) == ("impact" in take["id"]), (take["id"], "an impact has no open sound and plays nothing")
+                assert other in free if other else kind in synthesized, (name, kind, take["id"], other)
     assert set(sounds["open"]) <= played and not set(sounds["open"]) & set(free)
     assert {s for s in sounds["open"].values() if s} | (played & set(free)) == set(free), "a sound nobody plays"
     code = (SOURCE / "lib" / "music.py").read_text(encoding="utf-8")

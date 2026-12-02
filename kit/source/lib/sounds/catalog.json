@@ -266,6 +266,70 @@
    "description": "A dull, muffled low-frequency bass thud with a quick, dry attack and a short decay."
   },
   {
+   "id": "low-frequency-explosion-0",
+   "file": "impact/low-frequency-explosion-0.ogg",
+   "category": "impact",
+   "tags": [
+    "explosion",
+    "frequency",
+    "low"
+   ],
+   "durationSeconds": 2.0,
+   "sampleRate": 44100,
+   "channels": 2,
+   "peakDb": -0.9,
+   "source": "kenney-scifi",
+   "sha256": "3cb48d86dab63140cfb9aaeea4d4a6846abaca5831d157d8adbec0490da26343",
+   "bytes": 14317,
+   "shape": "hit",
+   "sync": "onset",
+   "syncSeconds": 0.071,
+   "attackSeconds": 0.245,
+   "tailSeconds": 0.715,
+   "lufs": -14.2,
+   "tone": "dark",
+   "weight": "heavy",
+   "uses": [
+    "cut",
+    "reveal",
+    "drop"
+   ],
+   "group": "low-frequency-explosion",
+   "description": "A deep, muffled synthetic sub-bass thud starts softly and fades away with a short resonance."
+  },
+  {
+   "id": "low-frequency-explosion-1",
+   "file": "impact/low-frequency-explosion-1.ogg",
+   "category": "impact",
+   "tags": [
+    "explosion",
+    "frequency",
+    "low"
+   ],
+   "durationSeconds": 1.0,
+   "sampleRate": 44100,
+   "channels": 2,
+   "peakDb": -0.8,
+   "source": "kenney-scifi",
+   "sha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b",
+   "bytes": 9408,
+   "shape": "hit",
+   "sync": "onset",
+   "syncSeconds": 0.045,
+   "attackSeconds": 0.115,
+   "tailSeconds": 0.385,
+   "lufs": -10.1,
+   "tone": "dark",
+   "weight": "heavy",
+   "uses": [
+    "cut",
+    "reveal",
+    "drop"
+   ],
+   "group": "low-frequency-explosion",
+   "description": "A deep, muffled sub-bass thud starts softly and quickly fades into a short, dark rumble."
+  },
+  {
    "id": "perc-snap",
    "file": "perc/perc-snap.flac",
    "category": "perc",

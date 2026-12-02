@@ -146,8 +146,6 @@ def played(kind: str, i: int, strength: float, kit: str | None = None):
     take = takes[-1] if kind == "whoosh" and strength >= 1.15 else takes[turn.get(key, 0) % len(takes)]
     turn[key] = turn.get(key, 0) + 1
     if take["id"] not in HAVE:
-        if OPEN.get(take["id"]) is False:
-            return None
         if OPEN.get(take["id"]) is None:
             return SYNTH[kind](i, strength) if kind in SYNTH else None
         take = {**take, "id": OPEN[take["id"]]}
