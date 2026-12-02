@@ -3,5 +3,6 @@ import {factory as appRoll} from './app-roll.mjs';
 import {factory as chatThread} from './chat-thread.mjs';
 import {factory as dockLaunch} from './dock-launch.mjs';
 import {factory as socialPost} from './social-post.mjs';
-export const sceneFactories = {'app-roll': appRoll, 'chat-thread': chatThread, 'dock-launch': dockLaunch, 'social-post': socialPost};
+import {factory as socialProfile} from './social-profile.mjs';
+export const sceneFactories = {'app-roll': appRoll, 'chat-thread': chatThread, 'dock-launch': dockLaunch, 'social-post': socialPost, 'social-profile': socialProfile};
 export default sceneFactories;

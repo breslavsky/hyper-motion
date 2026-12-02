@@ -41,3 +41,25 @@ export function phoneFrame(K, host, {x, y, k, finish = 'silver', frame = true, g
   const out = frame ? BEZEL : 0;
   return {screen, body, rect: {x: x - out * k, y: y - out * k, w: (SCREEN.w + 2 * out) * k, h: (SCREEN.h + 2 * out) * k}};
 }
+
+/**
+ * What a phone shows over any app: the clock, the signal, the network and the battery along the top,
+ * the island they stand around (`island`; none on a bare screen) and the bar along the foot. Drawn into
+ * a phone's `screen` at a point of `k` px, in the app's `ink`; `line` is the battery's rim.
+ */
+export function phoneStatus(K, screen, {k, clock = '9:41', ink = '#000000', line = '#A3A3A6', island = true} = {}) {
+  const {el, set, px} = K;
+  const put = (x, y, w, h, style = {}) => {
+    const node = el('div', '', screen);
+    set(node, {position: 'absolute', left: px(x * k), top: px(y * k), ...(w === undefined ? {} : {width: px(w * k)}), ...(h === undefined ? {} : {height: px(h * k)}), ...style});
+    return node;
+  };
+  const stroke = (colour, width) => `fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`;
+  set(el('div', '', put(0, 19.5, 142, undefined, {textAlign: 'center'}), clock), {fontSize: px(16.5 * k), fontWeight: '650', color: ink, lineHeight: '1.3333', letterSpacing: '-0.01em', whiteSpace: 'nowrap'});
+  const signs = [4.6, 6.8, 9.2, 11.6].map((h, n) => `<rect x="${283.2 + 4.9 * n}" y="${35 - h}" width="3.2" height="${h}" rx="1" fill="${ink}"/>`).join('')
+    + [[0, 4.1], [6.2, 8.2], [10.2, 12.3]].map(([a, b]) => { const at = (r, deg) => `${(317.25 + r * Math.sin(deg * Math.PI / 180)).toFixed(2)} ${(35.6 - r * Math.cos(deg * Math.PI / 180)).toFixed(2)}`; return `<path d="M${at(a, -40)}L${at(b, -40)}A${b} ${b} 0 0 1 ${at(b, 40)}L${at(a, 40)}${a ? `A${a} ${a} 0 0 0 ${at(a, -40)}` : ''}Z" fill="${ink}"/>`; }).join('')
+    + `<rect x="334.6" y="23.6" width="22.6" height="11.8" rx="3.6" fill="none" stroke="${line}"/><rect x="336.6" y="25.6" width="18.6" height="7.8" rx="1.9" fill="${ink}"/><path d="M358.6 27.6V31.4" ${stroke(line, 1.4)}/>`;
+  put(0, 0, SCREEN.w, 50).innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SCREEN.w} 50" width="100%" height="100%" style="display:block;overflow:visible">${signs}</svg>`;
+  if (island) put(135.5, 12.6, 122, 36.6, {borderRadius: px(18.3 * k), background: '#000000'});
+  put((SCREEN.w - 134) / 2, 839, 134, 5, {borderRadius: px(2.5 * k), background: ink});
+}

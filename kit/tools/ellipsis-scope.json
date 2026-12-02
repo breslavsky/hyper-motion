@@ -1695,6 +1695,39 @@
       }
     },
     {
+      "type": "social-profile",
+      "file": "source/lib/components/scenes/social-profile.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "name",
+          "handle",
+          "category",
+          "bio",
+          "link",
+          "posts",
+          "followers",
+          "following",
+          "rise",
+          "details[*].text",
+          "highlights[*].title",
+          "words.posts",
+          "words.followers",
+          "words.following",
+          "words.follow",
+          "words.followed",
+          "words.message",
+          "words.about",
+          "words.photos",
+          "clock"
+        ],
+        "reason": "The bio wraps inside the page, which is as tall as its lines and scrolls. Every other line is short by its limit, and one that is still too long for its place (a name, a button's word, a kept story's title) is set smaller, whole, never cut."
+      }
+    },
+    {
       "type": "dock-launch",
       "file": "source/lib/components/scenes/dock-launch.mjs",
       "renderMode": "dom",

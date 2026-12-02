@@ -581,6 +581,11 @@ export const catalog={
     "renderMode": "dom",
     "owned": true
   },
+  "social-profile": {
+    "family": "ui",
+    "renderMode": "dom",
+    "owned": true
+  },
   "dock-launch": {
     "family": "ui",
     "renderMode": "dom",

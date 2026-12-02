@@ -2,7 +2,7 @@ import metadata from '../metadata.mjs';
 import {createCamera, lookAt, land, smooth, clamp} from '../camera/camera.mjs';
 import {avatarFor, avatarsFor, avatarPicture, isAvatar} from '../avatars.mjs';
 import {groundUnder} from '../device-ground.mjs';
-import {phoneFrame, BEZEL} from '../phone-frame.mjs';
+import {phoneFrame, phoneStatus, BEZEL} from '../phone-frame.mjs';
 import {SCREEN, THREAD, PHOTO, COMPOSER, HEADER, bubblePath, layoutThread, scrollEvents, scrollAt, shotsOf} from '../thread.mjs';
 
 // The colours of the messenger by theme. What I send is the film's accent; nothing names a messenger.
@@ -174,13 +174,7 @@ export const factory = ({p, cam, accent, K}) => {
   const pill = el('div', '', pillRow);
   set(pill, {display: 'flex', alignItems: 'center', height: '100%', padding: `0 ${px(HEADER.pill.pad * k)}`, borderRadius: px((HEADER.pill.h / 2) * k), background: theme.control, boxShadow: soft});
   type(el('div', '', pill, s.name), 16.5, 700, theme.ink);
-  const bar = put(screen, 0, 19.5, 142, undefined, {textAlign: 'center'});
-  type(el('div', '', bar, s.clock ?? '9:41'), 16.5, 650, theme.ink, {letterSpacing: '-0.01em'});
-  draw(screen, 0, 0, SCREEN.w, 50, [4.6, 6.8, 9.2, 11.6].map((h, n) => `<rect x="${283.2 + 4.9 * n}" y="${35 - h}" width="3.2" height="${h}" rx="1" fill="${theme.ink}"/>`).join('')
-    + [[0, 4.1], [6.2, 8.2], [10.2, 12.3]].map(([a, b]) => { const at = (r, deg) => `${(317.25 + r * Math.sin(deg * Math.PI / 180)).toFixed(2)} ${(35.6 - r * Math.cos(deg * Math.PI / 180)).toFixed(2)}`; return `<path d="M${at(a, -40)}L${at(b, -40)}A${b} ${b} 0 0 1 ${at(b, 40)}L${at(a, 40)}${a ? `A${a} ${a} 0 0 0 ${at(a, -40)}` : ''}Z" fill="${theme.ink}"/>`; }).join('')
-    + `<rect x="334.6" y="23.6" width="22.6" height="11.8" rx="3.6" fill="none" stroke="${theme.line}"/><rect x="336.6" y="25.6" width="18.6" height="7.8" rx="1.9" fill="${theme.ink}"/><path d="M358.6 27.6V31.4" ${stroke(theme.line, 1.4)}/>`);
-  if (framed) put(screen, 135.5, 12.6, 122, 36.6, {borderRadius: px(18.3 * k), background: '#000000'});
-  put(screen, (SCREEN.w - 134) / 2, 839, 134, 5, {borderRadius: px(2.5 * k), background: theme.ink});
+  phoneStatus(K, screen, {k, clock: s.clock, ink: theme.ink, line: theme.line, island: framed});
 
   // The field: what is typed into it, the caret and the button that sends it.
   disc(screen, COMPOSER.plus.x, COMPOSER.plus.y, COMPOSER.plus.r, theme.control, {boxShadow: soft});

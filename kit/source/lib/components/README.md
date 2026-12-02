@@ -966,6 +966,21 @@ icons under a post are ours; the networks' marks are simple-icons'
 `NETWORKS` and `THEMES` and its mark. Because it looks like a real screenshot, its guide
 tells a film's writer never to make up a post of a real person or company.
 
+## A profile on a phone
+
+`social-profile` (scenes/social-profile.mjs) is somebody's profile in a social network,
+instagram or facebook, read by the same camera: a cut to who it is while the ring of a
+story closes and the followers count up, a glide to the words about them, the button
+pressed, and the page scrolled up to the pictures. `profile.mjs` is the page as a model
+with no page in it (where every part stands in the points of the same 393 x 852 screen,
+how far the page scrolls, the camera's shots, a count on its way up); the phone is
+`phone-frame.mjs`, whose `phoneStatus` draws what a phone shows over any app (the clock,
+the signal, the island, the bar at the foot) for this scene and the messenger alike. The
+page is laid out in the screen's points and scaled whole, so its words break the same at
+every size. One profile is shown in either app: what only the other has (kept stories; a
+cover and an introduction) is left out, never refused. The measures and the signs are
+ours, taken by eye; the page shows no mark of a network.
+
 ## Faces
 
 `avatars.mjs` gives a film faces for people it has no picture of: 24 drawn ones, `w1` to

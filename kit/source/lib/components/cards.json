@@ -1135,6 +1135,16 @@
       "a thread of replies read one by one"
     ]
   },
+  "social-profile": {
+    "shows": "Somebody's profile in a social network on a phone: the camera cuts to their picture while the followers count up, glides to the words about them, the follow button is pressed and the page scrolls up to their pictures.",
+    "for": [
+      "a creator or a founder introduced",
+      "a brand's page on social media",
+      "an account that grew to many followers",
+      "a call to follow at the end",
+      "who is behind the product"
+    ]
+  },
   "dock-launch": {
     "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes into its icon, as an app opens.",
     "for": [

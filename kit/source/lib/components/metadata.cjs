@@ -2816,6 +2816,123 @@ validate(s){
       for(const at of t.marks)if(at!==undefined)cue(at,'tick',.4);
       if(t.like!==undefined)cue(t.like,'pop',.6);
     }}
+,"social-profile":{
+"section":"UI",
+// A profile of a social network on a phone, read by a camera that cuts and glides (scenes/social-profile.mjs,
+// profile.mjs). The phone and the camera are the chat thread's; the measures are ours.
+"copyFields":["name","bio"],
+"previewVariants":["network","theme","frame","finish","camera"],
+"fields":{
+  "name":{"kind":"string","min":1,"max":30},
+  "handle":{"kind":"string","min":1,"max":24,"optional":true},
+  "avatar":{"kind":"string","min":1,"max":300,"optional":true},
+  "verified":{"kind":"bool","optional":true},
+  "category":{"kind":"string","min":1,"max":30,"optional":true},
+  "bio":{"kind":"string","min":1,"max":150,"optional":true},
+  "highlight":{"kind":"string","min":1,"max":40,"optional":true},
+  "link":{"kind":"string","min":1,"max":34,"optional":true},
+  "posts":{"kind":"string","min":1,"max":7,"optional":true},
+  "followers":{"kind":"string","min":1,"max":7,"optional":true},
+  "following":{"kind":"string","min":1,"max":7,"optional":true},
+  "rise":{"kind":"string","min":1,"max":7,"optional":true},
+  "cover":{"kind":"string","min":1,"max":300,"optional":true},
+  "details":{"kind":"array","min":1,"max":3,"optional":true,"of":{"kind":"object","fields":{
+    "icon":{"kind":"enum","values":["work","study","home","place","heart","clock"]},
+    "text":{"kind":"string","min":1,"max":34}}}},
+  "highlights":{"kind":"array","min":1,"max":5,"optional":true,"of":{"kind":"object","fields":{
+    "title":{"kind":"string","min":1,"max":9},
+    "image":{"kind":"string","min":1,"max":300,"optional":true}}}},
+  "photos":{"kind":"array","min":3,"max":9,"optional":true,"of":{"kind":"string","min":1,"max":300}},
+  "network":{"kind":"enum","values":["instagram","facebook"],"optional":true},
+  "theme":{"kind":"enum","values":["light","dark"],"optional":true},
+  "frame":{"kind":"enum","values":["phone","none"],"optional":true},
+  "finish":{"kind":"enum","values":["silver","graphite","orange","blue"],"optional":true},
+  "camera":{"kind":"enum","values":["edit","still"],"optional":true},
+  "story":{"kind":"bool","optional":true},
+  "follow":{"kind":"bool","optional":true},
+  "words":{"kind":"object","optional":true,"fields":{
+    "posts":{"kind":"string","min":1,"max":14,"optional":true},
+    "followers":{"kind":"string","min":1,"max":14,"optional":true},
+    "following":{"kind":"string","min":1,"max":14,"optional":true},
+    "follow":{"kind":"string","min":1,"max":14,"optional":true},
+    "followed":{"kind":"string","min":1,"max":14,"optional":true},
+    "message":{"kind":"string","min":1,"max":14,"optional":true},
+    "about":{"kind":"string","min":1,"max":14,"optional":true},
+    "photos":{"kind":"string","min":1,"max":14,"optional":true}}},
+  "clock":{"kind":"string","min":3,"max":5,"optional":true}
+},
+"guide":"social-profile {name, handle?, avatar?, verified?, category?, bio?, highlight?, link?, posts?, followers?, rise?, following?, highlights?, photos?, cover?, details?, network?, theme?, frame?, finish?, camera?, story?, follow?, words?, clock?}: somebody's profile in a social network, on a phone: their picture, their counts, a few words about them, the button that follows them and their pictures. The phone stands whole, then the camera cuts to who it is while the ring of a story closes around the picture, glides down to the words about them, stays on the button as it is pressed and turns quiet, and stands back while the page scrolls up to the pictures, which land one by one. network: instagram (default) or facebook; each is drawn as that app looks. name = who it is, up to 30 characters; handle = their name after the @, up to 24 (write it without the @), which instagram shows at the top; verified: true for the blue tick; category = what they are, in grey (Digital creator, Software company), up to 30. bio = the words about them, up to 150 characters and four lines (a line break is \\n); a name with @, a tag with # and a link in it take the app's colour by themselves; highlight = a few words of the bio, exactly as written there, that a marker in the film's accent runs under. link = where they send people (nook.app/maya), up to 34. The counts are written as the app writes them, up to 7 characters (248, 12.4K, 3.1M): posts, followers, following. rise = the count the followers start from (9,870, or 2.1K): the number runs up from it to followers while the camera is on it, for an account that grew; write both in digits, with K or M if any. A count of followers that is a plain whole number takes one more as the button is pressed. photos = their pictures, 3 to 9, the user's own or generated for this film; without them the tiles are plain, in the film's colour, and the camera does not go to them. Each app shows what it has, and what only the other has is left out, so the same profile can be shown in either. Instagram alone: posts, and highlights = up to 5 kept stories under the buttons, [{title, image?}], a title up to 9 characters. Facebook alone: cover = the wide picture behind the head of the page (without it, the film's colour), and details = up to 3 lines of the introduction, [{icon, text}], icon one of work, study, home, place, heart, clock and text up to 34 characters; link is one more such line. Everybody has a face without your doing anything: a drawn one picked by their name. avatar = their face when it should fit: one of the kit's drawn faces, w1 to w12 (long hair) or m1 to m12 (short hair), or their own picture or logo. theme: light (default) or dark. frame: phone (default) or none, the bare screen; finish: the phone's, silver (default), graphite, orange or blue. camera: edit (default, the cuts and close-ups) or still, the whole phone closing in slowly. story: false and no ring stands around the picture. follow: false and nobody presses the button. words = the app's own words in the film's language when it is not English, any of {posts, followers, following, follow, followed, message, about, photos}, each up to 14 characters (followed is the button once pressed: Following). clock = the time in the corner (default 9:41). It looks like the real app, so it shows only an account the user gave or asked for in these words: never make up the profile, the numbers or the words of a real person or a real company; for an invented example invent the person too. For a creator or a brand introduced, an account that grew, a call to follow at the end, who is behind the product. 6-32 beats: two for each thing the camera reads (who it is; the words, if there are any; the button; on facebook the introduction; the pictures, if given) and three more.",
+"sample":{"type":"social-profile","beats":20,"network":"instagram","name":"Maya Okafor","handle":"mayabuilds","verified":true,"category":"Digital creator","bio":"Building @nookapp in public.\nShort films about how products get made.","highlight":"in public","link":"nook.app/maya","posts":"248","followers":"12.4K","rise":"9,870","following":"312","highlights":[{"title":"Launch"},{"title":"Studio"},{"title":"Travel"},{"title":"Q&A"}],"photos":["https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp","https://motion-fab-share.b-cdn.net/components/page-turn/garden.jpg","https://motion-fab-share.b-cdn.net/components/page-turn/car.jpg","https://motion-fab-share.b-cdn.net/components/page-turn/porch.jpg","https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp","https://motion-fab-share.b-cdn.net/components/page-turn/alice.jpg"]},
+// What the camera reads, in order: who it is, the words about them, the button, facebook's introduction, the pictures.
+"kinds":function kinds(s){
+      const fb=s.network==='facebook',some=list=>Array.isArray(list)&&list.length>0,k=['head'];
+      if(s.bio!==undefined||s.category!==undefined||(!fb&&s.link!==undefined))k.push('bio');
+      if(s.follow!==false)k.push('follow');
+      if(fb&&(some(s.details)||s.link!==undefined))k.push('about');
+      if(some(s.photos)||(!fb&&some(s.highlights)))k.push('grid');
+      return k;
+    },
+// A count as a number: 12.4K is 12400, 9,870 is 9870. Not a number when it is not written in digits.
+"count":function count(text){
+      const m=/^(\d[\d.,\s ]*)([KkMmBb])?$/.exec(String(text).trim());
+      if(!m)return NaN;
+      const digits=m[1].replace(/[\s ]/g,'');
+      return m[2]?parseFloat(digits.replace(',','.'))*{k:1e3,m:1e6,b:1e9}[m[2].toLowerCase()]:parseFloat(digits.replace(/[.,]/g,''));
+    },
+// The scene has a camera of its own: the look's stays off it.
+"still":function still(){return true;},
+"validateMedia":function(s){
+      const own=path=>CHAT_FACES.includes(path)||/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path)?[]:projectPathProblems(path,'image path');
+      return [s.avatar,s.cover,...(Array.isArray(s.photos)?s.photos:[]),...(Array.isArray(s.highlights)?s.highlights.map(item=>item?.image):[])].filter(path=>path!==undefined).flatMap(own);
+    },
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)];
+      if(typeof s.avatar==='string'&&!CHAT_FACES.includes(s.avatar)&&!/\.(jpe?g|png|webp|avif|svg)$/i.test(s.avatar.split(/[?#]/,1)[0]))errors.push(`avatar: ${s.avatar}; one of the kit's faces (w1 to w12, m1 to m12) or a picture (jpg, png, webp, avif, svg)`);
+      if(typeof s.handle==='string'&&!/^@?[\p{L}\p{N}_.]+$/u.test(s.handle))errors.push(`handle: ${s.handle}; letters, digits, _ and . with no spaces`);
+      if(typeof s.bio==='string'&&s.bio.split('\n').length>4)errors.push('bio: four lines at most');
+      if(s.highlight!==undefined&&!String(s.bio??'').includes(s.highlight))errors.push(`highlight: ${s.highlight}; words of the bio, exactly as written there`);
+      if(s.rise!==undefined){
+        const from=this.count(s.rise),to=this.count(s.followers??'');
+        if(s.followers===undefined)errors.push('rise: it runs up to followers; give followers too');
+        else if(!Number.isFinite(from)||!Number.isFinite(to))errors.push(`rise: ${s.rise} to ${s.followers}; write both counts in digits, with K or M if any (9,870 and 12.4K)`);
+        else if(from>=to)errors.push(`rise: ${s.rise}; the count the followers start from, less than followers (${s.followers})`);
+      }
+      if(s.finish&&s.frame==='none')errors.push('finish: the phone\'s; with frame none there is no phone');
+      if(Number.isFinite(s.beats)&&(s.beats<6||s.beats>32))errors.push('beats: 6 to 32');
+      const reads=this.kinds(s).length,needs=reads*2+3;
+      if(Number.isFinite(s.beats)&&s.beats>=6&&needs>s.beats)errors.push(`beats: ${s.beats}; the camera reads ${reads} things here, which takes ${needs} beats at least`);
+      return errors;
+    },
+// The phone stands whole for a beat, then the camera comes to each thing it reads a steady step apart, as many
+// half beats as leave the end its room, and stands back. What happens on a thing happens a half beat or so after
+// the camera has come to it: the ring closes, the marker runs, the button is pressed. A count that runs up ends on
+// a half beat; the kept stories and the pictures land in a row, a quarter of a beat apart, or an eighth or a sixteenth when there is less time.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/8,grid=b/2,kinds=this.kinds(s),n=kinds.length,some=list=>Array.isArray(list)?list.length:0;
+      const lead=Math.max(b,Math.ceil(.7/grid-1e-6)*grid),end=Math.max(1,Math.ceil(.9/grid-1e-6)*grid),tail=.5;
+      const every=Math.min(6*b,Math.max(grid,Math.floor((len-tail-end-lead)/n/grid+1e-6)*grid));
+      const at=Object.fromEntries(kinds.map((kind,i)=>[kind,lead+i*every]));
+      const wait=Math.min(Math.max(grid,Math.ceil(.4/grid-1e-6)*grid),every/2);
+      const run=Math.min(every,Math.max(grid,Math.floor(Math.min(2,every*.8)/grid+1e-6)*grid));
+      const kept=s.network==='facebook'?0:some(s.highlights),landing=kept+some(s.photos),step=landing?([b/4,b/8].find(part=>landing*part<=every-grid+1e-9)??b/16):0;
+      const first=at.grid===undefined?0:at.grid+Math.min(grid,every/2);
+      return {every,kinds,at,
+        ring:s.story!==false?at.head+wait:undefined,
+        riseFrom:s.rise!==undefined?at.head+Math.min(.15,run/2):undefined,riseTo:s.rise!==undefined?at.head+run:undefined,
+        mark:at.bio!==undefined&&s.highlight!==undefined?at.bio+wait:undefined,
+        press:at.follow!==undefined?at.follow+wait:undefined,
+        pops:{highlights:Array.from({length:at.grid===undefined?0:kept},(_,i)=>first+i*step),tiles:Array.from({length:at.grid===undefined?0:some(s.photos)},(_,i)=>first+(kept+i)*step)},
+        out:Math.min(len-tail,lead+n*every)};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat),b=Number.isFinite(beat)&&beat>0?beat:len/8;
+      if(s.camera!=='still')t.kinds.forEach((kind,i)=>cue(t.at[kind],'whoosh',i?.22:.35));
+      if(t.ring!==undefined)cue(t.ring,'tick',.4);
+      if(t.riseTo!==undefined){for(let at=Math.ceil(t.riseFrom/(b/4)+1e-6)*(b/4);at<t.riseTo-1e-6;at+=b/4)cue(at,'type',.25);cue(t.riseTo,'chime',.45);}
+      if(t.mark!==undefined)cue(t.mark,'tick',.4);
+      if(t.press!==undefined)cue(t.press,'click',.6);
+      [...t.pops.highlights,...t.pops.tiles].forEach((at,i)=>{if(i%2===0)cue(at,'tick',.28);});
+    }}
 ,"dock-launch":{
 "opener":true,
 "signature":true,

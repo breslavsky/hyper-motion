@@ -17,7 +17,7 @@ const guide = fs.readFileSync(path.join(HERE, '../AGENTS.md'), 'utf8');
 
 // Scenes of ours that are neither a beginning nor a moment to remember, on purpose: they carry a film on.
 const PLAIN = ['glass-widgets', 'glass-controls', 'stack', 'underline', 'rundown', 'dial', 'accordion', 'explode',
-  'before-after-wipe', 'screen-flow-carousel', 'chart-story', 'testimonial-proof-card', 'modal-morph', 'social-post'];
+  'before-after-wipe', 'screen-flow-carousel', 'chart-story', 'testimonial-proof-card', 'modal-morph', 'social-post', 'social-profile'];
 
 test('every scene of ours has had its part decided', () => {
   const undecided = Object.keys(own).filter(type => !own[type].opener && !own[type].signature && !PLAIN.includes(type));
