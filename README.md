@@ -58,7 +58,7 @@ change.
 
 | Path | What |
 | --- | --- |
-| `kit/source/lib` | The kit: a film written as data (`film.json`: scenes of a type, their words, beats and look) compiled into native HyperFrames sub-compositions. 100+ scene types (kinetic type, charts, UI, Glass, Metal, Three.js, the lens wall), 44 looks, text measured so nothing overflows. `lib/scene.cjs` builds one scene for a film of your own. A project takes this folder whole. |
+| `kit/source/lib` | The kit: a film written as data (`film.json`: scenes of a type, their words, beats and look) compiled into native HyperFrames sub-compositions. 100+ scene types (kinetic type, charts, UI, Glass, Metal, Three.js, the lens wall), 44 looks, text measured so nothing overflows. `lib/scene.cjs` builds one scene for a film of your own, `lib/music.py` writes a film's soundtrack with the mixer `lib/soundtrack.py` and the kit's open sounds (CC0, on the public CDN). A project takes this folder whole. |
 | `kit/source` | A film made with the kit, as a project: `film.json`, the page and compositions built from it. |
 | `kit/AGENTS.md` | The writing guide for an agent that fills in `film.json`: every scene type with its fields and limits. |
 | `kit/source/lib/GUIDE.md`, `USAGE.md` | What an agent reads in a project of its own, where only the kit's folder was copied: how to build a whole film from `film.json`, the same writing guide without Motion Fab's commands, and how to put one scene into a film made by other means. |
@@ -176,7 +176,7 @@ each part.
 - [Lucide](https://lucide.dev) (ISC),
   [Phosphor Icons](https://github.com/phosphor-icons/phosphor-core) (MIT) and
   [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT).
-- [Kenney](https://kenney.nl/assets) interface and impact sounds (CC0).
+- [Kenney](https://kenney.nl/assets) interface and sci-fi sounds and [Sonic Pi](https://sonic-pi.net)'s samples (CC0): the kit's open sounds, `kit/source/lib/sounds/catalog.json`.
 - [Uppbeat](https://uppbeat.io/motion-graphics/asset/liquid-glass-infographic-list-12753)'s
   Liquid Glass Infographic List: a reference for the Glass steps scene, no
   code or media taken.

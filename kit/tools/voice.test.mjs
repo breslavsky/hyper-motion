@@ -16,6 +16,7 @@ const SOURCE = path.join(HERE, '../source');
 const F = require('../source/lib/film.cjs');
 const film = JSON.parse(fs.readFileSync(path.join(SOURCE, 'film.json'), 'utf8'));
 delete film.seconds;
+film.music = {track: 'none', bpm: 128};  // the takes are measured at a tempo of their own, on no track
 
 // Silent WAV takes of a given length, where a project keeps its recordings (read from the header: no ffprobe).
 const DIR = 'media/voice-test';

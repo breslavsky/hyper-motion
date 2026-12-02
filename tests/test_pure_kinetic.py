@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -69,7 +70,7 @@ def test_glass_background_checks_resolve_uploaded_images_and_videos(tmp_path):
 def test_every_template_of_kinetic_is_a_valid_film():
     script = (
         "const {problems}=require(process.argv[1]);const T=require(process.argv[2]);"
-        "const bad=T.map(t=>[t.id,problems({aspect:t.aspect,style:t.style,brand:{name:'Nook'},music:{bpm:t.bpm,track:t.track},scenes:t.scenes})]).filter(x=>x[1].length);"
+        "const bad=T.map(t=>[t.id,problems({aspect:t.aspect,style:t.style,brand:{name:'Nook'},music:{bpm:t.bpm,track:'none'},scenes:t.scenes})]).filter(x=>x[1].length);"
         "process.stdout.write(JSON.stringify(bad))"
     )
     run = subprocess.run(
@@ -188,7 +189,9 @@ def test_every_ready_shape_of_the_guide_is_a_film_with_nothing_to_note():
             scene.pop("image", None)  # a path the agent fills in
         run = subprocess.run(["node", str(SOURCE / "lib" / "film.cjs"), "check", "-"], input=json.dumps(film), capture_output=True, text=True, timeout=30)
         result = json.loads(run.stdout)
-        assert result["errors"] == [] and result["notes"] == [], (film["style"], result)
+        # A shape names no music: the agent takes a track of the library for it, and the kit says so.
+        assert result["errors"] == [] and [note for note in result["notes"] if not note.startswith("The film has no music")] == [], (film["style"], result)
+        assert any("take a track of the music library" in note for note in result["notes"])
 
 
 def test_the_guide_of_a_film_that_stands_alone_is_what_its_builder_writes():
@@ -208,8 +211,8 @@ def test_the_guide_of_a_film_that_stands_alone_is_what_its_builder_writes():
 
 
 def test_a_whole_film_is_built_and_rendered_ready_in_a_folder_with_the_kit_alone(tmp_path):
-    # What USAGE.md tells an agent outside Motion Fab: lib/ beside film.json, `fit --silent`. The
-    # page then names no soundtrack (nothing mixes one there, and a render refuses a missing file).
+    # What USAGE.md tells an agent outside Motion Fab: lib/ beside film.json. With `fit --silent` the
+    # page names no soundtrack (for a machine that mixes none; a render refuses a missing file).
     film = tmp_path / "film"
     film.mkdir()
     shutil.copytree(SOURCE / "lib", film / "lib", symlinks=False)
@@ -236,6 +239,128 @@ def test_a_whole_film_is_built_and_rendered_ready_in_a_folder_with_the_kit_alone
     (film / "lib").rename(film / "kit")
     other = subprocess.run(["node", "kit/film.cjs", "fit", "--silent"], cwd=film, capture_output=True, text=True, timeout=120)
     assert other.returncode == 1 and "named lib" in other.stderr and not (film / "index.html").exists()
+
+
+def test_every_sound_of_the_kits_has_an_open_one_for_a_film_mixed_outside_motion_fab():
+    # The kits play sounds of Motion Fab's library, some of a pack that is not ours to hand out.
+    # lib/sounds/catalog.json holds the ones that are (all CC0, their files on the public CDN), and
+    # `open` of sounds.json names one of them, or the synthesized sound of the kind, for each other.
+    sounds = json.loads((SOURCE / "lib" / "sounds.json").read_text(encoding="utf-8"))
+    catalogue = json.loads((SOURCE / "lib" / "sounds" / "catalog.json").read_text(encoding="utf-8"))
+    free = {s["id"]: s for s in catalogue["sounds"]}
+    assert catalogue["public"].startswith("https://") and catalogue["sources"]
+    assert all(source["license"] == "CC0-1.0" for source in catalogue["sources"])
+    assert {s["source"] for s in free.values()} == {source["id"] for source in catalogue["sources"]}
+    assert all(re.fullmatch(r"[0-9a-f]{64}", s["sha256"]) and s["lufs"] is not None and "syncSeconds" in s for s in free.values())
+    synthesized = {"hit", "whoosh", "riser"}  # SYNTH of music.py
+    played = set()
+    for name, kit in sounds["kits"].items():
+        for kind, takes in kit.items():
+            for take in takes if isinstance(takes, list) else []:
+                played.add(take["id"])
+                if take["id"] in free:
+                    continue
+                assert take["id"] in sounds["open"], (name, kind, take["id"])
+                other = sounds["open"][take["id"]]
+                assert other in free if other else kind in synthesized, (name, kind, take["id"], other)
+    assert set(sounds["open"]) <= played and not set(sounds["open"]) & set(free)
+    assert {s for s in sounds["open"].values() if s} | (played & set(free)) == set(free), "a sound nobody plays"
+    code = (SOURCE / "lib" / "music.py").read_text(encoding="utf-8")
+    assert all(f'"{kind}": lambda' in code for kind in synthesized)
+
+
+def test_the_mixer_takes_a_sound_from_the_address_its_catalogue_names_and_only_the_catalogues_file(tmp_path):
+    # Outside Motion Fab a sound's file comes from the catalogue's `public` address the first time
+    # it is used, is kept on the machine, and is refused when it is not the catalogue's file.
+    pytest.importorskip("soundfile")
+    pytest.importorskip("pyloudnorm")
+    served, library = tmp_path / "served", tmp_path / "library"
+    code = """
+import hashlib, json, sys
+from pathlib import Path
+import numpy as np, soundfile as sf
+served, library = Path(sys.argv[1]), Path(sys.argv[2])
+tone = (np.sin(np.arange(4800) * 0.2) * 0.5).astype("float32")
+sounds = []
+for name in ("mine", "other"):
+    wav = served / "x.wav"; wav.parent.mkdir(parents=True, exist_ok=True); sf.write(wav, tone, 48000)
+    sha = hashlib.sha256(wav.read_bytes()).hexdigest()
+    sha = sha if name == "mine" else "0" * 64
+    (served / sha[:16]).mkdir(exist_ok=True); (served / sha[:16] / f"{name}.wav").write_bytes(wav.read_bytes())
+    sounds.append({"id": name, "file": f"ui/{name}.wav", "sha256": sha, "lufs": -20.0, "syncSeconds": 0.01})
+library.mkdir(); (library / "catalog.json").write_text(json.dumps({"public": served.as_uri(), "sounds": sounds}))
+import soundtrack
+first = soundtrack.sound("mine", lufs=-26)
+kept = list(soundtrack.CACHE.rglob("mine.wav"))
+(served / kept[0].parent.name / "mine.wav").unlink()  # the second use needs no address
+again = soundtrack.sound("mine", lufs=-26)
+try:
+    soundtrack.sound("other")
+    refused = ""
+except RuntimeError as exc:
+    refused = str(exc)
+print(json.dumps({"shape": list(first.shape), "cue": first.cue, "kept": len(kept), "same": bool((first == again).all()), "refused": refused}))
+"""
+    env = {**os.environ, "PYTHONPATH": str(SOURCE / "lib"), "HARNESS_SOUNDS": str(library), "SOUNDTRACK_CACHE": str(tmp_path / "cache")}
+    for name in ("HARNESS_WORKSPACE", "HARNESS_PROJECT_ID", "HARNESS_AGENT_TOKEN"):
+        env.pop(name, None)
+    run = subprocess.run([sys.executable, "-c", code, str(served), str(library)], capture_output=True, text=True, env=env, timeout=120)
+    assert run.returncode == 0, run.stderr[-1200:]
+    out = json.loads(run.stdout.strip().splitlines()[-1])
+    assert out["shape"] == [2, 4800] and out["cue"] == 0.01 and out["kept"] == 1 and out["same"]
+    assert "not the catalogue's file" in out["refused"]
+
+
+def test_a_film_gets_its_soundtrack_in_a_folder_with_the_kit_alone(tmp_path):
+    # What USAGE.md tells an agent outside Motion Fab: `python3 lib/music.py` beside film.json, with
+    # no sound library but the kit's open one. Needs the mixer's packages, ffmpeg and the CDN.
+    pytest.importorskip("soundfile")
+    pytest.importorskip("pyloudnorm")
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg writes the M4A")
+    film = tmp_path / "film"
+    film.mkdir()
+    shutil.copytree(SOURCE / "lib", film / "lib", symlinks=False)
+    usage = (SOURCE / "lib" / "USAGE.md").read_text(encoding="utf-8")
+    assert "python3 lib/music.py" in usage
+    recipe = json.loads(re.search(r"```json\n(\{ \"aspect\".*?)\n```", usage, flags=re.S).group(1))
+    recipe["style"], recipe["music"] = "poster", {"track": "none"}  # the kit `punch`: its hit and riser are not ours to hand out
+    (film / "film.json").write_text(json.dumps(recipe), encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k not in ("HARNESS_SOUNDS", "PYTHONPATH", "HARNESS_WORKSPACE")}
+    env["SOUNDTRACK_CACHE"] = str(tmp_path / "cache")
+    run = subprocess.run([sys.executable, "lib/music.py"], cwd=film, capture_output=True, text=True, env=env, timeout=300)
+    if run.returncode and "could not be fetched" in run.stderr:
+        pytest.skip("the CDN is not reachable")
+    assert run.returncode == 0, run.stderr[-1200:]
+    plan = json.loads(subprocess.run(["node", "lib/film.cjs", "plan"], cwd=film, capture_output=True, text=True, check=True).stdout)
+    made = json.loads((film / "assets" / "music.json").read_text(encoding="utf-8"))
+    assert made["film"] == plan["mark"] and (film / "assets" / "music.m4a").stat().st_size > 20_000
+    assert list((tmp_path / "cache").rglob("*.*")), "the open sounds were fetched"
+    fit = subprocess.run(["node", "lib/film.cjs", "fit"], cwd=film, capture_output=True, text=True, timeout=120)
+    assert fit.returncode == 0 and "music.m4a" not in fit.stdout  # the file is there: nothing to say
+    # The film's music is a track of the music library, taken as the guide says: the kit plays none of its own.
+    guide = (SOURCE / "lib" / "GUIDE.md").read_text(encoding="utf-8")
+    assert "skills/music-sync/scripts/music.py take <id> --from drop" in guide and "pulse" not in guide
+    take = subprocess.run([sys.executable, str(ROOT / "skills" / "music-sync" / "scripts" / "music.py"), "take", "bass-house-promo", "--from", "drop", "--seconds", "20", "--cache", str(tmp_path / "tracks")],
+                          cwd=film, capture_output=True, text=True, env=env, timeout=300)
+    if take.returncode and "fetch" in (take.stderr + take.stdout):
+        pytest.skip("the CDN is not reachable")
+    assert take.returncode == 0, take.stderr[-800:]
+    track = take.stdout.split(":", 1)[0]
+    onTrack = {k: v for k, v in recipe.items() if k != "seconds"}  # the length is the scenes' own at the track's tempo
+    (film / "film.json").write_text(json.dumps({**onTrack, "music": {"file": track}}), encoding="utf-8")
+    run = subprocess.run([sys.executable, "lib/music.py"], cwd=film, capture_output=True, text=True, env=env, timeout=300)
+    assert run.returncode == 0 and re.search(r"-1[34]\.\d+ LUFS", run.stdout + run.stderr), run.stderr[-800:] + run.stdout  # music is mixed to -14
+    plan = json.loads(subprocess.run(["node", "lib/film.cjs", "plan"], cwd=film, capture_output=True, text=True, check=True).stdout)
+    assert plan["track"] == "file" and plan["bpm"] == 128
+    # A track of the kit's own is no more: its old name is refused with the way to take one.
+    (film / "film.json").write_text(json.dumps({**recipe, "music": {"track": "pulse"}}), encoding="utf-8")
+    old = subprocess.run(["node", "lib/film.cjs"], cwd=film, capture_output=True, text=True, timeout=60)
+    assert old.returncode != 0 and "take a track of the music library" in old.stdout + old.stderr
+    # A film that fails its check says why, in the kit's words, instead of a traceback.
+    (film / "film.json").write_text(json.dumps({**recipe, "style": "no-such-look"}), encoding="utf-8")
+    bad = subprocess.run([sys.executable, "lib/music.py"], cwd=film, capture_output=True, text=True, env=env, timeout=120)
+    assert bad.returncode != 0 and "Traceback" not in bad.stderr
 
 
 def test_the_soundtrack_is_held_to_the_film_by_its_mark_not_by_file_times(tmp_path):
@@ -462,7 +587,7 @@ def test_sounds_that_fall_together_are_one_sound():
     # The owner heard "a bit too many" sounds: a cut played a whoosh, a tick and a hit at once.
     # The soundtrack script plays the one that matters most of those closer than its gap; the keys
     # of a typed line may follow faster and give way to anything; a riser is never in the way.
-    code = (SOURCE / "music.py").read_text(encoding="utf-8")
+    code = (SOURCE / "lib" / "music.py").read_text(encoding="utf-8")
     scope: dict = {}
     exec(code[code.index("RANK = {"):code.index("for i, cue in enumerate(thinned")], scope)
     thinned = scope["thinned"]
@@ -527,7 +652,7 @@ def test_a_length_asked_for_is_shared_out_by_the_kit_and_a_film_too_far_from_it_
 def test_a_panels_change_sets_only_what_a_panel_offers():
     # `film.cjs change` is run by the worker for a panel, with no agent (template.json "changes"):
     # the change comes from a client, so every key and value is one of the kit's own or refused.
-    film = {"aspect": "9:16", "style": "explainer", "seconds": 8, "brand": {"name": "Water"}, "music": {"track": "air"},
+    film = {"aspect": "9:16", "style": "explainer", "seconds": 8, "brand": {"name": "Water"}, "music": {"track": "none"},
             "scenes": [{"type": "typewriter", "beats": 5, "text": "Why drink more water?"}, {"type": "steps", "beats": 6, "steps": ["Carries oxygen", "Cools you down"]}, {"type": "endcard", "beats": 5, "cta": "One glass now"}]}
     changes = {
         "look": {"style": "neon"}, "all": {"style": "collage", "sparks": True, "kit": "play", "aspect": "1:1"}, "pace": {"pace": "chill"},

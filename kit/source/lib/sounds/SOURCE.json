@@ -1,0 +1,26 @@
+{
+  "note": "The kit's open sounds (catalog.json): files of these packs as their authors published them, converted to the formats the catalogue names by Motion Fab's sound library and served from its public CDN. All CC0.",
+  "sources": [
+    {
+      "name": "Sonic Pi samples",
+      "url": "https://sonic-pi.net",
+      "license": "CC0-1.0",
+      "taken": "copied",
+      "note": "11 sounds, by Sonic Pi contributors (Freesound uploaders; Arovane)."
+    },
+    {
+      "name": "Kenney Interface Sounds 1.0",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "license": "CC0-1.0",
+      "taken": "copied",
+      "note": "7 sounds, by Kenney (kenney.nl)."
+    },
+    {
+      "name": "Kenney Sci-fi Sounds 1.0",
+      "url": "https://kenney.nl/assets/sci-fi-sounds",
+      "license": "CC0-1.0",
+      "taken": "copied",
+      "note": "3 sounds, by Kenney (kenney.nl)."
+    }
+  ]
+}

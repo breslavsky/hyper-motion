@@ -111,7 +111,7 @@ def test_a_piece_is_cut_on_its_start_with_its_map_moved(tmp_path: Path) -> None:
     assert library.cut(source, tmp_path / "out" / "whole.m4a", entry, MAP, whole) == MAP
     assert library.sha256(tmp_path / "out" / "whole.m4a") == entry["sha256"]
     what = library.piece(entry, "drop", 5)
-    assert what == {"start": "drop", "at": 4.0, "end": 9.0, "whole": False, "stem": "tech-house-promo-from-drop-5s"}
+    assert what == {"start": "drop", "at": 4.0, "end": 9.0, "rate": 1.0, "bpm": 120.0, "whole": False, "stem": "tech-house-promo-from-drop-5s"}
     target = tmp_path / "out" / "piece.m4a"
     found = library.cut(source, target, entry, library.map_of(entry, root), what)
     seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(target)],
@@ -133,6 +133,27 @@ def test_a_start_the_track_lacks_or_a_length_past_its_end_is_refused(tmp_path: P
         library.piece(entry, "build")
     with pytest.raises(library.MusicLibraryError, match="8.0 s long"):
         library.piece(entry, "drop", 20)
+
+
+@sound
+def test_a_piece_played_at_another_tempo_is_as_long_as_asked_with_its_map_at_that_tempo(tmp_path: Path) -> None:
+    root, cdn, entry = _library(tmp_path)
+    source = library.fetched(entry, tmp_path / "cache", cdn.as_uri())
+    what = library.piece(entry, "drop", 5, bpm=125)
+    assert what["stem"] == "tech-house-promo-from-drop-5s-125bpm" and what["bpm"] == 125 and not what["whole"]
+    assert abs(what["end"] - (4.0 + 5 * 125 / 120)) < 1e-9  # more of the track is taken, since it is played faster
+    target = tmp_path / "out" / "fast.m4a"
+    grid = {"bpm": 120.0, "beat": 0.5, "firstBeat": 0.0, "fit": 0.9}
+    found = library.cut(source, target, entry, library.map_of(entry, root) | {"grid": grid}, what)
+    seconds = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(target)],
+                                   capture_output=True, text=True, check=True).stdout)
+    assert abs(seconds - 5.0) < 0.1 and found["seconds"] == 5.0
+    assert found["grid"]["bpm"] == 125.0 and found["grid"]["beat"] == 0.48 and library.first_beat(found, what["bpm"]) == 0.0
+    assert [a["t"] for a in found["accents"]][:2] == [1.92, 4.08]  # 2.0 and 4.25 s of the piece, played 125/120 as fast
+    assert found["sections"][0]["to"] == 5.0 and found["stems"]["drums"]["hits"][1]["t"] == 3.36
+    assert library.piece(entry, bpm=120)["whole"]  # its own tempo is the file as it is
+    with pytest.raises(library.MusicLibraryError, match="113 to 127 BPM, not at 100"):
+        library.piece(entry, "drop", 5, bpm=100)
 
 
 def test_a_moved_map_keeps_the_grid_on_its_beats() -> None:

@@ -1,0 +1,1361 @@
+{
+ "sound": true,
+ "seconds": 16.5,
+ "grid": {
+  "bpm": 128.0,
+  "beat": 0.4688,
+  "firstBeat": -0.0,
+  "fit": 0.83
+ },
+ "accents": [
+  {
+   "t": 0.215,
+   "strength": 0.53,
+   "kind": "top",
+   "key": false,
+   "beat": 32.5
+  },
+  {
+   "t": 0.471,
+   "strength": 0.38,
+   "kind": "low",
+   "key": false,
+   "beat": 33.0
+  },
+  {
+   "t": 0.703,
+   "strength": 0.71,
+   "kind": "top",
+   "key": true,
+   "beat": 33.5
+  },
+  {
+   "t": 0.902,
+   "strength": 0.51,
+   "kind": "low",
+   "key": false,
+   "beat": 34.0
+  },
+  {
+   "t": 1.179,
+   "strength": 0.95,
+   "kind": "top",
+   "key": true,
+   "beat": 34.5
+  },
+  {
+   "t": 1.378,
+   "strength": 0.26,
+   "kind": "top",
+   "key": false,
+   "beat": 35.0
+  },
+  {
+   "t": 1.643,
+   "strength": 0.65,
+   "kind": "top",
+   "key": true,
+   "beat": 35.5
+  },
+  {
+   "t": 1.876,
+   "strength": 0.71,
+   "kind": "full",
+   "key": true,
+   "beat": 36.0
+  },
+  {
+   "t": 2.108,
+   "strength": 0.93,
+   "kind": "top",
+   "key": true,
+   "beat": 36.5
+  },
+  {
+   "t": 2.34,
+   "strength": 0.48,
+   "kind": "top",
+   "key": false,
+   "beat": 37.0
+  },
+  {
+   "t": 2.584,
+   "strength": 0.94,
+   "kind": "top",
+   "key": true,
+   "beat": 37.5
+  },
+  {
+   "t": 2.771,
+   "strength": 0.54,
+   "kind": "top",
+   "key": false
+  },
+  {
+   "t": 3.048,
+   "strength": 0.77,
+   "kind": "top",
+   "key": true,
+   "beat": 38.5
+  },
+  {
+   "t": 3.259,
+   "strength": 0.42,
+   "kind": "top",
+   "key": false,
+   "beat": 39.0
+  },
+  {
+   "t": 3.513,
+   "strength": 0.82,
+   "kind": "top",
+   "key": true,
+   "beat": 39.5
+  },
+  {
+   "t": 3.735,
+   "strength": 0.47,
+   "kind": "top",
+   "key": false,
+   "beat": 40.0
+  },
+  {
+   "t": 3.989,
+   "strength": 0.7,
+   "kind": "top",
+   "key": true,
+   "beat": 40.5
+  },
+  {
+   "t": 4.221,
+   "strength": 0.3,
+   "kind": "top",
+   "key": false,
+   "beat": 41.0
+  },
+  {
+   "t": 4.453,
+   "strength": 0.73,
+   "kind": "top",
+   "key": true,
+   "beat": 41.5
+  },
+  {
+   "t": 4.664,
+   "strength": 0.56,
+   "kind": "top",
+   "key": false,
+   "beat": 42.0
+  },
+  {
+   "t": 4.917,
+   "strength": 0.69,
+   "kind": "top",
+   "key": true,
+   "beat": 42.5
+  },
+  {
+   "t": 5.15,
+   "strength": 0.56,
+   "kind": "top",
+   "key": false,
+   "beat": 43.0
+  },
+  {
+   "t": 5.393,
+   "strength": 0.99,
+   "kind": "top",
+   "key": true,
+   "beat": 43.5
+  },
+  {
+   "t": 5.626,
+   "strength": 0.61,
+   "kind": "top",
+   "key": true,
+   "beat": 44.0
+  },
+  {
+   "t": 5.848,
+   "strength": 0.63,
+   "kind": "top",
+   "key": true,
+   "beat": 44.5
+  },
+  {
+   "t": 6.09,
+   "strength": 0.32,
+   "kind": "top",
+   "key": false,
+   "beat": 45.0
+  },
+  {
+   "t": 6.334,
+   "strength": 0.78,
+   "kind": "top",
+   "key": true,
+   "beat": 45.5
+  },
+  {
+   "t": 6.533,
+   "strength": 0.4,
+   "kind": "top",
+   "key": false,
+   "beat": 46.0
+  },
+  {
+   "t": 6.798,
+   "strength": 0.63,
+   "kind": "top",
+   "key": true,
+   "beat": 46.5
+  },
+  {
+   "t": 7.03,
+   "strength": 0.6,
+   "kind": "top",
+   "key": true,
+   "beat": 47.0
+  },
+  {
+   "t": 7.274,
+   "strength": 1.09,
+   "kind": "top",
+   "key": true,
+   "beat": 47.5
+  },
+  {
+   "t": 7.462,
+   "strength": 0.38,
+   "kind": "top",
+   "key": false,
+   "beat": 48.0
+  },
+  {
+   "t": 7.739,
+   "strength": 0.4,
+   "kind": "top",
+   "key": false,
+   "beat": 48.5
+  },
+  {
+   "t": 7.971,
+   "strength": 0.5,
+   "kind": "low",
+   "key": false,
+   "beat": 49.0
+  },
+  {
+   "t": 8.203,
+   "strength": 0.63,
+   "kind": "top",
+   "key": true,
+   "beat": 49.5
+  },
+  {
+   "t": 8.402,
+   "strength": 0.54,
+   "kind": "low",
+   "key": false,
+   "beat": 50.0
+  },
+  {
+   "t": 8.679,
+   "strength": 0.77,
+   "kind": "top",
+   "key": true,
+   "beat": 50.5
+  },
+  {
+   "t": 8.89,
+   "strength": 0.43,
+   "kind": "top",
+   "key": false,
+   "beat": 51.0
+  },
+  {
+   "t": 9.143,
+   "strength": 0.62,
+   "kind": "top",
+   "key": true,
+   "beat": 51.5
+  },
+  {
+   "t": 9.376,
+   "strength": 0.71,
+   "kind": "full",
+   "key": true,
+   "beat": 52.0
+  },
+  {
+   "t": 9.608,
+   "strength": 0.8,
+   "kind": "top",
+   "key": true,
+   "beat": 52.5
+  },
+  {
+   "t": 9.84,
+   "strength": 0.51,
+   "kind": "top",
+   "key": false,
+   "beat": 53.0
+  },
+  {
+   "t": 10.084,
+   "strength": 0.72,
+   "kind": "top",
+   "key": true,
+   "beat": 53.5
+  },
+  {
+   "t": 10.271,
+   "strength": 0.49,
+   "kind": "top",
+   "key": false
+  },
+  {
+   "t": 10.548,
+   "strength": 0.57,
+   "kind": "top",
+   "key": true,
+   "beat": 54.5
+  },
+  {
+   "t": 10.78,
+   "strength": 0.44,
+   "kind": "top",
+   "key": false,
+   "beat": 55.0
+  },
+  {
+   "t": 11.024,
+   "strength": 0.66,
+   "kind": "top",
+   "key": true,
+   "beat": 55.5
+  },
+  {
+   "t": 11.256,
+   "strength": 0.49,
+   "kind": "low",
+   "key": false,
+   "beat": 56.0
+  },
+  {
+   "t": 11.489,
+   "strength": 0.53,
+   "kind": "top",
+   "key": false,
+   "beat": 56.5
+  },
+  {
+   "t": 11.721,
+   "strength": 0.31,
+   "kind": "top",
+   "key": false,
+   "beat": 57.0
+  },
+  {
+   "t": 11.953,
+   "strength": 0.59,
+   "kind": "top",
+   "key": true,
+   "beat": 57.5
+  },
+  {
+   "t": 12.152,
+   "strength": 0.48,
+   "kind": "top",
+   "key": false,
+   "beat": 58.0
+  },
+  {
+   "t": 12.429,
+   "strength": 0.45,
+   "kind": "top",
+   "key": false,
+   "beat": 58.5
+  },
+  {
+   "t": 12.64,
+   "strength": 0.3,
+   "kind": "top",
+   "key": false,
+   "beat": 59.0
+  },
+  {
+   "t": 12.893,
+   "strength": 0.71,
+   "kind": "top",
+   "key": true,
+   "beat": 59.5
+  },
+  {
+   "t": 13.126,
+   "strength": 0.52,
+   "kind": "top",
+   "key": false,
+   "beat": 60.0
+  },
+  {
+   "t": 13.243,
+   "strength": 0.48,
+   "kind": "top",
+   "key": false,
+   "beat": 60.25
+  },
+  {
+   "t": 13.58,
+   "strength": 0.26,
+   "kind": "top",
+   "key": false,
+   "beat": 61.0
+  },
+  {
+   "t": 13.834,
+   "strength": 0.63,
+   "kind": "top",
+   "key": true,
+   "beat": 61.5
+  },
+  {
+   "t": 14.298,
+   "strength": 0.6,
+   "kind": "top",
+   "key": true,
+   "beat": 62.5
+  },
+  {
+   "t": 14.774,
+   "strength": 0.71,
+   "kind": "low",
+   "key": true,
+   "beat": 63.5
+  },
+  {
+   "t": 14.962,
+   "strength": 0.27,
+   "kind": "top",
+   "key": false,
+   "beat": 64.0
+  },
+  {
+   "t": 15.239,
+   "strength": 0.25,
+   "kind": "top",
+   "key": false,
+   "beat": 64.5
+  },
+  {
+   "t": 15.471,
+   "strength": 0.79,
+   "kind": "full",
+   "key": true,
+   "beat": 65.0
+  },
+  {
+   "t": 15.703,
+   "strength": 0.39,
+   "kind": "top",
+   "key": false,
+   "beat": 65.5
+  },
+  {
+   "t": 15.902,
+   "strength": 0.46,
+   "kind": "low",
+   "key": false,
+   "beat": 66.0
+  },
+  {
+   "t": 16.179,
+   "strength": 0.71,
+   "kind": "top",
+   "key": true,
+   "beat": 66.5
+  },
+  {
+   "t": 16.411,
+   "strength": 0.59,
+   "kind": "top",
+   "key": true,
+   "beat": 67.0
+  }
+ ],
+ "parts": [
+  {
+   "from": 0.0,
+   "to": 16.5,
+   "level": "loud",
+   "rise": false
+  }
+ ],
+ "gaps": [],
+ "entries": [],
+ "sections": [
+  {
+   "from": 0.0,
+   "to": 16.5,
+   "kind": "drop",
+   "energy": 4,
+   "drums": true,
+   "bass": true,
+   "change": "full groove drops in",
+   "sure": false,
+   "border": true
+  }
+ ],
+ "stems": {
+  "drums": {
+   "plays": [
+    [
+     0.0,
+     16.5
+    ]
+   ],
+   "hits": [
+    {
+     "t": 0.239,
+     "strength": 0.37
+    },
+    {
+     "t": 0.471,
+     "strength": 0.81
+    },
+    {
+     "t": 0.703,
+     "strength": 0.42
+    },
+    {
+     "t": 0.935,
+     "strength": 1.0
+    },
+    {
+     "t": 1.063,
+     "strength": 0.31
+    },
+    {
+     "t": 1.179,
+     "strength": 0.35
+    },
+    {
+     "t": 1.4,
+     "strength": 0.79
+    },
+    {
+     "t": 1.643,
+     "strength": 0.34
+    },
+    {
+     "t": 1.876,
+     "strength": 0.91
+    },
+    {
+     "t": 2.108,
+     "strength": 0.45
+    },
+    {
+     "t": 2.34,
+     "strength": 0.96
+    },
+    {
+     "t": 2.584,
+     "strength": 0.41
+    },
+    {
+     "t": 2.816,
+     "strength": 0.83
+    },
+    {
+     "t": 2.932,
+     "strength": 0.43
+    },
+    {
+     "t": 3.048,
+     "strength": 0.51
+    },
+    {
+     "t": 3.28,
+     "strength": 1.0
+    },
+    {
+     "t": 3.513,
+     "strength": 0.51
+    },
+    {
+     "t": 3.745,
+     "strength": 1.0
+    },
+    {
+     "t": 3.989,
+     "strength": 0.35
+    },
+    {
+     "t": 4.209,
+     "strength": 0.9
+    },
+    {
+     "t": 4.453,
+     "strength": 0.5
+    },
+    {
+     "t": 4.685,
+     "strength": 1.0
+    },
+    {
+     "t": 4.801,
+     "strength": 0.48
+    },
+    {
+     "t": 4.917,
+     "strength": 0.42
+    },
+    {
+     "t": 5.15,
+     "strength": 1.0
+    },
+    {
+     "t": 5.393,
+     "strength": 0.49
+    },
+    {
+     "t": 5.626,
+     "strength": 1.0
+    },
+    {
+     "t": 5.858,
+     "strength": 0.38
+    },
+    {
+     "t": 6.09,
+     "strength": 1.0
+    },
+    {
+     "t": 6.322,
+     "strength": 0.46
+    },
+    {
+     "t": 6.566,
+     "strength": 0.9
+    },
+    {
+     "t": 6.682,
+     "strength": 0.59
+    },
+    {
+     "t": 6.798,
+     "strength": 0.5
+    },
+    {
+     "t": 7.03,
+     "strength": 1.0
+    },
+    {
+     "t": 7.263,
+     "strength": 0.43
+    },
+    {
+     "t": 7.495,
+     "strength": 1.0
+    },
+    {
+     "t": 7.739,
+     "strength": 0.42
+    },
+    {
+     "t": 7.959,
+     "strength": 0.88
+    },
+    {
+     "t": 8.203,
+     "strength": 0.53
+    },
+    {
+     "t": 8.435,
+     "strength": 0.98
+    },
+    {
+     "t": 8.679,
+     "strength": 0.33
+    },
+    {
+     "t": 8.911,
+     "strength": 0.69
+    },
+    {
+     "t": 9.143,
+     "strength": 0.43
+    },
+    {
+     "t": 9.376,
+     "strength": 1.0
+    },
+    {
+     "t": 9.608,
+     "strength": 0.53
+    },
+    {
+     "t": 9.84,
+     "strength": 1.0
+    },
+    {
+     "t": 10.072,
+     "strength": 0.39
+    },
+    {
+     "t": 10.316,
+     "strength": 0.79
+    },
+    {
+     "t": 10.432,
+     "strength": 0.32
+    },
+    {
+     "t": 10.78,
+     "strength": 0.9
+    },
+    {
+     "t": 11.013,
+     "strength": 0.55
+    },
+    {
+     "t": 11.245,
+     "strength": 0.83
+    },
+    {
+     "t": 11.489,
+     "strength": 0.44
+    },
+    {
+     "t": 11.721,
+     "strength": 0.9
+    },
+    {
+     "t": 11.953,
+     "strength": 0.55
+    },
+    {
+     "t": 12.185,
+     "strength": 0.94
+    },
+    {
+     "t": 12.417,
+     "strength": 0.51
+    },
+    {
+     "t": 12.65,
+     "strength": 1.0
+    },
+    {
+     "t": 12.893,
+     "strength": 0.48
+    },
+    {
+     "t": 13.126,
+     "strength": 1.0
+    },
+    {
+     "t": 13.358,
+     "strength": 0.46
+    },
+    {
+     "t": 13.59,
+     "strength": 1.0
+    },
+    {
+     "t": 13.834,
+     "strength": 0.41
+    },
+    {
+     "t": 14.054,
+     "strength": 0.86
+    },
+    {
+     "t": 14.298,
+     "strength": 0.53
+    },
+    {
+     "t": 14.53,
+     "strength": 0.6
+    },
+    {
+     "t": 14.774,
+     "strength": 0.31
+    },
+    {
+     "t": 14.995,
+     "strength": 1.0
+    },
+    {
+     "t": 15.239,
+     "strength": 0.42
+    },
+    {
+     "t": 15.471,
+     "strength": 0.82
+    },
+    {
+     "t": 15.703,
+     "strength": 0.43
+    },
+    {
+     "t": 15.935,
+     "strength": 0.94
+    },
+    {
+     "t": 16.051,
+     "strength": 0.35
+    },
+    {
+     "t": 16.179,
+     "strength": 0.32
+    },
+    {
+     "t": 16.411,
+     "strength": 0.71
+    }
+   ]
+  },
+  "bass": {
+   "plays": [
+    [
+     0.0,
+     16.5
+    ]
+   ],
+   "hits": [
+    {
+     "t": 0.006,
+     "strength": 0.4
+    },
+    {
+     "t": 0.819,
+     "strength": 1.0
+    },
+    {
+     "t": 1.005,
+     "strength": 0.74
+    },
+    {
+     "t": 1.887,
+     "strength": 0.83
+    },
+    {
+     "t": 2.479,
+     "strength": 0.74
+    },
+    {
+     "t": 2.7,
+     "strength": 0.71
+    },
+    {
+     "t": 2.897,
+     "strength": 0.47
+    },
+    {
+     "t": 3.466,
+     "strength": 0.33
+    },
+    {
+     "t": 3.629,
+     "strength": 0.4
+    },
+    {
+     "t": 3.756,
+     "strength": 0.64
+    },
+    {
+     "t": 3.919,
+     "strength": 0.42
+    },
+    {
+     "t": 4.395,
+     "strength": 0.32
+    },
+    {
+     "t": 4.581,
+     "strength": 0.69
+    },
+    {
+     "t": 4.813,
+     "strength": 0.64
+    },
+    {
+     "t": 5.393,
+     "strength": 1.0
+    },
+    {
+     "t": 5.626,
+     "strength": 0.78
+    },
+    {
+     "t": 5.707,
+     "strength": 0.31
+    },
+    {
+     "t": 6.241,
+     "strength": 0.53
+    },
+    {
+     "t": 6.461,
+     "strength": 0.38
+    },
+    {
+     "t": 6.647,
+     "strength": 0.48
+    },
+    {
+     "t": 6.728,
+     "strength": 0.32
+    },
+    {
+     "t": 7.17,
+     "strength": 0.68
+    },
+    {
+     "t": 7.274,
+     "strength": 0.47
+    },
+    {
+     "t": 7.646,
+     "strength": 0.31
+    },
+    {
+     "t": 7.982,
+     "strength": 0.35
+    },
+    {
+     "t": 8.145,
+     "strength": 0.54
+    },
+    {
+     "t": 8.331,
+     "strength": 0.91
+    },
+    {
+     "t": 8.505,
+     "strength": 0.57
+    },
+    {
+     "t": 8.563,
+     "strength": 0.45
+    },
+    {
+     "t": 9.376,
+     "strength": 0.8
+    },
+    {
+     "t": 9.968,
+     "strength": 0.49
+    },
+    {
+     "t": 10.2,
+     "strength": 0.51
+    },
+    {
+     "t": 10.386,
+     "strength": 0.49
+    },
+    {
+     "t": 10.908,
+     "strength": 0.37
+    },
+    {
+     "t": 11.338,
+     "strength": 0.37
+    },
+    {
+     "t": 11.419,
+     "strength": 0.49
+    },
+    {
+     "t": 11.79,
+     "strength": 0.31
+    },
+    {
+     "t": 11.86,
+     "strength": 0.35
+    },
+    {
+     "t": 12.081,
+     "strength": 0.68
+    },
+    {
+     "t": 12.324,
+     "strength": 0.4
+    },
+    {
+     "t": 12.742,
+     "strength": 0.35
+    },
+    {
+     "t": 12.893,
+     "strength": 0.82
+    },
+    {
+     "t": 13.207,
+     "strength": 0.36
+    },
+    {
+     "t": 13.683,
+     "strength": 0.51
+    },
+    {
+     "t": 14.205,
+     "strength": 0.42
+    },
+    {
+     "t": 14.693,
+     "strength": 0.42
+    },
+    {
+     "t": 15.436,
+     "strength": 0.43
+    },
+    {
+     "t": 15.564,
+     "strength": 0.42
+    },
+    {
+     "t": 15.831,
+     "strength": 0.54
+    },
+    {
+     "t": 16.063,
+     "strength": 0.43
+    }
+   ]
+  },
+  "other": {
+   "plays": [
+    [
+     0.0,
+     1.273
+    ],
+    [
+     2.923,
+     16.5
+    ]
+   ],
+   "hits": [
+    {
+     "t": 0.053,
+     "strength": 0.59
+    },
+    {
+     "t": 0.122,
+     "strength": 0.47
+    },
+    {
+     "t": 0.54,
+     "strength": 0.53
+    },
+    {
+     "t": 1.051,
+     "strength": 0.66
+    },
+    {
+     "t": 1.121,
+     "strength": 0.42
+    },
+    {
+     "t": 2.99,
+     "strength": 0.55
+    },
+    {
+     "t": 3.164,
+     "strength": 0.53
+    },
+    {
+     "t": 3.269,
+     "strength": 0.44
+    },
+    {
+     "t": 3.408,
+     "strength": 1.0
+    },
+    {
+     "t": 3.791,
+     "strength": 0.73
+    },
+    {
+     "t": 3.93,
+     "strength": 0.49
+    },
+    {
+     "t": 4.302,
+     "strength": 0.89
+    },
+    {
+     "t": 4.685,
+     "strength": 0.45
+    },
+    {
+     "t": 4.766,
+     "strength": 0.58
+    },
+    {
+     "t": 4.848,
+     "strength": 0.38
+    },
+    {
+     "t": 5.045,
+     "strength": 0.3
+    },
+    {
+     "t": 5.15,
+     "strength": 0.57
+    },
+    {
+     "t": 5.324,
+     "strength": 0.55
+    },
+    {
+     "t": 5.393,
+     "strength": 0.61
+    },
+    {
+     "t": 5.626,
+     "strength": 1.0
+    },
+    {
+     "t": 5.927,
+     "strength": 0.32
+    },
+    {
+     "t": 6.043,
+     "strength": 0.31
+    },
+    {
+     "t": 6.16,
+     "strength": 0.5
+    },
+    {
+     "t": 6.276,
+     "strength": 0.38
+    },
+    {
+     "t": 6.334,
+     "strength": 0.43
+    },
+    {
+     "t": 6.647,
+     "strength": 0.58
+    },
+    {
+     "t": 6.798,
+     "strength": 0.52
+    },
+    {
+     "t": 6.856,
+     "strength": 0.46
+    },
+    {
+     "t": 7.03,
+     "strength": 0.66
+    },
+    {
+     "t": 7.274,
+     "strength": 1.0
+    },
+    {
+     "t": 7.472,
+     "strength": 0.55
+    },
+    {
+     "t": 7.553,
+     "strength": 0.6
+    },
+    {
+     "t": 7.692,
+     "strength": 0.44
+    },
+    {
+     "t": 8.04,
+     "strength": 0.63
+    },
+    {
+     "t": 8.157,
+     "strength": 0.33
+    },
+    {
+     "t": 8.377,
+     "strength": 0.41
+    },
+    {
+     "t": 8.435,
+     "strength": 0.52
+    },
+    {
+     "t": 8.563,
+     "strength": 0.46
+    },
+    {
+     "t": 8.76,
+     "strength": 0.48
+    },
+    {
+     "t": 9.027,
+     "strength": 0.36
+    },
+    {
+     "t": 9.132,
+     "strength": 0.52
+    },
+    {
+     "t": 9.376,
+     "strength": 1.0
+    },
+    {
+     "t": 9.445,
+     "strength": 0.49
+    },
+    {
+     "t": 9.55,
+     "strength": 0.42
+    },
+    {
+     "t": 9.794,
+     "strength": 0.56
+    },
+    {
+     "t": 9.852,
+     "strength": 0.69
+    },
+    {
+     "t": 9.979,
+     "strength": 0.46
+    },
+    {
+     "t": 10.2,
+     "strength": 0.92
+    },
+    {
+     "t": 10.432,
+     "strength": 0.64
+    },
+    {
+     "t": 10.49,
+     "strength": 0.4
+    },
+    {
+     "t": 10.606,
+     "strength": 0.4
+    },
+    {
+     "t": 10.908,
+     "strength": 0.62
+    },
+    {
+     "t": 11.291,
+     "strength": 0.91
+    },
+    {
+     "t": 11.593,
+     "strength": 0.36
+    },
+    {
+     "t": 11.802,
+     "strength": 0.55
+    },
+    {
+     "t": 11.918,
+     "strength": 0.4
+    },
+    {
+     "t": 12.22,
+     "strength": 0.91
+    },
+    {
+     "t": 12.499,
+     "strength": 0.34
+    },
+    {
+     "t": 12.557,
+     "strength": 0.41
+    },
+    {
+     "t": 12.661,
+     "strength": 0.36
+    },
+    {
+     "t": 12.731,
+     "strength": 0.68
+    },
+    {
+     "t": 13.033,
+     "strength": 0.39
+    },
+    {
+     "t": 13.172,
+     "strength": 0.77
+    },
+    {
+     "t": 13.416,
+     "strength": 0.4
+    },
+    {
+     "t": 13.671,
+     "strength": 0.46
+    },
+    {
+     "t": 13.741,
+     "strength": 0.41
+    },
+    {
+     "t": 14.101,
+     "strength": 0.99
+    },
+    {
+     "t": 14.379,
+     "strength": 0.41
+    },
+    {
+     "t": 14.577,
+     "strength": 0.41
+    },
+    {
+     "t": 14.635,
+     "strength": 0.45
+    },
+    {
+     "t": 14.809,
+     "strength": 0.43
+    },
+    {
+     "t": 15.053,
+     "strength": 0.55
+    },
+    {
+     "t": 15.564,
+     "strength": 0.86
+    },
+    {
+     "t": 15.993,
+     "strength": 0.66
+    },
+    {
+     "t": 16.075,
+     "strength": 0.44
+    }
+   ]
+  },
+  "vocals": {
+   "plays": [
+    [
+     0.0,
+     0.073
+    ]
+   ],
+   "hits": [
+    {
+     "t": 0.006,
+     "strength": 1.0
+    }
+   ]
+  }
+ },
+ "of": "assets/bass-house-promo-from-drop-16.5s.m4a",
+ "sha1": "9278655d67e2812d61be064621c9104a4b278d40"
+}

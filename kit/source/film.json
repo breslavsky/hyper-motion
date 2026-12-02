@@ -7,9 +7,7 @@
     "url": "motionfab.app"
   },
   "music": {
-    "track": "drive",
-    "bpm": 128,
-    "offset": 0,
+    "file": "assets/bass-house-promo-from-drop-16.5s.m4a",
     "volume": 0.9
   },
   "grain": true,

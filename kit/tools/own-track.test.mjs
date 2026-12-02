@@ -14,6 +14,7 @@ const SOURCE = path.join(HERE, '../source');
 const F = require('../source/lib/film.cjs');
 const film = JSON.parse(fs.readFileSync(path.join(SOURCE, 'film.json'), 'utf8'));
 delete film.seconds;
+film.music = {track: 'none', bpm: 128};
 
 // A track and its map where a project has them: the file under the source, its map under derived/track.
 const TRACK = 'media/own-track-test.wav', UPLOAD = 'inputs/owntracktest/original.mp3';
@@ -45,7 +46,7 @@ test('a film on its own track takes the track\'s tempo and starts on its first b
   assert.equal(said.from, 0.31);
   assert.equal(said.file, path.join(SOURCE, TRACK));
   // The same scenes at the kit's tempo are another length: the tempo is the track's, not the look's.
-  assert.notEqual(F.planOf(own({track: 'drive', bpm: 128})).duration, plan.duration);
+  assert.notEqual(F.planOf(own({track: 'none', bpm: 128})).duration, plan.duration);
   // An upload is found by its asset's map; the writer may start anywhere and give a tempo of their own.
   assert.equal(F.planOf(own({file: UPLOAD})).bpm, 87.5);
   assert.equal(F.summary(own({file: UPLOAD, from: 4}), F.planOf(own({file: UPLOAD, from: 4}))).from, 4);
@@ -74,12 +75,14 @@ test('what is wrong with a track is said in words the writer can act on', () => 
   put('media/other-test.wav', 'sound');
   put('derived/track/other-test.json', map('media/someone-else.wav', {bpm: 120, beat: 0.5, firstBeat: 0}));
   assert.match(first({file: 'media/other-test.wav'}), /is not mapped yet/);
-  assert.match(first({file: TRACK, track: 'pulse'}), /names a file and a track/);
+  assert.match(first({file: TRACK, track: 'none'}), /names a file and "track": "none"/);
   assert.match(first({from: 2}), /needs "music\.file"/);
   assert.match(first({file: TRACK, from: -1}), /"music\.from" must be seconds/);
   // A field the kit never had is refused; the one old films carry and nothing reads is not.
   assert.match(first({swing: 0.2}), /"music" has no field "swing": it takes track, bpm, kit, volume, file, from/);
-  assert.deepEqual(F.problems(own({track: 'drive', bpm: 128, offset: 0, volume: 0.9})), []);
+  assert.deepEqual(F.problems(own({track: 'none', bpm: 128, offset: 0, volume: 0.9})), []);
+  // The kit plays no music of its own: a track's old name is refused with the way to take one of the library.
+  assert.match(first({track: 'drive', bpm: 128}), /no tracks of its own; take a track of the music library.*music\.file/);
 });
 
 test('a film longer than what is left of its track is told so', () => {
@@ -191,7 +194,7 @@ test('scenes begin where a part of the music begins, before anywhere else', () =
 test('the same scene written twice in a row is an error, the same type with other words is not', () => {
   // A writer on a cheap model wrote one scene twice, and the viewer saw it stand twice as long.
   const one = {type: 'typewriter', beats: 5, text: 'Made in a browser.'};
-  const twice = {...film, music: {track: 'drive', bpm: 128}, scenes: [one, {...one, beats: 4}, {type: 'endcard', beats: 5, cta: 'nook.app'}]};
+  const twice = {...film, music: {track: 'none', bpm: 128}, scenes: [one, {...one, beats: 4}, {type: 'endcard', beats: 5, cta: 'nook.app'}]};
   assert.match(F.problems(twice)[0], /scenes\[0\] and scenes\[1\] \(typewriter\) are the same scene written twice/);
   assert.deepEqual(F.problems({...twice, scenes: [one, {...one, text: 'Shipped as a file.'}, twice.scenes[2]]}), []);
 });

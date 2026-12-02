@@ -21,29 +21,58 @@ from the film's folder.
    ending; for a choreography the request spells out, follow it. A short
    film may need only three scenes, and each further scene must say or show
    something new.
-2. Build it:
+2. Give it music, unless the user gave a track or asked for none. The kit
+   plays no music of its own: the film takes a track of the music library
+   of the kit's repository (`music/` of hyper-motion; the files come from
+   its CDN). `<hyper-motion>` below is where that repository is cloned.
+   List the tracks for the film's use and the look's tempo (the Tempo
+   column of "Looks"):
 
    ```sh
-   node lib/film.cjs fit --silent
+   python3 <hyper-motion>/skills/music-sync/scripts/music.py tracks --use promo --bpm 122 --seconds 15
    ```
 
-   It checks the film and says what is wrong in words: the scene, the field
+   `--use`: `promo` for a launch, an ad or an announcement, `hype` for
+   something loud and fast, `bed` for an explainer or under a voice,
+   `story` for something calm that tells a story; `--seconds` the film's
+   length (15 when nobody said). Pick the first track whose sound fits the
+   film and take it, from its drop (`--from build` when it has no drop)
+   and a second longer than the film:
+
+   ```sh
+   python3 <hyper-motion>/skills/music-sync/scripts/music.py take <id> --from drop --seconds 16
+   ```
+
+   Run it in the film's folder: it puts the track into `assets/` with its
+   map ready. Write the path it printed as `"music": { "file": "<that path>" }`.
+3. Build it:
+
+   ```sh
+   node lib/film.cjs fit && python3 lib/music.py
+   ```
+
+   `fit` checks the film and says what is wrong in words: the scene, the field
    and the limit it broke. Correct `film.json` and run it again. A film that
    passes is written as `index.html` and `compositions/`, a HyperFrames
    project; never edit what it wrote, change `film.json` and build again.
    The last line it prints is the film as built (each scene with its start,
    its length, its colours and its words): hold it against the request.
-3. Render it with HyperFrames (the kit is tested with 0.9.19):
+   `music.py` then writes the film's soundtrack, `assets/music.m4a`: the
+   film's track and a sound on every action of the picture, in step with it.
+   Run both again after every change to `film.json`.
+4. Render it with HyperFrames (the kit is tested with 0.9.19):
 
    ```sh
    npx --yes hyperframes@0.9.19 render . -o film.mp4
    ```
 
-**Sound.** The kit mixes no sound of its own, so `fit --silent` builds a page
-with no soundtrack. `node lib/film.cjs plan` prints the film's length, its
-tempo and every sound cue of its scenes (kind, time, strength) as JSON, for a
-mixer of your own; a soundtrack mixed to `assets/music.m4a` is played by a
-page built with `node lib/film.cjs fit`, without `--silent`.
+**Sound.** `lib/music.py` needs Python 3.10 or newer with `numpy`, `scipy`,
+`soundfile` and `pyloudnorm` (`python3 -m pip install numpy scipy soundfile
+pyloudnorm`) and `ffmpeg`; its sounds come from the kit's CDN the first time
+each is used. Never write a sound script of your own and never mix a track by
+hand. Only where Python cannot be had: `node lib/film.cjs fit --silent`
+builds the page with no soundtrack (without the flag a render refuses a film
+whose `assets/music.m4a` is missing).
 
 ### Keep the request intact
 
@@ -208,9 +237,18 @@ duration with repeated end cards, restated slogans or invented claims.
   the end card). The loud and playful looks do it by themselves, the calm
   ones do not; write `"sparks": true` or `false` only when the user asks for
   more or less of it.
-- `music`: `{ "bpm": 120 }` sets the film's tempo, and so how long a beat is;
-  leave it out for the look's own tempo (the table below). The kit lays no
-  track under the picture here (see "Sound" above).
+- `music`: the track taken in step 2, `{ "file": "<its path>" }` and nothing
+  else: the film takes that track's tempo and `fit` lays the scenes on it,
+  moving a scene's length by a beat or two so that scenes begin where a part
+  of the music begins, where it stops and comes back, and on its key hits,
+  and says which. Write the beats each scene needs and leave the rest to it.
+  A track of the user's own is named the same way, mapped once before `fit`:
+  `python3 <hyper-motion>/skills/music-sync/scripts/music.py map <its path>`.
+  The kit plays no music of its own: a film with no file plays the sounds of
+  its picture alone, which is right only when the user asked for no music:
+  `{ "track": "none" }`. Never cut, measure or mix a track yourself.
+  The sounds of the picture (taps, whooshes, hits) are the look's own kit; for
+  other sounds add `"kit": "soft" | "punch" | "tech" | "play" | "cinema"`.
 - `scenes`: as many as the requested story needs. A beat is 60/bpm seconds
   (half a second at 120). At normal pace, 30 scene beats plus the half-beat
   tail run 15.25 seconds. `chill` expands and rounds each scene's beats by
@@ -222,7 +260,7 @@ duration with repeated end cards, restated slogans or invented claims.
   Leave it out for the scene's usual sounds, timed to its visible actions.
 - A `dial` slider can move between chosen musical beats:
   `"timing": { "slide": { "startBeat": 1, "endBeat": 3 } }`. It starts on
-  beat 1 after this scene begins and lands, with its chime, on beat 3.
+  beat 1 after this scene begins and lands on beat 3.
   Use `0 <= startBeat < endBeat`; the last beat must fit inside the scene
   at the chosen `pace`. Leave `timing` out for the usual motion.
 - In Glass scenes, use `speed` for the rate of the component's motion
@@ -369,52 +407,52 @@ reason each), never longer ones.
 
 ### Looks
 
-| `style` | What it looks like | Track, bpm |
+| `style` | What it looks like | Tempo, bpm |
 | --- | --- | --- |
-| `editorial` | Cream paper, a bold colour per beat, giant black type | pulse, 122 |
-| `poster` | Street poster that moves: black, magenta, acid green, condensed type | drive, 128 |
-| `keynote` | Dark graphite, luminous light, glass and depth | air, 110 |
-| `blueprint` | Drafting table: blueprint blue, cream paper, grid lines, figure labels | air, 112 |
-| `loud` | Cobalt, cream, pink and tangerine. Sunbursts, expanded type | bounce, 104 |
-| `mono` | Dribbble-level UI motion: warm gray, black and white, one accent | air, 120 |
-| `halftone` | Comic print: cream, primary red, yellow and blue, dots and slams | bounce, 118 |
-| `terminal` | Dark tech: black, phosphor green, mono type that decodes, scanlines | drive, 126 |
-| `glass` | Deep mesh-gradient light, frosted cards, soft depth | air, 108 |
-| `metal` | Liquid metal: polished silver, warm gold or chromatic reflections; calm type, precise rims and soft depth | air, 106 |
-| `minimal` | White space, black type, one red dot. Nothing extra | air, 116 |
-| `riso` | Risograph zine: fluoro pink and blue ink on paper, serif type, misprints | bounce, 112 |
-| `swiss` | International style: red, white, black, grotesk type and big numerals | pulse, 120 |
-| `studio` | Premium dark: restrained type, a soft spotlight, real-looking UI in depth | air, 104 |
-| `daylight` | Premium light: white canvas, soft blue light, calm type, crisp UI | air, 108 |
-| `onetake` | One continuous camera move: scenes slide into each other, never a cut | pulse, 118 |
-| `collage` | Paper cut-outs and halftone print, taped together on kraft paper | drive, 124 |
-| `sketch` | Hand-drawn: ink outlines that boil like a cartoon, serif type | air, 112 |
-| `neon` | Synthwave night: hot pink and cyan glow, stars | drive, 124 |
-| `cinema` | Film trailer: letterbox, teal and amber grade, light leaks, serif type | air, 96 |
-| `explainer` | Maths-video look: dark slate, chalk type that writes itself | air, 108 |
-| `chrome` | Y3K liquid metal: chrome type, sparks, black and ice blue | drive, 126 |
-| `play` | Candy pastels, confetti, elastic type | bounce, 116 |
-| `haze` | Dreamy pastel haze: soft bokeh, glowing light, type that blurs into focus | air, 100 |
-| `glitch` | Datamosh: black, white and signal red, RGB split on every beat | drive, 130 |
-| `soft` | Modern SaaS: mint and pink mesh light, calm medium type, serif accents | air, 104 |
-| `sting` | Brand-agency cut: cream and acid lime, hard cuts on the beat, quiet type, a blue selection caret | drive, 120 |
-| `toy` | Glossy pop: white stage, saturated colour rays, chunky bouncy type | pulse, 120 |
-| `scifi` | Moody sci-fi trailer: black scope, amber glow, drifting haze, wide tracked type | space, 88 |
-| `liquid` | Liquid glass: clear panels that bend the light behind them, bright rims, soft colour drifting under the glass | air, 106 |
-| `frost` | Liquid glass by day: white light, pale blue depth, clear panels with bright rims | air, 108 |
-| `ocean` | Deep navy and aqua: calm water light, white type, one coral spark | air, 108 |
-| `sunset` | Warm dusk: plum, orange and rose light, soft type that comes into focus | air, 102 |
-| `forest` | Deep green, cream and gold: quiet, natural, a serif headline | air, 104 |
-| `sand` | Warm paper and terracotta: an editorial serif, soft shadows, slow moves | air, 110 |
-| `mint` | Fresh mint and dark green with a coral accent: friendly product film | bounce, 112 |
-| `grape` | Night violet with lilac and lime: a bold launch with a glow | drive, 124 |
-| `ember` | Black with orange and amber: sparks, heavy condensed type that slams | drive, 126 |
-| `ice` | Cold white and blue: clear, precise, thin light type | air, 110 |
-| `candy` | Pink, yellow and sky blue: confetti and bouncy round type | bounce, 116 |
-| `noir` | Black and white with one yellow accent: hard light, strict grotesk | pulse, 120 |
-| `royal` | Navy and gold: a serif headline in a soft spotlight, slow and sure | air, 98 |
-| `lava` | Magenta into orange on black: hot gradients, big type, a bloom | drive, 124 |
-| `clay` | Muted terracotta, olive and cream: hand-made warmth, soft bounce | bounce, 112 |
+| `editorial` | Cream paper, a bold colour per beat, giant black type | 122 |
+| `poster` | Street poster that moves: black, magenta, acid green, condensed type | 128 |
+| `keynote` | Dark graphite, luminous light, glass and depth | 110 |
+| `blueprint` | Drafting table: blueprint blue, cream paper, grid lines, figure labels | 112 |
+| `loud` | Cobalt, cream, pink and tangerine. Sunbursts, expanded type | 104 |
+| `mono` | Dribbble-level UI motion: warm gray, black and white, one accent | 120 |
+| `halftone` | Comic print: cream, primary red, yellow and blue, dots and slams | 118 |
+| `terminal` | Dark tech: black, phosphor green, mono type that decodes, scanlines | 126 |
+| `glass` | Deep mesh-gradient light, frosted cards, soft depth | 108 |
+| `metal` | Liquid metal: polished silver, warm gold or chromatic reflections; calm type, precise rims and soft depth | 106 |
+| `minimal` | White space, black type, one red dot. Nothing extra | 116 |
+| `riso` | Risograph zine: fluoro pink and blue ink on paper, serif type, misprints | 112 |
+| `swiss` | International style: red, white, black, grotesk type and big numerals | 120 |
+| `studio` | Premium dark: restrained type, a soft spotlight, real-looking UI in depth | 104 |
+| `daylight` | Premium light: white canvas, soft blue light, calm type, crisp UI | 108 |
+| `onetake` | One continuous camera move: scenes slide into each other, never a cut | 118 |
+| `collage` | Paper cut-outs and halftone print, taped together on kraft paper | 124 |
+| `sketch` | Hand-drawn: ink outlines that boil like a cartoon, serif type | 112 |
+| `neon` | Synthwave night: hot pink and cyan glow, stars | 124 |
+| `cinema` | Film trailer: letterbox, teal and amber grade, light leaks, serif type | 96 |
+| `explainer` | Maths-video look: dark slate, chalk type that writes itself | 108 |
+| `chrome` | Y3K liquid metal: chrome type, sparks, black and ice blue | 126 |
+| `play` | Candy pastels, confetti, elastic type | 116 |
+| `haze` | Dreamy pastel haze: soft bokeh, glowing light, type that blurs into focus | 100 |
+| `glitch` | Datamosh: black, white and signal red, RGB split on every beat | 130 |
+| `soft` | Modern SaaS: mint and pink mesh light, calm medium type, serif accents | 104 |
+| `sting` | Brand-agency cut: cream and acid lime, hard cuts on the beat, quiet type, a blue selection caret | 120 |
+| `toy` | Glossy pop: white stage, saturated colour rays, chunky bouncy type | 120 |
+| `scifi` | Moody sci-fi trailer: black scope, amber glow, drifting haze, wide tracked type | 88 |
+| `liquid` | Liquid glass: clear panels that bend the light behind them, bright rims, soft colour drifting under the glass | 106 |
+| `frost` | Liquid glass by day: white light, pale blue depth, clear panels with bright rims | 108 |
+| `ocean` | Deep navy and aqua: calm water light, white type, one coral spark | 108 |
+| `sunset` | Warm dusk: plum, orange and rose light, soft type that comes into focus | 102 |
+| `forest` | Deep green, cream and gold: quiet, natural, a serif headline | 104 |
+| `sand` | Warm paper and terracotta: an editorial serif, soft shadows, slow moves | 110 |
+| `mint` | Fresh mint and dark green with a coral accent: friendly product film | 112 |
+| `grape` | Night violet with lilac and lime: a bold launch with a glow | 124 |
+| `ember` | Black with orange and amber: sparks, heavy condensed type that slams | 126 |
+| `ice` | Cold white and blue: clear, precise, thin light type | 110 |
+| `candy` | Pink, yellow and sky blue: confetti and bouncy round type | 116 |
+| `noir` | Black and white with one yellow accent: hard light, strict grotesk | 120 |
+| `royal` | Navy and gold: a serif headline in a soft spotlight, slow and sure | 98 |
+| `lava` | Magenta into orange on black: hot gradients, big type, a bloom | 124 |
+| `clay` | Muted terracotta, olive and cream: hand-made warmth, soft bounce | 112 |
 
 ### Scene library
 

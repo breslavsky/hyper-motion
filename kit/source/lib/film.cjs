@@ -61,7 +61,10 @@ const SOUNDS = require("./sounds.json");
 const kitOf = (film) => film.music?.kit ?? SOUNDS.looks[film.style] ?? "soft";
 
 const SOURCE = path.resolve(__dirname, "..");
-const TRACKS = ["pulse", "bounce", "drive", "air", "space", "none"];
+// The kit plays no music of its own: a film's music is a file (`music.file`: a track of the music
+// library, the user's own or a generated one), or there is none. `"track": "none"` says so in words.
+const TRACKS = ["none"];
+const TAKE_TRACK = 'take a track of the music library and name it as "music.file" (in Motion Fab: harness music, then harness music get <id>; anywhere else: python3 <hyper-motion>/skills/music-sync/scripts/music.py tracks, then ... take <id> --seconds <the film\'s length>)';
 // `offset` is in the films projects were started with and does nothing: it stays allowed so they keep building.
 const MUSIC_KEYS = ["track", "bpm", "kit", "volume", "file", "from", "lay", "offset"];
 
@@ -360,7 +363,7 @@ const layOf = (film) => {
 		on: lay.said,
 	};
 };
-const trackName = (film, look) => (trackOf(film) ? "file" : film.music?.track ?? look.track);
+const trackName = (film) => (trackOf(film) ? "file" : "none");
 const RESOLUTION = { "16:9": "landscape", "9:16": "portrait", "1:1": "square" };
 
 const read = (file) => JSON.parse(fs.readFileSync(file === "-" ? 0 : file, "utf8"));
@@ -517,7 +520,7 @@ const problems = (film, { held = null } = {}) => {
 	const bpm = film.music?.bpm;
 	const pace = paces[film.pace ?? "normal"] ?? paces.normal;
 	if (bpm !== undefined && !(typeof bpm === "number" && bpm >= 60 && bpm <= 180)) out.push('"music.bpm" must be a number from 60 to 180');
-	if (film.music?.track !== undefined && !TRACKS.includes(film.music.track)) out.push(`"music.track" must be one of ${TRACKS.join(", ")}`);
+	if (film.music?.track !== undefined && !TRACKS.includes(film.music.track)) out.push(`"music.track": the kit has no tracks of its own; ${TAKE_TRACK}, or write "track": "none" for the sounds of the picture alone`);
 	if (film.music?.kit !== undefined && !Object.hasOwn(SOUNDS.kits, film.music.kit)) out.push(`"music.kit" must be one of ${Object.keys(SOUNDS.kits).join(", ")}`);
 	if (film.music !== undefined && (!film.music || typeof film.music !== "object" || Array.isArray(film.music))) out.push('"music" must be an object');
 	else for (const key of Object.keys(film.music ?? {})) if (!MUSIC_KEYS.includes(key)) out.push(`"music" has no field "${key}": it takes ${MUSIC_KEYS.filter((name) => !["offset", "lay", "pulse"].includes(name)).join(", ")}`);
@@ -530,7 +533,7 @@ const problems = (film, { held = null } = {}) => {
 			if (!track.map) out.push(`"music.file": ${own} is not mapped yet. Run: harness track-map ${own} (outside Motion Fab: python3 <hyper-motion>/skills/music-sync/scripts/music.py map ${own})`);
 			else if (!track.bpm) out.push(`"music.file": ${own} has no steady tempo to stand the scenes on; give "music.bpm" (60-180) yourself`);
 		}
-		if (film.music.track !== undefined) out.push('"music" names a file and a track: "file" for the user\'s or a generated track, or "track" for one of the kit\'s');
+		if (film.music.track !== undefined) out.push('"music" names a file and "track": "none": the file is the film\'s music, or "track": "none" for no music');
 	}
 	if (film.music?.lay !== undefined && typeof film.music.lay !== "boolean") out.push('"music.lay" is true or false: false keeps every scene at the length written, whatever the track does');
 	const from = film.music?.from;
@@ -737,6 +740,7 @@ const notes = (film) => {
 	if (types.filter(edges).length > 1) out.push(`${types.filter(edges).join(", ")}: one intro or outro of this kind is enough.`);
 	// A film longer than what is left of its own track ends in silence.
 	const own = trackOf(film);
+	if (!own && film.music?.track !== "none") out.push(`The film has no music, only the sounds of its picture: ${TAKE_TRACK}. Write "music": {"track": "none"} if it is meant to have none.`);
 	if (own?.seconds) {
 		const length = compile(film).duration, left = own.seconds - own.from;
 		if (length > left + 0.05) out.push(`The track is ${own.seconds.toFixed(1)} s long and the film starts ${own.from.toFixed(1)} s into it: its last ${(length - left).toFixed(1)} s play with no music. Shorten the film, or start earlier with "music.from".`);
@@ -850,7 +854,7 @@ const soundMark = (film, plan) => {
 	const made = {
 		mixVersion: 2, duration: Number(plan.duration.toFixed(3)), bpm: plan.bpm,
 		kit: kitOf(film), sounds: Object.fromEntries(kits.map(kit => [kit, SOUNDS.kits[kit]])),
-		track: trackName(film, plan.look), volume: film.music?.volume ?? 0.9,
+		track: trackName(film), volume: film.music?.volume ?? 0.9,
 		...trackMark(film),
 		cues: events.map(c => [Number(c.t.toFixed(6)), c.kind, c.strength ?? 1, c.gain ?? 1, c.kit ?? kitOf(film), c.scene ?? null]),
 		endcard: end ? { start: end.start, sound: end.scene.sound ?? {} } : null,
@@ -873,7 +877,7 @@ const summary = (film, plan) => ({
 	height: plan.height,
 	bpm: plan.bpm,
 	beat: plan.beat,
-	track: trackName(film, plan.look),
+	track: trackName(film),
 	// A film on its own track: where the file is, and the moment of it the film starts on.
 	...(trackOf(film) ? { file: trackOf(film).path, from: trackOf(film).from } : {}),
 	kit: kitOf(film),
@@ -1062,8 +1066,6 @@ const changed = (film, change) => {
 		if (key === "style") {
 			if (typeof value !== "string" || !looks[value]) return { error: `there is no look "${String(value).slice(0, 40)}"` };
 			if (next.seconds !== undefined && next.music?.bpm === undefined) next.music = { ...next.music, bpm: compile(film).bpm };
-			// A track that was only the old look's own goes with the look.
-			if (next.music?.track && next.music.track === looks[film.style]?.track) delete next.music.track;
 			next.style = value;
 			if (value !== 'metal') {
 				delete next.metalVariant;
@@ -1237,7 +1239,7 @@ if (require.main === module) {
 		if (lines.length) console.log(`The voice-over: ${lines.length} line${lines.length > 1 ? "s" : ""}, each said where its scene begins, the last heard to ${(lines.at(-1).at + lines.at(-1).seconds).toFixed(1)} s of ${plan.duration.toFixed(1)} s. Now run harness audio source/music.py: it lays every take and lets the music give way.`);
 		console.log(`Review against the request (resolved recipe, not a visual inspection):\n${JSON.stringify(review(film, plan))}`);
 		// Said because the render's own message names only a missing source, not what to do about it.
-		if (!silent && !fs.existsSync(path.join(SOURCE, "assets", "music.m4a"))) console.log("The page plays assets/music.m4a and there is no such file, so a render will refuse it. Mix one from the cues of `node lib/film.cjs plan`, or build the film without sound: `node lib/film.cjs fit --silent`.");
+		if (!silent && !fs.existsSync(path.join(SOURCE, "assets", "music.m4a"))) console.log("The page plays assets/music.m4a and there is no such file yet: the kit's soundtrack script, music.py, writes it, and a render refuses a film without it. A film with no sound is built by `node lib/film.cjs fit --silent`.");
 	} else {
 		console.error("usage: node lib/film.cjs fit [--silent] | plan | check | review | book [film.json], or palette <picture>");
 		process.exit(2);

@@ -8,7 +8,7 @@
 A film with no music of its own takes a track of the library (music/ of this repository):
 
     music.py tracks [--use promo] [--bpm 120]     the library's tracks that fit
-    music.py take <id> [--from drop] [--seconds 15]   one of them into assets/, cut on its beat, its map kept ready
+    music.py take <id> [--from drop] [--seconds 15] [--bpm 120]   one of them into assets/, cut on its beat, its map kept ready
 
 Run it in the project's folder. Needs ffmpeg and `pip install -r requirements.txt` (numpy, scipy);
 nothing is uploaded and nothing is paid.
@@ -104,7 +104,7 @@ def take(args: argparse.Namespace) -> None:
         entry = library.entries(root).get(args.id)
         if entry is None:
             sys.exit(f"no track {args.id!r} in the library: `music.py tracks` lists them")
-        what = library.piece(entry, args.start, args.seconds)
+        what = library.piece(entry, args.start, args.seconds, args.bpm)
         track = Path(args.to) / f"{what['stem']}.m4a"
         source = library.fetched(entry, Path(args.cache).expanduser(), args.address)
         found = library.cut(source, track, entry, library.map_of(entry, root), what)
@@ -114,8 +114,8 @@ def take(args: argparse.Namespace) -> None:
     path = kept(track, "")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{track.as_posix()}: {entry['title']}, {found['seconds']:g} s from its {what['start']}, {entry['bpm']:g} BPM, "
-          f"first beat at {library.first_beat(found, entry['bpm']):g} s\nits map: {path.as_posix()} (measured when the track came into the library)\n"
+    print(f"{track.as_posix()}: {entry['title']}, {found['seconds']:g} s from its {what['start']}, {what['bpm']:g} BPM, "
+          f"first beat at {library.first_beat(found, what['bpm']):g} s\nits map: {path.as_posix()} (measured when the track came into the library)\n"
           f"next: music.py lay {track.as_posix()} --places <shots>")
 
 
@@ -149,6 +149,7 @@ def main() -> None:
     g.add_argument("id", help="the track's id, as `tracks` prints it")
     g.add_argument("--from", dest="start", choices=library.STARTS, help="begin at the track's first build or drop instead of its start")
     g.add_argument("--seconds", type=float, help="the film's length: the track is cut to it and faded out")
+    g.add_argument("--bpm", type=float, help="play the track at this tempo, within 6% of its own: for a film whose cuts stand on a grid of its own")
     g.add_argument("--to", default="assets", help="the folder the file goes to (default assets)")
     g.add_argument("--cache", default="~/.cache/hyper-motion/music", help="where fetched tracks are kept on this machine")
     g.add_argument("--address", default=library.PUBLIC, help="where the library's files are served (default: our CDN)")
