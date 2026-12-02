@@ -1,4 +1,13 @@
 {
-  "note": "Written for Motion Fab and moved here: the measurement of a track (rhythm.py, track_map.py, track_parts.py), the places of a film on it (lay.py), its parts without a listening model (sections.py) the check of the finished film (check.py) and the music library's tracks taken with their maps (library.py; the library itself is music/ of this repository). Nothing is taken from elsewhere. The example's track (example/, on our CDN as components/music-sync/nobody.mp3) was made by the library's owner with Suno; its own tags were taken out of the public file.",
-  "sources": []
+  "note": "Written for Motion Fab and moved here: the measurement of a track (rhythm.py, track_map.py, track_parts.py), the places of a film on it (lay.py), its parts without a listening model (sections.py) the check of the finished film (check.py) and the music library's tracks taken with their maps (library.py; the library itself is music/ of this repository). Whether a film is cut on its sound (cut_sync.py, which the skill video-sync asks when it maps a video) follows a script of Higgsfield's Katana workflow, named below; nothing else is taken from elsewhere. The example's track (example/, on our CDN as components/music-sync/nobody.mp3) was made by the library's owner with Suno; its own tags were taken out of the public file.",
+  "sources": [
+    {
+      "name": "Higgsfield Katana, scripts/audio.py",
+      "url": "https://higgsfield.ai",
+      "license": "Proprietary; ported under the library owner's contract with Higgsfield",
+      "taken": "ported",
+      "date": "2026-11-26",
+      "note": "music_sync/cut_sync.py: the share of cuts on an onset within 2 frames beside what random cuts would score, the cut lead, the verdicts at 0.7 and 0.45, and the tempo factors checked against the spans between cuts. The onsets and the beat grid are this skill's own (rhythm.py, track_map.py); the rule that replaces a grid is ours."
+    }
+  ]
 }

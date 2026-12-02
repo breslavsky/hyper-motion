@@ -1,0 +1,37 @@
+{
+  "note": "Written for Motion Fab and moved here, so the measures have one source: Motion Fab's worker loads these same files. Ours: decode.py, reference.py, lay.py, sheet.py, describe.py, deep.py, video.py, and in the modules below everything their own notes call ours (changes without a cut, soft cuts, the whole-picture test of a camera's movement, where a film is behind or shakes, the second voice's voting rules, the rules of bars and holds). Four modules follow the scripts of Higgsfield's Katana workflow in what they measure and by which thresholds; they were written in this code's own shape under the library owner's contract with Higgsfield, and each module's notes say which part is whose.",
+  "sources": [
+    {
+      "name": "Higgsfield Katana, scripts/energy.py",
+      "url": "https://higgsfield.ai",
+      "license": "Proprietary; ported under the library owner's contract with Higgsfield",
+      "taken": "ported",
+      "date": "2026-11-26",
+      "note": "video_sync/dynamics.py: six measures at a 160 px grey decode, the phase-correlation camera shift, shake as the deviation from a moving average inside a shot, the 0.6 floor and the too-much-shake rule."
+    },
+    {
+      "name": "Higgsfield Katana, scripts/analyze_ref.py",
+      "url": "https://higgsfield.ai",
+      "license": "Proprietary; ported under the library owner's contract with Higgsfield",
+      "taken": "ported",
+      "date": "2026-11-26",
+      "note": "video_sync/cuts.py: the cut detection (block-matched structure, RGB histogram and pixel difference against local baselines, the peakiness test, flashes, solids, inserts, blends, bursts, the confidence score) and the cadence of a shot."
+    },
+    {
+      "name": "Higgsfield Katana, scripts/compare.py and scripts/prodcheck.py",
+      "url": "https://higgsfield.ai",
+      "license": "Proprietary; ported under the library owner's contract with Higgsfield",
+      "taken": "ported",
+      "date": "2026-11-26",
+      "note": "video_sync/render_faults.py: the scan for black bars with the declared-border rule, held frames, the facts of a file against its header, and placements of one clip that overlap in source time or touch a bad range."
+    },
+    {
+      "name": "TransNet V2 (Souček and Lokoč), ONNX port elya5/transnetv2",
+      "url": "https://huggingface.co/elya5/transnetv2",
+      "license": "MIT",
+      "taken": "dependency",
+      "note": "video_sync/transnet.py runs the model as its authors do; the file is not in this repository, it is downloaded on first use and checked against its SHA-256.",
+      "ref": "e1cfcb717af91e41ffb84b5fd851505682c576ee"
+    }
+  ]
+}

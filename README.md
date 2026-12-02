@@ -65,6 +65,7 @@ change.
 | `kit/tools` | The kit's tests, acceptances and generators. |
 | `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `page-turn` (a page that turns as soft paper does, for albums and books), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
 | `skills/music-sync/` | A skill for agents: cuts a film to a music track by code. Measures the track, lays the shots on its hits, checks the rendered film. Runs locally, with no keys. |
+| `skills/video-sync/` | A skill for agents: makes a film after a reference video by code. Measures the video's cuts, changes, flashes, shakes and camera moves, lays the shots on them, draws it by those places, checks the rendered film against it and for render faults. Runs locally, with no keys; a fal.ai key adds a model's description of every place. |
 | `music/` | The music library: 48 instrumental tracks by genre and use, each with its map measured already (`catalog.json`, `maps/`). The files are on the public CDN; `music.py tracks` lists them and `music.py take <id>` brings one into a project, cut on its beat. |
 | `storybook/` | A Storybook of every scene type with live controls, formats, materials and brand books. |
 | `tests/` | The kit's tests under pytest. Every push runs the quick ones before the Storybook is published. |
@@ -106,6 +107,30 @@ python3 skills/music-sync/scripts/music.py take nu-disco-promo --from drop --sec
 
 `take` fetches the file from the CDN, checks it against the catalogue, cuts it
 from the start and to the length asked, and keeps its map where `lay` reads it.
+
+## Making a film after a video
+
+An agent cannot watch a video either, and a few frames say nothing of its
+pace. The skill [`video-sync`](skills/video-sync/SKILL.md) measures a
+reference video and gives the film its times:
+
+```bash
+pip install -r skills/video-sync/requirements.txt   # numpy, scipy, pillow; ffmpeg on PATH
+python3 skills/video-sync/scripts/video.py map assets/reference.mp4
+python3 skills/video-sync/scripts/video.py lay assets/reference.mp4 --places 12 --js cut.js
+python3 skills/video-sync/scripts/video.py sheet assets/reference.mp4
+# build the film on cut.js, render it, then:
+python3 skills/video-sync/scripts/video.py check out.mp4 assets/reference.mp4
+```
+
+`map` finds the cuts and shots, the places where one picture turns into the
+next with no cut, the flashes, shakes, camera moves and hits; `lay` turns them
+into ordered places for your shots; `sheet` draws the video by those places;
+`check` holds the finished film to the video's dynamics and looks for render
+faults (bars, a frozen picture). It all runs on your machine with no keys.
+Two things are optional: `pip install onnxruntime` adds TransNet V2 as a
+second opinion on the cuts, and with a fal.ai key (`FAL_KEY`)
+`video.py describe` has a vision model say what happens in every place.
 
 ## Running it
 
