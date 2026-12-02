@@ -155,6 +155,12 @@ test('everybody has a face: the kit\'s 24, picked by name, the same for the same
   for (const id of AVATARS) { const {src, ground} = avatarPicture(id); assert.match(src, /^data:image\/svg\+xml;charset=utf-8,%3Csvg/); assert.match(ground, /^#[0-9a-f]{6}$/); }
   assert.equal(avatarFor('Maya'), avatarFor(' maya '));
   assert.ok(isAvatar(avatarFor('Аня')) && isAvatar(avatarFor('مريم')) && isAvatar(avatarFor('')));
+  // A first name people are often given picks a face drawn with the hair it is usually drawn with, in any script;
+  // a name nobody listed picks from all of them; a group's clash is settled among faces of the same hair.
+  for (const name of ['Maya', 'Emma', 'Anna', 'Priya', 'Аня', 'مريم', 'Nora Lind', ' zoe ']) assert.equal(avatarFor(name)[0], 'w', name);
+  for (const name of ['Tom', 'Leo', 'Sam', 'Kenji', 'Антон', 'محمد', 'Max Weber']) assert.equal(avatarFor(name)[0], 'm', name);
+  assert.ok(isAvatar(avatarFor('Nook')) && isAvatar(avatarFor('Xq')));
+  assert.deepEqual(Object.values(avatarsFor(['Tom', 'Leo', 'Sam', 'Max', 'Ben', 'Noah'])).map(id => id[0]).join(''), 'mmmmmm');
   // A name never picks a beard by chance.
   for (const name of ['Maya', 'Leo', 'Priya', 'Sam', 'Ana', 'Noor', 'Kenji', 'Zoe', 'Olga', 'Tom']) assert.doesNotMatch(decodeURIComponent(avatarPicture(avatarFor(name)).src), /beard/i);
   const group = avatarsFor(['Priya', 'Sam', 'Leo', 'Ana', 'Noor', 'Kenji', 'Zoe', 'Olga'], ['w5']);

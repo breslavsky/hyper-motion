@@ -951,7 +951,8 @@ iMessage skills (SOURCE.json).
 
 `avatars.mjs` gives a film faces for people it has no picture of: 24 drawn ones, `w1` to
 `w12` and `m1` to `m12`, `avatarFor(name)` the face a name picks by itself (the same
-name, the same face, never a beard by chance), `avatarsFor(names)` for a group so no two
+name, the same face, never a beard by chance; a first name people are often given, in
+Latin, Cyrillic or Arabic letters, picks a face drawn with the hair it usually has), `avatarsFor(names)` for a group so no two
 share one, and `avatarPicture(id)` the drawing as a picture with the colour behind it.
 `chat-thread` uses them; a quote, a notification or a team's list can. The drawings are
 made once with DiceBear's Toon Head by `kit/tools/avatars-build.mjs`; the generator is
