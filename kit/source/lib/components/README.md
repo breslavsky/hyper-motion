@@ -979,7 +979,10 @@ the signal, the island, the bar at the foot) for this scene and the messenger al
 page is laid out in the screen's points and scaled whole, so its words break the same at
 every size. One profile is shown in either app: what only the other has (kept stories; a
 cover and an introduction) is left out, never refused. The measures and the signs are
-ours, taken by eye; the page shows no mark of a network.
+ours, taken by eye; the page shows no mark of a network. The sample's pictures (a
+maker's feed of nine and a wide cover, nobody's face and no words in them) were generated
+for the kit with Gemini Nano Banana 2.1 and are served from our public CDN
+(`components/social-profile/`), as every file a component needs is.
 
 ## Faces
 
