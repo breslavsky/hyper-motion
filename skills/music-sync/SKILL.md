@@ -52,6 +52,9 @@ another folder):
   refused with the starts it has.
 - `--seconds 15` is the film's length: the track is cut to it and faded out
   over its last second and a half. Without it the track runs to its end (60 s).
+- `--bpm 120` plays the track at that tempo, within 6% of its own, with its map
+  at that tempo too: only for a film whose cuts already stand on a grid of its
+  own (clips of fixed lengths). A film laid on the track needs none.
 
 It prints the file's path and its first beat. The file is named by what was
 asked (`assets/nu-disco-promo-from-drop-15s.m4a`) and its map is kept beside
