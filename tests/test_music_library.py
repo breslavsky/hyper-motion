@@ -194,3 +194,15 @@ def test_the_command_takes_a_track_into_a_project_with_a_map_lay_reads(tmp_path:
     assert json.loads((project / "derived/track/tech-house-promo-from-drop-6s.json").read_text()) == kept
     refused = run("take", "tech-house-promo", "--from", "build", *where)
     assert refused.returncode == 1 and "no start 'build'" in refused.stderr
+
+
+def test_every_command_prints_its_help() -> None:
+    # A bare percent sign in a help text breaks argparse only when the help is asked for.
+    script = REPO / "skills/music-sync/scripts/music.py"
+    whole = subprocess.run([sys.executable, str(script), "--help"], capture_output=True, text=True)
+    assert whole.returncode == 0, whole.stderr
+    commands = whole.stdout.split("{", 1)[1].split("}", 1)[0].split(",")
+    assert "take" in commands and "tracks" in commands
+    for command in commands:
+        said = subprocess.run([sys.executable, str(script), command, "--help"], capture_output=True, text=True)
+        assert said.returncode == 0 and "usage:" in said.stdout, f"{command}: {said.stderr[-300:]}"
