@@ -75,7 +75,7 @@ their sync point, buses, ducking, loudness), which needs Python 3.10 or newer
 with `numpy`, `scipy`, `soundfile` and `pyloudnorm`
 (`requirements-dev.txt` pins them) and `ffmpeg`.
 
-The sounds are the kit's open ones, `lib/sounds/catalog.json`: 21 CC0 sounds
+The sounds are the kit's open ones, `lib/sounds/catalog.json`: 19 CC0 sounds
 of Kenney's packs and Sonic Pi's samples, each measured (its sync point, its
 loudness). The files are not in the repository; the mixer fetches each from
 our CDN the first time it is used and keeps it in
