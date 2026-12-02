@@ -73,19 +73,19 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleBrand', name: 'A brand answers a customer', args: {beats: 28, name: 'Nook support', avatar: 'w4', react: 'like', messages: [
       {me: true, text: 'Hi! Can I move my booking to Friday?'}, {text: 'Of course. Morning or evening?'}, {me: true, text: 'Evening, after six'},
       {text: 'Done. Friday at 18:30, same table by the window'}, {me: true, text: 'That was fast. Thank you!'}]}},
-    {exportName: 'ExampleGroup', name: 'A group chat', args: {beats: 28, name: 'Launch team', people: [{name: 'Priya', avatar: 'w3'}, {name: 'Sam', avatar: 'm2'}, {name: 'Leo', avatar: 'm9'}], messages: [
+    {exportName: 'ExampleGroup', name: 'A group chat', args: {beats: 28, name: 'Launch team', avatar: '', people: [{name: 'Priya', avatar: 'https://motion-fab-share.b-cdn.net/components/chat-thread/priya.webp'}, {name: 'Sam', avatar: 'https://motion-fab-share.b-cdn.net/components/chat-thread/sam.webp'}, {name: 'Leo', avatar: 'https://motion-fab-share.b-cdn.net/components/chat-thread/leo.webp'}], messages: [
       {from: 'Priya', text: 'Changelog video is in the doc'}, {from: 'Sam', text: 'Render pipeline is green'}, {from: 'Sam', text: 'Two export fixes, both merged'},
       {me: true, text: 'Shipping to everyone at noon'}, {from: 'Leo', text: 'Let\'s go!'}, {me: true, text: 'Drinks are on me tonight'}]}},
-    {exportName: 'ExampleGroupScroll', name: 'A long group chat that scrolls, dark', args: {beats: 32, name: 'Launch team', theme: 'dark', react: 'like', status: 'Sent', people: [{name: 'Priya', avatar: 'w3'}, {name: 'Sam', avatar: 'm2'}, {name: 'Leo', avatar: 'm9'}, {name: 'Ana', avatar: 'w8'}], messages: [
+    {exportName: 'ExampleGroupScroll', name: 'A long group chat that scrolls, dark', args: {beats: 32, name: 'Launch team', theme: 'dark', react: 'like', status: 'Sent', avatar: '', people: [{name: 'Priya', avatar: 'https://motion-fab-share.b-cdn.net/components/chat-thread/priya.webp'}, {name: 'Sam', avatar: 'https://motion-fab-share.b-cdn.net/components/chat-thread/sam.webp'}, {name: 'Leo', avatar: 'https://motion-fab-share.b-cdn.net/components/chat-thread/leo.webp'}, {name: 'Ana', avatar: 'w8'}], messages: [
       {from: 'Priya', text: 'Changelog video is recorded and in the doc'}, {from: 'Sam', text: 'Render pipeline is green across the board'}, {from: 'Sam', text: 'Two export fixes, both merged'},
-      {me: true, text: 'Shipping to everyone at noon'}, {from: 'Priya', image: 'assets/glass-bahamas.webp'},
+      {me: true, text: 'Shipping to everyone at noon'}, {from: 'Priya', image: 'https://motion-fab-share.b-cdn.net/components/chat-thread/bahamas-window.webp'},
       {from: 'Leo', text: 'Let\'s go! I\'ll keep an eye on export times and ping the channel if anything looks off'},
       {from: 'Ana', text: 'Help center clips are swapped in too'}, {from: 'Sam', text: 'Nice work, team'}, {me: true, text: 'Thank you all. Drinks are on me tonight'}]}},
     {exportName: 'ExamplePhotos', name: 'Two pictures side by side', args: {beats: 20, messages: [
-      {text: 'Which one for the cover?'}, {images: ['assets/glass-bahamas.webp', 'assets/glass-bahamas.webp']}, {me: true, text: 'The left one. No question'}]}},
+      {text: 'Which one for the cover?'}, {images: ['https://motion-fab-share.b-cdn.net/components/chat-thread/bahamas-beach.webp', 'https://motion-fab-share.b-cdn.net/components/chat-thread/bahamas-window.webp']}, {me: true, text: 'The left one. No question'}]}},
     {exportName: 'ExamplePlace', name: 'A place shared', args: {beats: 28, name: 'Nora', messages: [
       {text: 'Dinner on Friday?'}, {me: true, text: 'Yes! Where?'}, {place: {name: 'Juniper', address: '214 Alder Street'}}, {me: true, text: 'Perfect, see you at eight'}]}},
-    {exportName: 'ExampleFace', name: 'Another face, by its name', args: {name: 'Tom', avatar: 'm6'}},
+    {exportName: 'ExampleFace', name: 'A drawn face in place of a photo', args: {name: 'Tom', avatar: 'm6'}},
     {exportName: 'ExampleLong', name: 'Long messages', args: {beats: 28, name: 'Kenji', avatar: 'm12', react: 'wow', messages: [
       {text: 'I watched it twice and I still do not know how you made the camera move like that'},
       {me: true, text: 'It is one scene. You write the messages and the camera does the rest'},
