@@ -639,6 +639,11 @@
   "moments": 6,
   "onBeats": 6
  },
+ "social-post": {
+  "clock": "beats",
+  "moments": 4,
+  "onBeats": 4
+ },
  "dock-launch": {
   "clock": "beats",
   "moments": 3,

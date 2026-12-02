@@ -1125,6 +1125,16 @@
       "a message typed and sent"
     ]
   },
+  "social-post": {
+    "shows": "A post of a social network as a screenshot of it, with the author's picture, the words, a picture and the counts: the camera cuts to the words, a marker runs under the ones that matter, it glides down to the picture and the heart is pressed.",
+    "for": [
+      "what people say about the product",
+      "a tweet or a post on screen",
+      "a launch announced on social media",
+      "a customer's praise with their name",
+      "a thread of replies read one by one"
+    ]
+  },
   "dock-launch": {
     "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes into its icon, as an app opens.",
     "for": [

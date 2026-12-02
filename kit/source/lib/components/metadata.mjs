@@ -2746,6 +2746,76 @@ validate(s){
       if(t.typed){const text=String(m.at(-1).text),n=Math.min(text.length,40);for(let i=0;i<n;i++)if(text[Math.floor(i*text.length/n)]!==' ')cue(t.typeFrom+(t.typeTo-t.typeFrom)*i/n,'type',.3);}
       if(t.react!==undefined)cue(t.react,'tick',.45);
     }}
+,"social-post":{
+"section":"UI",
+// A post of a social network as a screenshot of it, read by a camera that cuts and glides (scenes/social-post.mjs,
+// post.mjs). The camera is the chat thread's; the marks of the networks are simple-icons'.
+"copyFields":["posts"],
+"previewVariants":["network","theme","camera"],
+"fields":{
+  "posts":{"kind":"array","min":1,"max":4,"of":{"kind":"object","fields":{
+    "name":{"kind":"string","min":1,"max":24},
+    "handle":{"kind":"string","min":1,"max":16,"optional":true},
+    "avatar":{"kind":"string","min":1,"max":300,"optional":true},
+    "verified":{"kind":"bool","optional":true},
+    "time":{"kind":"string","min":1,"max":8,"optional":true},
+    "text":{"kind":"string","min":1,"max":280,"optional":true},
+    "highlight":{"kind":"string","min":1,"max":60,"optional":true},
+    "image":{"kind":"string","min":1,"max":300,"optional":true},
+    "images":{"kind":"array","min":2,"max":2,"optional":true,"of":{"kind":"string","min":1,"max":300}},
+    "replies":{"kind":"string","min":1,"max":6,"optional":true},
+    "reposts":{"kind":"string","min":1,"max":6,"optional":true},
+    "likes":{"kind":"string","min":1,"max":6,"optional":true},
+    "views":{"kind":"string","min":1,"max":6,"optional":true},
+    "shares":{"kind":"string","min":1,"max":6,"optional":true}}}},
+  "network":{"kind":"enum","values":["x","threads"],"optional":true},
+  "theme":{"kind":"enum","values":["light","dark"],"optional":true},
+  "camera":{"kind":"enum","values":["edit","still"],"optional":true},
+  "like":{"kind":"bool","optional":true}
+},
+"guide":"social-post {posts[1-4 {name, handle?, avatar?, verified?, time?, text?, highlight?, image?, images?, replies?, reposts?, likes?, views?, shares?}], network?, theme?, camera?, like?}: a post of a social network shown as a screenshot of it: a card with who wrote it, their picture, the words, a picture under them and the counts, with the network's own mark in its corner. The card stands whole, then the camera cuts to a close-up of the words, glides down to the picture, goes to the heart as it is pressed and stands back on the whole card. network: x (default) or threads; each is drawn as that network looks. posts = one post, or up to four tied by a line as a thread or a post with its replies, read one after another. name = who wrote it, up to 24 characters; handle = their name after the @, up to 16 (write it without the @); verified: true for the blue tick; time = what stands after the name, such as 2h or Dec 3. text up to 280 characters; a name with @, a tag with # and a link in it take the network's blue by themselves. highlight = a few words of the text, exactly as written there, that a marker runs under while the camera is on them (in the film's accent, or a marker's yellow where the accent would not show on the card). image = a picture under the words, images = two side by side; a post needs text or a picture. The counts are written as the network writes them, up to 6 characters (48, 1.2K, 3.4M): replies, reposts, likes, and views on x, shares on threads (a count the network does not show is left out, so a post may carry both); one left out shows its icon alone. Everybody has a face without your doing anything: a drawn one picked by their name. avatar = their face when it should fit: one of the kit's drawn faces, w1 to w12 (long hair) or m1 to m12 (short hair), or their own picture or logo. theme: light (default) or dark. camera: edit (default, the cuts and close-ups) or still, the whole card closing in slowly. like: false and nobody presses the heart of the last post. It looks like a real screenshot, so it shows only a post the user gave or asked for in these words: never make up a post of a real person, a real company or a real account, and never put words into the mouth of somebody who did not say them; for an invented example invent the author too. For what people say about the product, a launch announced, a founder's line, a customer's praise, a reaction that went round. 6-32 beats: three for each thing the camera reads (one post alone: its words, and its picture; several: each post) and three more.",
+"sample":{"type":"social-post","beats":16,"network":"x","posts":[{"name":"Maya Okafor","handle":"mayabuilds","verified":true,"time":"2h","text":"Cut our launch video in an afternoon with @nookapp. No editor, no timeline, just the story.","highlight":"in an afternoon","image":"https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp","replies":"48","reposts":"312","likes":"2847","views":"96K"}]},
+"items":function items(s){return Array.isArray(s.posts)?s.posts:[];},
+// What the camera reads, in order: the parts of one post (its words, its picture), or every post of several.
+"looks":function looks(s){const m=this.items(s);return m.length>1?m.length:1+(m[0]&&m[0].text!==undefined&&(m[0].image!==undefined||m[0].images!==undefined)?1:0);},
+// The scene has a camera of its own: the look's stays off it.
+"still":function still(){return true;},
+"validateMedia":function(s){
+      const own=path=>CHAT_FACES.includes(path)||/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path)?[]:projectPathProblems(path,'image path');
+      return this.items(s).flatMap(item=>[...(item?.avatar===undefined?[]:own(item.avatar)),...(item?.image===undefined?[]:own(item.image)),...(Array.isArray(item?.images)?item.images.flatMap(own):[])]);
+    },
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)],items=this.items(s);
+      items.forEach((item,i)=>{
+        if(item?.text===undefined&&item?.image===undefined&&item?.images===undefined)errors.push(`posts[${i}]: a post needs text or a picture`);
+        if(item?.image!==undefined&&item?.images!==undefined)errors.push(`posts[${i}]: give image or images, one of them`);
+        if(item?.highlight!==undefined&&!String(item.text??'').includes(item.highlight))errors.push(`posts[${i}].highlight: ${item.highlight}; words of the post's text, exactly as written there`);
+        if(typeof item?.handle==='string'&&!/^@?[\p{L}\p{N}_.]+$/u.test(item.handle))errors.push(`posts[${i}].handle: ${item.handle}; letters, digits, _ and . with no spaces`);
+        if(typeof item?.avatar==='string'&&!CHAT_FACES.includes(item.avatar)&&!/\.(jpe?g|png|webp|avif|svg)$/i.test(item.avatar.split(/[?#]/,1)[0]))errors.push(`posts[${i}].avatar: ${item.avatar}; one of the kit's faces (w1 to w12, m1 to m12) or a picture (jpg, png, webp, avif, svg)`);
+      });
+      if(Number.isFinite(s.beats)&&(s.beats<6||s.beats>32))errors.push('beats: 6 to 32');
+      const needs=this.looks(s)*3+3;
+      if(Number.isFinite(s.beats)&&s.beats>=6&&needs>s.beats)errors.push(`beats: ${s.beats}; the camera reads ${this.looks(s)} thing${this.looks(s)>1?'s':''} here, which takes ${needs} beats at least`);
+      return errors;
+    },
+// The card stands whole for a beat, then the camera comes to each thing it reads a steady step apart, as many
+// half beats as leave the end its room: the heart pressed one step after the last, and the card whole again.
+// The marker runs under a post's words half a beat or so after the camera has come to them.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/8,m=this.items(s),n=this.looks(s),grid=b/2,likes=s.like!==false;
+      const lead=Math.max(b,Math.ceil(.7/grid-1e-6)*grid),end=Math.max(1,Math.ceil(.9/grid-1e-6)*grid),tail=.5;
+      const every=Math.min(6*b,Math.max(grid,Math.floor((len-tail-end-lead)/n/grid+1e-6)*grid));
+      const looks=Array.from({length:n},(_,i)=>lead+i*every);
+      const like=likes?lead+n*every:undefined,wait=Math.max(grid,Math.ceil(.4/grid-1e-6)*grid);
+      const marks=m.map((item,i)=>item&&item.highlight!==undefined?looks[m.length>1?i:0]+Math.min(wait,every/2):undefined);
+      return {every,looks,marks,like,out:Math.min(len-tail,(like??looks[n-1]+every)+end)};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat);
+      if(s.camera!=='still')t.looks.forEach((at,i)=>cue(at,'whoosh',i?.22:.35));
+      for(const at of t.marks)if(at!==undefined)cue(at,'tick',.4);
+      if(t.like!==undefined)cue(t.like,'pop',.6);
+    }}
 ,"dock-launch":{
 "opener":true,
 "signature":true,

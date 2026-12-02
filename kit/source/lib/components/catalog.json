@@ -576,6 +576,11 @@
     "renderMode": "dom",
     "owned": true
   },
+  "social-post": {
+    "family": "ui",
+    "renderMode": "dom",
+    "owned": true
+  },
   "dock-launch": {
     "family": "ui",
     "renderMode": "dom",

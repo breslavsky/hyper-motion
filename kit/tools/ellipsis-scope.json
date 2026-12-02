@@ -1673,6 +1673,28 @@
       }
     },
     {
+      "type": "social-post",
+      "file": "source/lib/components/scenes/social-post.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "posts[*].text",
+          "posts[*].name",
+          "posts[*].handle",
+          "posts[*].time",
+          "posts[*].replies",
+          "posts[*].reposts",
+          "posts[*].likes",
+          "posts[*].views",
+          "posts[*].shares"
+        ],
+        "reason": "A post's words wrap inside the card, which is as tall as its lines; the name, the handle, the time and the counts are short by their limits and stand in rows made for them."
+      }
+    },
+    {
       "type": "dock-launch",
       "file": "source/lib/components/scenes/dock-launch.mjs",
       "renderMode": "dom",

@@ -100,6 +100,22 @@ export const MEDIA_EXAMPLES = {
   'app-roll': [
     {exportName: 'ExampleNames', name: 'Names without icons', args: {beats: 4, text: 'Everywhere', items: [{text: 'Berlin'}, {text: 'Lisbon'}, {text: 'Tokyo'}, {text: 'Bangkok'}, {text: 'New York'}]}},
   ],
+  // A post as a screenshot: each network in both themes, a thread, and words alone.
+  'social-post': [
+    {exportName: 'ExampleThreads', name: 'A post on Threads', args: {beats: 16, network: 'threads', posts: [
+      {name: 'Maya Okafor', handle: 'mayabuilds', verified: true, time: '2h', text: 'Cut our launch video in an afternoon with @nookapp. No editor, no timeline, just the story.', highlight: 'in an afternoon', image: 'assets/glass-bahamas.webp', likes: '2847', replies: '48', reposts: '312', shares: '96'}]}},
+    {exportName: 'ExampleWords', name: 'Words alone, dark', args: {beats: 12, theme: 'dark', posts: [
+      {name: 'Leo Marsh', handle: 'leomarsh', avatar: 'm9', time: 'Dec 3', text: 'Hot take: the best onboarding is the one you never notice.\n\nWe removed four screens and activation went up. #buildinpublic', highlight: 'the one you never notice', replies: '212', reposts: '1.4K', likes: '9.8K', views: '1.2M'}]}},
+    {exportName: 'ExampleThread', name: 'A post with its replies', args: {beats: 24, posts: [
+      {name: 'Nook', handle: 'nookapp', verified: true, time: '5h', text: 'Nook 2.0 is live: tables you can book in two taps.', replies: '86', reposts: '240', likes: '1.9K', views: '310K'},
+      {name: 'Priya Nair', handle: 'priyacooks', avatar: 'w3', time: '4h', text: 'Booked Friday dinner while waiting for the lift. This is how it should work.', highlight: 'while waiting for the lift', likes: '412'},
+      {name: 'Sam Reyes', handle: 'samreyes', avatar: 'm2', time: '3h', text: 'Finally an app that remembers the table by the window.', likes: '127'}]}},
+    {exportName: 'ExampleThreadsDark', name: 'A thread on Threads, dark, with a reply in Arabic', args: {beats: 20, network: 'threads', theme: 'dark', posts: [
+      {name: 'Anya Orlova', handle: 'anya.orlova', verified: true, time: '1h', text: 'We cut the launch film in one evening. No editor.', highlight: 'in one evening', likes: '1204', replies: '37', reposts: '85', shares: '12'},
+      {name: 'مريم', handle: 'maryam', time: '40m', text: 'مبروك! النتيجة رائعة', likes: '56'}]}},
+    {exportName: 'ExampleStill', name: 'Two pictures, a still camera', args: {beats: 8, camera: 'still', like: false, posts: [
+      {name: 'Juniper Studio', handle: 'juniperstudio', time: '1d', text: 'Before and after. Same room, one weekend.', images: ['assets/glass-bahamas.webp', 'assets/glass-bahamas.webp'], replies: '14', reposts: '63', likes: '880', views: '41K'}]}},
+  ],
   'dock-launch': [
     {exportName: 'ExampleOwnIcon', name: 'An icon of its own', args: {beats: 4, image: 'assets/app-icon.svg'}},
     {exportName: 'ExampleStood', name: 'Standing already', args: {beats: 3, enter: 'stood'}},

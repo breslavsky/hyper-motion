@@ -947,6 +947,25 @@ why this phone is not the 3D one. The ground under it is every device's
 (`device-ground.mjs`). Measures, motion and the edit's rules are ported from Tella's
 iMessage skills (SOURCE.json).
 
+## A post as a screenshot
+
+`social-post` (scenes/social-post.mjs) is a post of X or Threads shown as a screenshot of
+it and read by the same camera as `chat-thread`: the whole card, a cut to the words, a
+glide to the picture, the heart pressed, the card again. `post.mjs` is the card as a model
+with no page in it: the measures and colours of each network, where the parts of every
+post stand in the points of a card 600 wide, the words in pieces (a name, a tag and a link
+take the network's blue) and the shots of the camera. The card is laid out in its own
+points and scaled whole, so its words break the same at every size; in a tall frame the
+card is as wide as a phone's (420), elsewhere a desktop's (600). The whole card lies with
+the ground around it, so a close-up is a real one; `poseOf` is the one rule of a close-up's
+frame: it keeps to the card (centred where the frame holds it, else little ground beside
+it) and cuts no line, name or face by its side. The marker is drawn word after word. It is set in Geist whatever
+the film's font: a screenshot has the screen's type. The measures are ours, by eye; the
+icons under a post are ours; the networks' marks are simple-icons'
+(`upstream/simple-icons`), each its owner's trademark. Another network is a row in
+`NETWORKS` and `THEMES` and its mark. Because it looks like a real screenshot, its guide
+tells a film's writer never to make up a post of a real person or company.
+
 ## Faces
 
 `avatars.mjs` gives a film faces for people it has no picture of: 24 drawn ones, `w1` to
