@@ -149,7 +149,7 @@ def main() -> None:
     g.add_argument("id", help="the track's id, as `tracks` prints it")
     g.add_argument("--from", dest="start", choices=library.STARTS, help="begin at the track's first build or drop instead of its start")
     g.add_argument("--seconds", type=float, help="the film's length: the track is cut to it and faded out")
-    g.add_argument("--bpm", type=float, help="play the track at this tempo, within 6% of its own: for a film whose cuts stand on a grid of its own")
+    g.add_argument("--bpm", type=float, help="play the track at this tempo, within 6%% of its own: for a film whose cuts stand on a grid of its own")
     g.add_argument("--to", default="assets", help="the folder the file goes to (default assets)")
     g.add_argument("--cache", default="~/.cache/hyper-motion/music", help="where fetched tracks are kept on this machine")
     g.add_argument("--address", default=library.PUBLIC, help="where the library's files are served (default: our CDN)")
