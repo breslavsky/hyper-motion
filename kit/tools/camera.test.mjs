@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {lookAt, travel, cameraPath, kick, drift, createCamera, mountCamera, smooth} from '../source/lib/components/camera/camera.mjs';
+import {lookAt, travel, cameraPath, kick, drift, createCamera, mountCamera, smooth, land} from '../source/lib/components/camera/camera.mjs';
 import {cameraHits} from '../../components/camera/hits.mjs';
 
 const require = createRequire(import.meta.url);
@@ -45,6 +45,45 @@ test('a path holds on a stop, leaves in time to arrive at the next, and never mo
   for (let l = 0; l <= 4; l += 0.01) assert.ok(Math.abs(at(l + 0.01).x - at(l).x) < 20, 'no jump');
   assert.throws(() => cameraPath([]), /at least one stop/);
   assert.throws(() => cameraPath([{at: 1, pose: {}}, {at: 1, pose: {}}]), /not after/);
+});
+
+test('a cut holds the shot before it, is on the new one at once, lands wide and settles, then closes in while it holds', () => {
+  const stops = [{at: 0, pose: {x: 0, y: 0, zoom: 1}}, {at: 2, cut: true, pose: {x: 1000, y: 400, zoom: 4}}, {at: 5, pose: {x: 1200, y: 400, zoom: 4}, move: 1}];
+  const at = cameraPath(stops);
+  assert.deepEqual(at.cuts, [2]);
+  assert.deepEqual(at(1.999), {x: 0, y: 0, zoom: 1}, 'nothing moves before the cut');
+  assert.deepEqual([at(2).x, at(2).y], [1000, 400], 'on the cut it is there');
+  assert.ok(Math.abs(at(2).zoom - 4 * 0.95) < 1e-9, 'it lands 5 % wide');
+  assert.ok(Math.abs(at(2.35).zoom / 4 - 1) < 0.004, 'and has settled in 0.35 s');
+  for (let l = 2; l < 3.99; l += 0.01) assert.ok(at(l + 0.01).zoom >= at(l).zoom - 1e-9, 'it only closes in while it holds');
+  assert.ok(Math.abs(at(4).zoom - 4 * 1.015) < 1e-9, 'by the time it leaves it has closed in by the push');
+  for (let l = 2; l <= 6; l += 0.01) assert.ok(Math.abs(at(l + 0.01).zoom - at(l).zoom) < 0.05 && Math.abs(at(l + 0.01).x - at(l).x) < 10, 'after the cut there is no jump');
+  assert.equal(at(5).x, 1200);
+  // The landing leaves rest and comes to rest: most of it is done early.
+  assert.equal(land(0), 0); assert.equal(land(1), 1);
+  assert.ok(land(0.01) < 0.01 && land(0.99) > 0.9999 && land(0.4) > 0.7);
+  // Its own measures, and a first stop is never a cut.
+  const own = cameraPath([{at: 0, cut: true, pose: {x: 0, y: 0, zoom: 2}}, {at: 1, cut: true, dip: 0.1, settle: 0.5, push: 0, pose: {x: 5, y: 5, zoom: 2}}], {end: 3});
+  assert.deepEqual(own.cuts, [1]);
+  assert.equal(own(0).zoom, 2);
+  assert.ok(Math.abs(own(1).zoom - 1.8) < 1e-9);
+  assert.equal(own(2.9).zoom, 2, 'no push, so it stands');
+  assert.equal(own.landing(0.5), 0); assert.equal(own.landing(1), 1); assert.equal(own.landing(1.5), 0);
+});
+
+test('a cut is no movement: the camera does not blur by it, only flashes as it lands', () => {
+  const make = extra => createCamera({view, duration: 6, stops: [{at: 0, pose: {x: 0, y: 0, zoom: 1}}, {at: 2, cut: true, pose: {x: 3000, y: 2000, zoom: 5}}], ...extra});
+  const plain = make({flash: 0});
+  for (const l of [1.999, 2, 2.001]) assert.ok(plain.at(l).speed < 4000, `no speed of a jump at ${l}: ${plain.at(l).speed}`);
+  assert.equal(plain.at(1.5).blur, 0);
+  const flashed = make({});
+  assert.equal(flashed.at(1.999).blur, 0, 'nothing before the cut');
+  assert.ok(Math.abs(flashed.at(2).blur * flashed.at(2).zoom - 6) < 0.5, 'the flash is whole on the cut, in px of the frame');
+  assert.ok(flashed.at(2.4).blur < 0.01, 'and gone when it has settled');
+  // A rewind goes back over a cut as a cut.
+  const back = createCamera({view, duration: 6, rewind: 1, stops: [{at: 0, pose: {x: 0, y: 0, zoom: 1}}, {at: 2, cut: true, pose: {x: 3000, y: 2000, zoom: 5}}]});
+  for (let l = 5; l <= 6; l += 0.05) assert.ok(Number.isFinite(back.at(l).x) && Number.isFinite(back.at(l).zoom));
+  assert.equal(back.at(6).x, 0);
 });
 
 test('a hit lifts the zoom at once, lets it down slowly, and is smooth at both ends', () => {

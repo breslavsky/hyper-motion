@@ -933,3 +933,27 @@ the renderable project. Only the adapted
 technique UUIDs and do not enter `tools/techniques.json`.
 
 See `../../../tools/REGISTRY.md` for fields, retained mechanisms and acceptance.
+
+## A messenger on a phone
+
+`chat-thread` (scenes/chat-thread.mjs) is a conversation cut like an edit. Three files
+make it, each of use by itself: `thread.mjs`, the thread as a model with no page in it
+(where every message stands in the points of a 393 x 852 screen, when it scrolls, and the
+shots of the camera), `phone-frame.mjs`, a phone drawn flat as vector rims around a
+screen to draw a live interface in, and the shared camera's cuts (`../camera`). A scene
+that shows another app on a phone takes the frame and the camera's rules and writes its
+own screen; a close-up of four to six times needs live text and vector shapes, which is
+why this phone is not the 3D one. The ground under it is every device's
+(`device-ground.mjs`). Measures, motion and the edit's rules are ported from Tella's
+iMessage skills (SOURCE.json).
+
+## Faces
+
+`avatars.mjs` gives a film faces for people it has no picture of: 24 drawn ones, `w1` to
+`w12` and `m1` to `m12`, `avatarFor(name)` the face a name picks by itself (the same
+name, the same face, never a beard by chance), `avatarsFor(names)` for a group so no two
+share one, and `avatarPicture(id)` the drawing as a picture with the colour behind it.
+`chat-thread` uses them; a quote, a notification or a team's list can. The drawings are
+made once with DiceBear's Toon Head by `kit/tools/avatars-build.mjs`; the generator is
+not in the kit. Toon Head is CC BY 4.0: the credit is in SOURCE.json and goes wherever
+the kit's sources are listed.

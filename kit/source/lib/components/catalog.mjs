@@ -571,6 +571,11 @@ export const catalog={
     "owned": true,
     "ground": "kinetic"
   },
+  "chat-thread": {
+    "family": "ui",
+    "renderMode": "dom",
+    "owned": true
+  },
   "dock-launch": {
     "family": "ui",
     "renderMode": "dom",

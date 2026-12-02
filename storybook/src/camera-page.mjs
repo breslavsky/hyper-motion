@@ -8,7 +8,7 @@ export function renderCamera(example) {
   const recipe = {width: example.width, height: example.height, ...example.recipe};
   const code = `import {mountCamera} from './<kit>/camera.mjs';\n\nmountCamera(document.getElementById('world'), ${JSON.stringify(recipe, null, 2)}).attach(timeline, 0);`;
   const shell = element('main', 'pk-story pk-story-sequence'), heading = element('header', 'pk-heading'), title = element('div');
-  title.append(element('h1', '', example.name), element('p', '', `Camera · one world · one transform · no cuts · ${example.width} × ${example.height}`));
+  title.append(element('h1', '', example.name), element('p', '', `Camera · one world · one transform · ${example.width} × ${example.height}`));
   const status = element('span', 'pk-status', 'Loading…');
   status.setAttribute('role', 'status');
   heading.append(title, status);
@@ -35,7 +35,7 @@ export function renderCamera(example) {
     recipe.stops.forEach((stop, index) => {
       const item = element('li'), button = element('button');
       button.type = 'button'; button.disabled = true; button.dataset.stop = String(index);
-      button.append(element('strong', '', `${index + 1}. ${stop.look}`), element('span', '', `${stop.at.toFixed(1)} s · fill ${stop.fill}${stop.roll ? ` · roll ${stop.roll}°` : ''}${stop.pull === 0 ? ' · straight' : ''}`));
+      button.append(element('strong', '', `${index + 1}. ${stop.look}`), element('span', '', `${stop.at.toFixed(1)} s · fill ${stop.fill}${stop.roll ? ` · roll ${stop.roll}°` : ''}${stop.pull === 0 ? ' · straight' : ''}${stop.cut ? ' · cut' : ''}`));
       button.addEventListener('click', () => { player.pause(); player.seek(stop.at); });
       buttons.push(button); item.append(button); list.append(item);
     });

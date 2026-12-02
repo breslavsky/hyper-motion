@@ -1115,6 +1115,16 @@
       "many names that come down to one"
     ]
   },
+  "chat-thread": {
+    "shows": "A conversation in a messenger on a phone: messages arrive after typing dots, the last reply is typed and sent and a reaction lands on it, while the camera cuts between close-ups and the whole phone.",
+    "for": [
+      "a conversation in texts",
+      "a customer writing about the product",
+      "a story told as a chat",
+      "a group chat reacting to news",
+      "a message typed and sent"
+    ]
+  },
   "dock-launch": {
     "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes into its icon, as an app opens.",
     "for": [

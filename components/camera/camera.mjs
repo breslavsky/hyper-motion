@@ -1,8 +1,9 @@
 // One camera over a page that is one world: the page's content lies on a
 // sheet, and the camera is the one transform of that sheet. It goes from
-// stop to stop without a cut, each stop a thing of the page to look at, and
-// on top of that way it takes the hits of the music, a little life of the
-// hand, and the blur of its own speed. Taken out of the `ride` scene, which
+// stop to stop, each stop a thing of the page to look at: by a way that
+// speeds up and slows down, or by a cut, as an edit does, landing a little
+// wide and settling. On top of that it takes the hits of the music, a little
+// life of the hand, and the blur of its own speed. Taken out of the `ride` scene, which
 // has had this camera since it was written and now uses this file.
 //
 // Every answer is a pure function of the time asked for: the same moment
@@ -31,33 +32,63 @@ export function travel(a, b, k, pull = 0.1) {
   return pose;
 }
 
+/** How far a landing has come, `u` of its time done: off at once, then a long slowing down, at rest at both ends. */
+export const land = u => smooth(1 - (1 - clamp(u)) ** 2);
+
 /**
  * A way through stops. Each stop: `at`, the moment the camera is there; its
  * pose `{x, y, zoom, roll?}`; and `move`, how long the way to it takes (by
- * default most of the time since the stop before, 1.2 s at most). Returns the
- * pose at a moment.
+ * default most of the time since the stop before, 1.2 s at most). A stop with
+ * `cut` is not travelled to: the camera holds where it was and at `at` is
+ * there at once, `dip` of its zoom wide (0.05), and settles in `settle`
+ * seconds (0.35). `push` is how much of its zoom a stop gains while the
+ * camera holds on it (0.015 after a cut, none otherwise), so a held shot
+ * never stands dead still. `end` is when the last hold ends. Returns the
+ * pose at a moment; `cuts` on it are the moments of the cuts.
  */
-export function cameraPath(stops, {pull = 0.1} = {}) {
+export function cameraPath(stops, {pull = 0.1, end} = {}) {
   if (!Array.isArray(stops) || !stops.length) throw new Error('camera: a path needs at least one stop');
   const way = stops.map((stop, i) => {
     if (!Number.isFinite(stop.at)) throw new Error(`camera: stop ${i + 1} has no time`);
     if (i && stop.at <= stops[i - 1].at) throw new Error(`camera: stop ${i + 1} is not after stop ${i}`);
-    const gap = i ? stop.at - stops[i - 1].at : 0;
-    return {...stop, move: i ? clamp(stop.move ?? Math.min(gap * 0.7, 1.2), 0.05, gap) : 0};
+    const gap = i ? stop.at - stops[i - 1].at : 0, cut = Boolean(i && stop.cut);
+    return {...stop, cut, move: i && !cut ? clamp(stop.move ?? Math.min(gap * 0.7, 1.2), 0.05, gap) : 0,
+      settle: cut ? Math.max(stop.settle ?? 0.35, 0) : 0, dip: cut ? stop.dip ?? 0.05 : 0, push: stop.push ?? (cut ? 0.015 : 0)};
   });
+  way.forEach((stop, i) => {
+    // The hold on a stop lasts until the camera leaves for the next one, or is cut away from it.
+    const next = way[i + 1];
+    stop.until = next ? next.at - next.move : end ?? stop.at + 2;
+    if (!(stop.until > stop.at)) stop.push = 0;
+  });
+  // The camera on a stop: wide by the dip as a cut lands, and closing in by the push while it holds.
+  const held = (stop, l) => {
+    const wide = stop.dip && stop.settle ? 1 - stop.dip * (1 - land((l - stop.at) / stop.settle)) : 1;
+    const close = stop.push ? 1 + stop.push * smooth((l - stop.at) / (stop.until - stop.at)) : 1;
+    return {...stop.pose, zoom: stop.pose.zoom * wide * close};
+  };
   const at = l => {
     let i = way.findIndex(stop => l < stop.at);
-    if (i < 0) return {...way.at(-1).pose};
+    if (i < 0) return held(way.at(-1), l);
     if (i === 0) return {...way[0].pose};
     const to = way[i], from = way[i - 1];
-    return travel(from.pose, to.pose, smooth((l - (to.at - to.move)) / to.move), to.pull ?? pull);
+    if (to.cut || l <= from.until) return held(from, l);
+    return travel(held(from, from.until), to.pose, smooth((l - (to.at - to.move)) / to.move), to.pull ?? pull);
+  };
+  at.cuts = way.filter(stop => stop.cut).map(stop => stop.at);
+  /** How much of a cut's landing is still to come at a moment: 1 on the cut, 0 once it has settled. */
+  at.landing = l => {
+    const stop = way.findLast(item => item.at <= l);
+    return stop?.cut && stop.settle ? 1 - land((l - stop.at) / stop.settle) : 0;
   };
   // The same way run backwards in one go, `u` of it done (0 the last stop, 1 the first): it holds on no
   // stop and slows at none, each leg taking the share of the way its own move took. The caller eases `u`.
   const whole = way.reduce((sum, stop) => sum + stop.move, 0);
   at.back = u => {
+    if (u >= 1) return {...way[0].pose};
     let left = clamp(u) * whole;
     for (let i = way.length - 1; i > 0; i--) {
+      if (!way[i].move) { if (left <= 0) return {...way[i].pose}; continue; }   // a cut is no way: backwards it is a cut too
       if (left <= way[i].move || i === 1) return travel(way[i].pose, way[i - 1].pose, clamp(left / way[i].move), way[i].pull ?? pull);
       left -= way[i].move;
     }
@@ -96,14 +127,15 @@ export function drift(l, {amount = 0, rate = 0.35, seed = 1} = {}) {
  *   hits   moments of the music the camera takes; `punch` how much (a share of the zoom), `decay` how long
  *   life   {amount (px), rate, seed}
  *   blur   how much of its speed the camera shows, in seconds of shutter (0 for none)
+ *   flash  the blur a cut lands with, in px of the frame, gone as it settles (6; 0 for none)
  *   rewind with `duration`: the camera's last `rewind` seconds run its whole way backwards, fast, to where
  *          it began, as a tape rewinds, so a film that loops comes round without a jump
  * `at(l)` gives `{x, y, zoom, roll, shift: {x, y}, speed, blur}`: speed in px of the frame a second.
  */
-export function createCamera({view, eye, stops, hits = [], punch = 0.04, decay = 0.3, life, blur = 0.0025, pull, duration, rewind = 0} = {}) {
+export function createCamera({view, eye, stops, hits = [], punch = 0.04, decay = 0.3, life, blur = 0.0025, flash = 6, pull, duration, rewind = 0} = {}) {
   if (!(view?.w > 0 && view?.h > 0)) throw new Error('camera: the view needs a size');
   if (rewind && !(duration > rewind)) throw new Error('camera: a rewind needs the camera\'s duration, and less of it than the whole');
-  const centre = eye ?? {x: view.w / 2, y: view.h / 2}, way = cameraPath(stops, {pull});
+  const centre = eye ?? {x: view.w / 2, y: view.h / 2}, way = cameraPath(stops, {pull, end: rewind ? duration - rewind : duration});
   // Until the rewind begins the way runs with the clock; then it is run backwards whole, speeding up and slowing down.
   const back = rewind ? duration - rewind : Infinity;
   if (rewind && stops.at(-1).at > back) throw new Error(`camera: the last stop (${stops.at(-1).at} s) is after the rewind begins (${back} s)`);
@@ -117,12 +149,14 @@ export function createCamera({view, eye, stops, hits = [], punch = 0.04, decay =
     return [centre.x + state.shift.x + dx * c - dy * s, centre.y + state.shift.y + dx * s + dy * c];
   };
   const at = l => {
-    const state = bare(l), dt = 1 / 240, before = bare(l - dt), after = bare(l + dt);
+    // A cut is no movement: beside one the speed is measured on its own side only.
+    const state = bare(l), dt = 1 / 240, cut = (a, b) => l <= back && way.cuts.some(moment => moment > a && moment <= b);
+    const t0 = cut(l - dt, l) ? l : l - dt, t1 = cut(l, l + dt) ? l : l + dt;
     // Its speed is that of the frame's corner over the world: a pan, a zoom and a turn all count.
-    const [x0, y0] = seen(before, state.x + view.w / 2 / state.zoom, state.y + view.h / 2 / state.zoom);
-    const [x1, y1] = seen(after, state.x + view.w / 2 / state.zoom, state.y + view.h / 2 / state.zoom);
-    const speed = Math.hypot(x1 - x0, y1 - y0) / (2 * dt);
-    return {...state, speed, blur: speed * blur};
+    const [x0, y0] = seen(bare(t0), state.x + view.w / 2 / state.zoom, state.y + view.h / 2 / state.zoom);
+    const [x1, y1] = seen(bare(t1), state.x + view.w / 2 / state.zoom, state.y + view.h / 2 / state.zoom);
+    const speed = t1 > t0 ? Math.hypot(x1 - x0, y1 - y0) / (t1 - t0) : 0;
+    return {...state, speed, blur: speed * blur + (l <= back ? flash * way.landing(l) ** 2 / state.zoom : 0)};
   };
   /** The transform of the sheet, its origin at its top left corner. */
   const css = (state, px = value => `${value.toFixed(3)}px`) =>
@@ -143,9 +177,9 @@ export function rectIn(world, node) {
  *   {at: 2, look: 'chart', fill: 0.8}    an element with data-cam="chart" (or an element, or {x, y, w, h})
  *   {at: 6, look: 'all'}                 everything that has a data-cam
  *   {at: 4, x: 900, y: 400, zoom: 2}     a pose given outright
- * with `roll` (degrees), `move` and `pull` as for cameraPath. Options:
- * `width`, `height`, `duration`, `hits`, `punch`, `decay`, `life`, `blur`,
- * `rewind`, `eye`. Returns `{draw(l), at(l), attach(timeline, start)}`: `attach` puts
+ * with `roll` (degrees), `move`, `pull`, `cut`, `settle`, `dip` and `push`
+ * as for cameraPath. Options: `width`, `height`, `duration`, `hits`, `punch`,
+ * `decay`, `life`, `blur`, `flash`, `rewind`, `eye`. Returns `{draw(l), at(l), attach(timeline, start)}`: `attach` puts
  * the camera on the page's own GSAP timeline.
  */
 export function mountCamera(world, {width, height, duration, stops, least = 0.2, most = 8, ...rest}) {
@@ -170,7 +204,7 @@ export function mountCamera(world, {width, height, duration, stops, least = 0.2,
     const pose = stop.look === undefined ? {x: stop.x, y: stop.y, zoom: stop.zoom ?? 1} : lookAt(rectOf(stop.look), view, {fill: stop.fill ?? 0.8, least, most});
     if (stop.look !== undefined && stop.zoom !== undefined) pose.zoom = stop.zoom;
     if (![pose.x, pose.y, pose.zoom].every(Number.isFinite)) throw new Error(`camera: stop ${i + 1} says neither what to look at nor a pose`);
-    return {at: stop.at, move: stop.move, pull: stop.pull, pose: {...pose, roll: stop.roll ?? 0}};
+    return {at: stop.at, move: stop.move, pull: stop.pull, cut: stop.cut, settle: stop.settle, dip: stop.dip, push: stop.push, pose: {...pose, roll: stop.roll ?? 0}};
   });
   const camera = createCamera({view, stops: posed, duration, ...rest});
   Object.assign(world.style, {transformOrigin: '0 0', willChange: 'transform'});

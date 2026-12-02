@@ -1654,6 +1654,25 @@
       }
     },
     {
+      "type": "chat-thread",
+      "file": "source/lib/components/scenes/chat-thread.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "messages[*].text",
+          "messages[*].from",
+          "name",
+          "status",
+          "placeholder",
+          "clock"
+        ],
+        "reason": "A message wraps inside its bubble, which is as tall as its lines, and the thread scrolls; the name, the word under a message and the field's word are short by their limits. The typed reply slides under the field's edge as a line in an input does."
+      }
+    },
+    {
       "type": "dock-launch",
       "file": "source/lib/components/scenes/dock-launch.mjs",
       "renderMode": "dom",

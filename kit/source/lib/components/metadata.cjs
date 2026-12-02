@@ -31,6 +31,8 @@ function screenProblems(s){
 // A dock of apps and the launched one's own icon: of dock-launch, and of a device whose screen shows it.
 const DOCK_APPS=["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"];
 const DOCK_PLACES=['middle','bottom'];
+// The kit's drawn faces (avatars.mjs): long hair, and short hair, some with a beard.
+const CHAT_FACES=[...Array.from({length:12},(_,i)=>`w${i+1}`),...Array.from({length:12},(_,i)=>`m${i+1}`)];
 const DOCK_FIELDS={
   "apps":{"kind":"array","min":4,"max":10,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
   "open":{"kind":"number","min":0,"max":9,"optional":true},
@@ -2658,6 +2660,91 @@ validate(s){
       const t=this.times(s,len,beat),n=this.items(s).length;
       for(let i=0;i<n;i++){let lo=0,hi=t.land;for(let k=0;k<24;k++){const m=(lo+hi)/2;if(this.turnedTo(t,m)<i)lo=m;else hi=m;}if(hi<t.land-.05)cue(hi,'click',.3);}
       cue(t.land,'pop',.6);
+    }}
+,"chat-thread":{
+"signature":true,
+"section":"UI",
+// A conversation in a messenger on a phone, cut like an edit (scenes/chat-thread.mjs, thread.mjs). The measures, the
+// motion and the camera's rules are ported from Tella's iMessage skills (SOURCE.json).
+"copyFields":["messages","name"],
+"previewVariants":["theme","frame","finish","camera","react"],
+"fields":{
+  "messages":{"kind":"array","min":2,"max":12,"of":{"kind":"object","fields":{
+    "me":{"kind":"bool","optional":true},
+    "from":{"kind":"string","min":1,"max":16,"optional":true},
+    "text":{"kind":"string","min":1,"max":90,"optional":true},
+    "image":{"kind":"string","min":1,"max":300,"optional":true},
+    "images":{"kind":"array","min":2,"max":2,"optional":true,"of":{"kind":"string","min":1,"max":300}},
+    "place":{"kind":"object","optional":true,"fields":{"name":{"kind":"string","min":1,"max":22},"address":{"kind":"string","min":1,"max":34}}}}}},
+  "name":{"kind":"string","min":1,"max":18},
+  "avatar":{"kind":"string","min":1,"max":300,"optional":true},
+  "people":{"kind":"array","min":1,"max":8,"optional":true,"of":{"kind":"object","fields":{
+    "name":{"kind":"string","min":1,"max":16},
+    "avatar":{"kind":"string","min":1,"max":300}}}},
+  "theme":{"kind":"enum","values":["light","dark"],"optional":true},
+  "frame":{"kind":"enum","values":["phone","none"],"optional":true},
+  "finish":{"kind":"enum","values":["silver","graphite","orange","blue"],"optional":true},
+  "camera":{"kind":"enum","values":["edit","still"],"optional":true},
+  "react":{"kind":"enum","values":["heart","like","haha","wow","none"],"optional":true},
+  "typed":{"kind":"bool","optional":true},
+  "status":{"kind":"string","min":1,"max":14,"optional":true},
+  "placeholder":{"kind":"string","min":1,"max":16,"optional":true},
+  "clock":{"kind":"string","min":3,"max":5,"optional":true}
+},
+"guide":"chat-thread {messages[2-12 {me?, from?, text?, image?, images?, place?}], name, avatar?, people?, theme?, frame?, finish?, camera?, react?, typed?, status?, placeholder?, clock?}: a conversation in a messenger on a phone, cut like an edit. The phone stands whole, then the camera cuts to a close-up of each message a little before it arrives, glides to the reply under it, stands back when the thread scrolls and ends on the whole phone. Typing dots come before a received message; the last message, if it is mine, is typed into the field letter by letter and sent, the word under it appears and a reaction lands on it. messages = the conversation in order: me: true is mine (on the right, in the film's accent), without it theirs (on the left, grey); text up to 90 characters (three lines); image = a picture sent instead of words, images = two side by side, place = {name, address}, a place shared as a card with a drawn map (a name up to 22 characters, an address up to 34; only a place the user named, and never invent the address of a real business). A group chat: give from (who writes, up to 16 characters) on every message that is not mine, and each of them gets a name and a picture of their initial. name = who the conversation is with, or the group's name, up to 18 characters. Everybody has a face without your doing anything: a drawn one picked by their name, the same for the same name. avatar = their face when it should fit the person: one of the kit's drawn faces by name, w1 to w12 (long hair) or m1 to m12 (short hair; m2, m4, m6, m8, m10 with a beard or a moustache), or their own picture (a photo of a person is cut round the face). people = in a group, the faces of those who write: [{name, avatar}], name as in from, avatar as above. A group's own picture is its initial unless avatar is given. theme: light (default) or dark. frame: phone (default) or none, the bare screen. finish: the phone's, silver (default), graphite, orange or blue. camera: edit (default, the cuts and close-ups) or still, the whole phone closing in slowly; a conversation with less than a second a message is still by itself. react: heart (default), like, haha, wow or none: what lands on the last message. typed: false and the last message arrives like the others. status = the word under my last message (default Delivered; write it in the film's language), placeholder = the field's (default Message), clock = the time in the corner (default 9:41). It names no messenger and shows no mark of one. For a conversation with a customer, a story told in texts, a team reacting, what people write to each other about the product. 8-32 beats, at least two beats a message; with three or four a message the camera has time for its close-ups, and a typed reply takes about six more, or it arrives like the others.",
+"sample":{"type":"chat-thread","beats":28,"name":"Nora","messages":[{"text":"Guess where I am right now"},{"me":true,"text":"No way. Send a photo!"},{"text":"Just landed in the Bahamas"},{"image":"https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp"},{"me":true,"text":"Taking the next flight out"}]},
+"items":function items(s){return Array.isArray(s.messages)?s.messages:[];},
+// The scene has a camera of its own: the look's (a drift, a punch on a cut, a kick on the beat) stays off it.
+"still":function still(){return true;},
+"validateMedia":function(s){
+      const own=path=>CHAT_FACES.includes(path)||/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path)?[]:projectPathProblems(path,'image path');
+      return [...(s.avatar===undefined?[]:own(s.avatar)),...(Array.isArray(s.people)?s.people.flatMap(person=>person?.avatar===undefined?[]:own(person.avatar)):[]),...this.items(s).flatMap(item=>[...(item?.image===undefined?[]:own(item.image)),...(Array.isArray(item?.images)?item.images.flatMap(own):[])])];
+    },
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)],items=this.items(s);
+      items.forEach((item,i)=>{
+        const given=['text','image','images','place'].filter(field=>item?.[field]!==undefined);
+        if(given.length!==1)errors.push(`messages[${i}]: give text, image, images or place, one of them`);
+        if(item?.me&&item.from!==undefined)errors.push(`messages[${i}].from: a message of mine has no name`);
+      });
+      for(const [field,value] of [['avatar',s.avatar],...(Array.isArray(s.people)?s.people.map((person,i)=>[`people[${i}].avatar`,person?.avatar]):[])])if(typeof value==='string'&&!CHAT_FACES.includes(value)&&!/\.(jpe?g|png|webp|avif|svg)$/i.test(value.split(/[?#]/,1)[0]))errors.push(`${field}: ${value}; one of the kit's faces (w1 to w12, m1 to m12) or a picture (jpg, png, webp, avif, svg)`);
+      const theirs=items.filter(item=>item&&!item.me);
+      if(theirs.some(item=>item.from!==undefined)&&theirs.some(item=>item.from===undefined))errors.push('messages[].from: in a group every message that is not mine says who writes');
+      if(Array.isArray(s.people)){const names=new Set(theirs.map(item=>item.from));s.people.forEach((person,i)=>{if(!names.has(person?.name))errors.push(`people[${i}].name: nobody writes as ${person?.name}; the names of from`);});}
+      if(Number.isFinite(s.beats)&&(s.beats<8||s.beats>32))errors.push('beats: 8 to 32');
+      if(Number.isFinite(s.beats)&&items.length*2>s.beats)errors.push(`messages: ${items.length}; in ${s.beats} beats at most ${Math.floor(s.beats/2)} can be read`);
+      if(s.finish&&s.frame==='none')errors.push('finish: the phone\'s; with frame none there is no phone');
+      if(s.typed&&items.length&&!(items.at(-1)?.me&&items.at(-1)?.text))errors.push('typed: the last message is typed when it is mine and has text');
+      return errors;
+    },
+// The first message lands a beat in and the rest a steady step apart, as many whole beats as leave the end its
+// room: the word under the last message, the reaction a beat or so after it, and the phone whole again. A reply
+// that is typed has a longer step of its own: the message before it is looked at first (a picture longer than
+// words), then the camera goes to the field and the letters come at the pace of a hand.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/8,m=this.items(s),n=m.length,last=m[n-1]||{},grid=b/2;
+      const reacts=s.react!=='none',lead=b,after=Math.max(2,Math.ceil(.8/grid-1e-6))*grid,end=reacts?after+Math.max(1,b):Math.max(1,b);
+      const steps=[4*b,3*b,2*b,1.5*b,b,grid],typing=Math.min(2.4,Math.max(.6,String(last.text??'').length/16));
+      const look=m[n-2]&&m[n-2].text===undefined?1.4:1.1,own=Math.ceil((look+.3+typing+.36)/grid-1e-6)*grid;
+      let typed=false,every,gap;
+      if(last.me&&last.text&&s.typed!==false&&n>1){
+        // Not at the price of the conversation before it: with less than a second a message the reply arrives like the others.
+        every=n>2?steps.find(step=>step>=Math.max(b,1)-1e-9&&lead+(n-2)*step+Math.max(own,step)<=len-end):b;
+        typed=every!==undefined&&lead+(n-2)*every+Math.max(own,every)<=len-end;
+        gap=typed?Math.max(own,every):undefined;
+      }
+      if(!typed){every=n>1?(steps.find(step=>lead+(n-1)*step<=len-end)??grid):b;gap=every;}
+      const at=m.map((_,i)=>i<n-1||n<2?lead+i*every:lead+(n-2)*every+gap);
+      const dots=m.map((item,i)=>{const room=i?at[i]-at[i-1]:lead;return !item?.me&&room>=.8?at[i]-Math.min(1.1,room*.55):undefined;});
+      const typeTo=at[n-1]-.36,typeFrom=typeTo-typing;
+      const react=reacts?at[n-1]+after:undefined;
+      return {every,at,dots,typed,typeFrom:typed?typeFrom:undefined,typeTo:typed?typeTo:undefined,status:last.me?at[n-1]+.45:undefined,react,out:Math.min(len-.4,(react??at[n-1])+Math.max(.9,b))};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat),m=this.items(s);
+      m.forEach((item,i)=>cue(t.at[i],item.me?'whoosh':'pop',item.me?.35:.5));
+      if(t.typed){const text=String(m.at(-1).text),n=Math.min(text.length,40);for(let i=0;i<n;i++)if(text[Math.floor(i*text.length/n)]!==' ')cue(t.typeFrom+(t.typeTo-t.typeFrom)*i/n,'type',.3);}
+      if(t.react!==undefined)cue(t.react,'tick',.45);
     }}
 ,"dock-launch":{
 "opener":true,

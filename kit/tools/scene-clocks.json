@@ -634,6 +634,11 @@
   "moments": 10,
   "onBeats": 10
  },
+ "chat-thread": {
+  "clock": "beats",
+  "moments": 6,
+  "onBeats": 6
+ },
  "dock-launch": {
   "clock": "beats",
   "moments": 3,

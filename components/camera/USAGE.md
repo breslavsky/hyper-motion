@@ -2,9 +2,9 @@
 
 One camera over a page that is one world. Everything the film shows lies on
 one sheet, larger than the frame if it needs to be, and the camera is the one
-transform of that sheet: it goes from one thing to the next without a cut,
-closes in, stands back, turns a little, takes the hits of the music and blurs
-by its own speed. Use it when a film is one place looked at part by part: an
+transform of that sheet: it goes from one thing to the next, by a way or by
+a cut as an edit does, closes in, stands back, turns a little, takes the hits
+of the music and blurs by its own speed. Use it when a film is one place looked at part by part: an
 interface, a board, a page, a map of ideas, a long line of text.
 
 It is not a 3D camera: nothing has depth. A scene with real depth has its own
@@ -63,6 +63,36 @@ start. It holds there until it must leave for the next one.
   zoom unless given; 0 for a straight push.
 
 Every way speeds up and then slows down.
+
+## Cuts
+
+A stop with `cut: true` is not travelled to. The camera holds the shot before
+it, and at `at` it is on the new one at once, as an edit cuts: it lands a
+little wide and settles, with a flash of blur, then keeps closing in very
+slowly while it holds, so the shot never stands dead still.
+
+```js
+stops: [
+  {at: 0,   look: 'thread', fill: 0.9},
+  {at: 1.5, look: 'first',  fill: 0.5, cut: true},           // a close-up, cut to
+  {at: 3.2, look: 'reply',  fill: 0.5, move: 0.65, pull: 0}, // a glide to its neighbour
+  {at: 4.4, look: 'photo',  fill: 0.55, cut: true},
+  {at: 8.6, look: 'thread', fill: 0.9, cut: true},           // and back out
+]
+```
+
+- Cut to a thing 0.3 to 1 s before it appears or changes, so the viewer is
+  already looking there. Glide (`move` about 0.65, `pull: 0`) only between
+  neighbours that are both in the shot's reach; cut for everything else.
+- `settle`: seconds the landing takes, 0.35 unless given. `dip`: how wide it
+  lands, 0.05 of its zoom.
+- `push`: how much of its zoom a stop gains while the camera holds on it:
+  0.015 after a cut, none otherwise. Any stop may have one.
+- `flash` (an option of the camera, not of a stop): the blur a cut lands
+  with, 6 px of the frame; 0 for none.
+
+A close-up of 4 to 6 times needs a world that stays sharp: live text and
+vector shapes, never a picture of an interface.
 
 ## What rides on the way
 

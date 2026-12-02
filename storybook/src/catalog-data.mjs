@@ -68,6 +68,35 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleOne', name: 'One sheet only', args: {beats: 3, text: 'Old way', heap: 0}},
     {exportName: 'ExampleImages', name: 'With pictures on the sheets', args: {beats: 4, text: 'Start over.', images: ['assets/glass-bahamas.webp']}},
   ],
+  // A conversation in a messenger: who it is with, a group, what is sent, and how it ends.
+  'chat-thread': [
+    {exportName: 'ExampleBrand', name: 'A brand answers a customer', args: {beats: 28, name: 'Nook support', avatar: 'w4', react: 'like', messages: [
+      {me: true, text: 'Hi! Can I move my booking to Friday?'}, {text: 'Of course. Morning or evening?'}, {me: true, text: 'Evening, after six'},
+      {text: 'Done. Friday at 18:30, same table by the window'}, {me: true, text: 'That was fast. Thank you!'}]}},
+    {exportName: 'ExampleGroup', name: 'A group chat', args: {beats: 28, name: 'Launch team', people: [{name: 'Priya', avatar: 'w3'}, {name: 'Sam', avatar: 'm2'}, {name: 'Leo', avatar: 'm9'}], messages: [
+      {from: 'Priya', text: 'Changelog video is in the doc'}, {from: 'Sam', text: 'Render pipeline is green'}, {from: 'Sam', text: 'Two export fixes, both merged'},
+      {me: true, text: 'Shipping to everyone at noon'}, {from: 'Leo', text: 'Let\'s go!'}, {me: true, text: 'Drinks are on me tonight'}]}},
+    {exportName: 'ExampleGroupScroll', name: 'A long group chat that scrolls, dark', args: {beats: 32, name: 'Launch team', theme: 'dark', react: 'like', status: 'Sent', people: [{name: 'Priya', avatar: 'w3'}, {name: 'Sam', avatar: 'm2'}, {name: 'Leo', avatar: 'm9'}, {name: 'Ana', avatar: 'w8'}], messages: [
+      {from: 'Priya', text: 'Changelog video is recorded and in the doc'}, {from: 'Sam', text: 'Render pipeline is green across the board'}, {from: 'Sam', text: 'Two export fixes, both merged'},
+      {me: true, text: 'Shipping to everyone at noon'}, {from: 'Priya', image: 'assets/glass-bahamas.webp'},
+      {from: 'Leo', text: 'Let\'s go! I\'ll keep an eye on export times and ping the channel if anything looks off'},
+      {from: 'Ana', text: 'Help center clips are swapped in too'}, {from: 'Sam', text: 'Nice work, team'}, {me: true, text: 'Thank you all. Drinks are on me tonight'}]}},
+    {exportName: 'ExamplePhotos', name: 'Two pictures side by side', args: {beats: 20, messages: [
+      {text: 'Which one for the cover?'}, {images: ['assets/glass-bahamas.webp', 'assets/glass-bahamas.webp']}, {me: true, text: 'The left one. No question'}]}},
+    {exportName: 'ExamplePlace', name: 'A place shared', args: {beats: 28, name: 'Nora', messages: [
+      {text: 'Dinner on Friday?'}, {me: true, text: 'Yes! Where?'}, {place: {name: 'Juniper', address: '214 Alder Street'}}, {me: true, text: 'Perfect, see you at eight'}]}},
+    {exportName: 'ExampleFace', name: 'Another face, by its name', args: {name: 'Tom', avatar: 'm6'}},
+    {exportName: 'ExampleLong', name: 'Long messages', args: {beats: 28, name: 'Kenji', avatar: 'm12', react: 'wow', messages: [
+      {text: 'I watched it twice and I still do not know how you made the camera move like that'},
+      {me: true, text: 'It is one scene. You write the messages and the camera does the rest'},
+      {text: 'Wait, so nobody keyframed any of this by hand?'}, {me: true, text: 'Nobody. Not a single key'}]}},
+    {exportName: 'ExampleTheirLast', name: 'Their message last, with my reaction', args: {beats: 20, name: 'Zoe', avatar: 'w6', react: 'haha', messages: [
+      {me: true, text: 'Did the demo survive the investor call?'}, {text: 'It did. The wifi did not'}, {text: 'We presented from a phone hotspot in a stairwell'}]}},
+    {exportName: 'ExampleQuick', name: 'Quick, nothing typed', args: {beats: 10, typed: false, react: 'none', messages: [
+      {text: 'Ready?'}, {me: true, text: 'Ready'}, {text: 'Go'}, {me: true, text: 'Sent!'}]}},
+    {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 20, name: 'مريم', avatar: 'w10', status: 'تم التسليم', placeholder: 'رسالة', messages: [
+      {text: 'هل وصل الطلب؟'}, {me: true, text: 'وصل قبل قليل، شكرًا لك'}, {text: 'رائع! أخبرني برأيك'}, {me: true, text: 'أفضل مما توقعت'}]}},
+  ],
   'app-roll': [
     {exportName: 'ExampleNames', name: 'Names without icons', args: {beats: 4, text: 'Everywhere', items: [{text: 'Berlin'}, {text: 'Lisbon'}, {text: 'Tokyo'}, {text: 'Bangkok'}, {text: 'New York'}]}},
   ],

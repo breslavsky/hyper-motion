@@ -1,7 +1,7 @@
 # Camera
 
 The camera of the `ride` scene, taken out so that any page and any scene can
-have it: one world, one transform, a way through stops, the hits of the
+have it: one world, one transform, a way through stops or cuts between them, the hits of the
 music, a hand's life and the blur of its own speed, every frame a pure
 function of time. How to use it: [USAGE.md](USAGE.md).
 

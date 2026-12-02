@@ -35,7 +35,9 @@ ENTRY = {
         "One camera over a page that is one world: everything lies on one sheet and the camera goes from one thing "
         "to the next without a cut, closes in, stands back, turns a little, takes the hits of the music and blurs "
         "by its own speed. A stop names an element of the page to look at; the camera measures it and frames it. "
-        "For an interface, a board, a page or a line of text looked at part by part in one continuous shot."
+        "For an interface, a board, a page or a line of text looked at part by part in one continuous shot. "
+        "A stop can also be a cut, as in an edit: close-ups of a chat's messages or an app's parts that land "
+        "a little wide and settle."
     ),
     "tags": [
         "camera move", "continuous shot", "one take", "no cuts", "pan and zoom", "zoom in",
