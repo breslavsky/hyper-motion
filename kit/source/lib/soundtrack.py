@@ -1,29 +1,28 @@
-"""soundtrack: write a video's soundtrack as code, on the video's beat grid.
+"""soundtrack: put a video's soundtrack together as code, on the video's own times.
 
-A script places samples of a sound library, drum and effect sounds synthesized
-here, and notes played by the Surge XT synthesizer on a beat grid, mixes them on
-buses with effects and ducking, and writes a WAV or M4A at a target loudness:
+A script lays the film's music (a finished track: `load()`), places samples of a
+sound library and effects synthesized here on the picture's moments, mixes them
+on buses with effects and ducking, and writes a WAV or M4A at a target loudness:
 
-    from soundtrack import Track, sound, synth, Surge
+    from soundtrack import Track, load, sound, synth
 
-    t = Track(bars=8, bpm=120)
-    t.pattern(synth.kick(), "x...x...x...x...", bars=8, bus="drums")
-    t.pattern(sound("hat-cab"), "..x...x...x...x.", bars=8, bus="drums", gain_db=-8)
-    bass = Surge("Basses/Attacky").render([(b * 4, "C2", 3.5) for b in range(8)], t.grid)
-    t.add(bass, beat=0, bus="music")
-    t.bus("music").lowpass(4000)
-    t.duck("music", by="drums", depth_db=-6)
+    t = Track(15.0, bpm=128)
+    t.add(load("assets/track.m4a"), at=0, bus="music")
+    t.add(synth.whoosh(0.6), at=4.2, sync="peak", bus="fx", gain_db=-6)
+    t.add(sound("click-1"), at=3.1, sync="onset", bus="fx", gain_db=-8)
+    t.duck("music", by="fx", depth_db=-3)
     t.mix("derived/audio/music.m4a", lufs=-14)
 
-Everything is deterministic (seeded noise), stereo float32 at 48 kHz.
+Music is never synthesized here: there are no drums, no instruments and no
+synthesizer, only effects. Everything is deterministic (seeded noise), stereo
+float32 at 48 kHz.
 
 It needs numpy, scipy, soundfile and pyloudnorm, and ffmpeg to write an M4A.
 
 The sound library is a folder with a `catalog.json`: `HARNESS_SOUNDS` when it is
 set (Motion Fab's own, in a project run with `harness audio <script.py>`), else
 the folder `sounds` beside this file (the kit's open sounds, all CC0, whose files
-come from our public CDN the first time each is used). Surge XT is Motion Fab's
-build and is not part of the kit: without it use `synth.*` and library sounds.
+come from our public CDN the first time each is used).
 """
 
 from __future__ import annotations
@@ -44,15 +43,13 @@ from scipy import signal
 from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 
 SR = 48000
-# The folder this file is loaded from, links unresolved: Motion Fab loads it through a link
-# (core/sound), beside which its build of Surge XT lies.
+# The folder this file is loaded from, links unresolved: Motion Fab loads it through a link (core/sound).
 HERE = Path(os.path.abspath(__file__)).parent
 LIBRARY = Path(os.environ.get("HARNESS_SOUNDS") or (HERE / "sounds" if (HERE / "sounds" / "catalog.json").is_file() else HERE.parent.parent / "sounds"))
 # Where the files of a catalogue that names an address (`public`) are kept on this machine.
 CACHE = Path(os.environ.get("SOUNDTRACK_CACHE") or "~/.cache/hyper-motion/sounds").expanduser()
-SURGE = HERE / "vendor" / "surge"
 
-__all__ = ["SR", "Grid", "Track", "Bus", "sound", "sounds", "load", "pitch", "note", "freq", "synth", "Surge", "measure"]
+__all__ = ["SR", "Grid", "Track", "Bus", "sound", "sounds", "load", "pitch", "note", "freq", "synth", "measure"]
 
 
 # --- notes ----------------------------------------------------------------
@@ -668,7 +665,8 @@ def _write(path: Path, x: np.ndarray) -> None:
 
 
 class synth:
-    """Drum and effect sounds made from oscillators and noise (no third-party recordings).
+    """Effect sounds made from oscillators and noise (no third-party recordings): no drums and no
+    instruments, since music is never synthesized here.
     Each returns stereo float32 at 48 kHz, peaking around -1 dBFS; `seed` picks the noise."""
 
     @staticmethod
@@ -690,8 +688,8 @@ class synth:
         return st / np.float32(p) * np.float32(0.89)
 
     @staticmethod
-    def kick(tone: float = 48, *, punch: float = 1.0, decay: float = 0.6, click: float = 0.4, drive: float = 0.3) -> np.ndarray:
-        """808/909-style kick: a sine falling from about 4x `tone` Hz, a click and some drive."""
+    def thump(tone: float = 48, *, punch: float = 1.0, decay: float = 0.6, click: float = 0.4, drive: float = 0.3) -> np.ndarray:
+        """A low knock (a footstep, a thing set down, a card landing): a sine falling from about 4x `tone` Hz, a click and some drive."""
         n = int((decay + 0.05) * SR)
         t = np.arange(n) / SR
         f = tone * (1 + 3 * punch * np.exp(-t / 0.03))
@@ -702,40 +700,6 @@ class synth:
         x = body + click * 0.6 * c
         k = 1 + 4 * drive
         return synth._out(np.tanh(x * k))
-
-    @staticmethod
-    def snare(tone: float = 185, *, noise: float = 0.75, decay: float = 0.2, seed: int = 0) -> np.ndarray:
-        """909-style snare: two tuned sines and bright noise."""
-        n = int((decay + 0.05) * SR)
-        t = np.arange(n) / SR
-        rng = np.random.default_rng(seed)
-        body = (np.sin(2 * np.pi * tone * t) + 0.6 * np.sin(2 * np.pi * tone * 1.62 * t)) * synth._env(n, decay * 0.5)
-        nz = _filter(rng.standard_normal(n), "bandpass", [1800, 9000], 2) * synth._env(n, decay)
-        return synth._out((1 - noise) * body + noise * 1.6 * nz, width=0.3)
-
-    @staticmethod
-    def clap(*, decay: float = 0.28, spread: float = 0.011, seed: int = 0) -> np.ndarray:
-        """Hand clap: a few noise bursts, then a tail, band-passed."""
-        n = int((decay + 4 * spread + 0.05) * SR)
-        rng = np.random.default_rng(seed)
-        nz = _filter(rng.standard_normal(n), "bandpass", [900, 5000], 2)
-        env = np.zeros(n)
-        for i in range(4):
-            s = int(i * spread * SR)
-            env[s:] += synth._env(n - s, 0.012 if i < 3 else decay) * (0.8 if i < 3 else 1.0)
-        return synth._out(nz * env, width=0.6)
-
-    @staticmethod
-    def hat(*, open: bool = False, decay: float | None = None, tone: float = 1.0, seed: int = 0) -> np.ndarray:
-        """Metallic hi-hat (six square oscillators at 808-like ratios plus noise); open=True rings longer."""
-        d = decay if decay is not None else (0.42 if open else 0.055)
-        n = int((d + 0.03) * SR)
-        t = np.arange(n) / SR
-        ratios = [205.3, 304.4, 369.6, 522.7, 800.0, 540.0]
-        metal = sum(np.sign(np.sin(2 * np.pi * r * tone * 2 * t)) for r in ratios)
-        rng = np.random.default_rng(seed)
-        x = _filter(metal * 0.4 + rng.standard_normal(n) * 0.6, "highpass", 7000, 4) * synth._env(n, d)
-        return synth._out(x, width=0.5)
 
     @staticmethod
     def riser(seconds: float = 2.0, *, start: float = 300, end: float = 6000, tone: float = 0.4, seed: int = 0) -> np.ndarray:
@@ -816,77 +780,3 @@ class synth:
         if cutoff:
             x = _filter(x, "lowpass", cutoff, 2)
         return synth._out(x)
-
-
-# --- Surge XT ---------------------------------------------------------------
-
-
-@lru_cache(maxsize=1)
-def _surgepy():
-    if not (SURGE / "STAMP").exists():
-        raise RuntimeError("Surge XT is not installed on this worker (deploy/build-surgepy.sh); use synth.* or library sounds")
-    os.environ.setdefault("SURGE_DATA_HOME", str(SURGE / "data"))
-    sys.path.insert(0, str(SURGE))
-    import surgepy
-
-    return surgepy
-
-
-class Surge:
-    """A Surge XT instance with a factory patch ("Basses/Attacky", "Pads/...") rendering notes offline.
-
-    Surge.patches("Basses") lists names. `raw` is the surgepy object for parameters and modulation.
-    """
-
-    def __init__(self, patch: str | None = None):
-        sp = _surgepy()
-        self.raw = sp.createSurge(SR)
-        self.block = self.raw.getBlockSize()
-        if patch:
-            self.raw.loadPatch(str(self._patch_path(patch)))
-        self.patch = patch
-
-    @staticmethod
-    def patches(category: str | None = None) -> list[str]:
-        base = SURGE / "data" / "patches_factory"
-        names = sorted(f"{p.parent.name}/{p.stem}" for p in base.glob("*/*.fxp"))
-        return [n for n in names if not category or n.split("/")[0].lower() == category.lower()]
-
-    @staticmethod
-    def _patch_path(patch: str) -> Path:
-        p = SURGE / "data" / "patches_factory" / f"{patch}.fxp"
-        if not p.exists():
-            cat = patch.split("/")[0]
-            raise KeyError(f"no Surge patch {patch!r}; some in {cat}: {', '.join(Surge.patches(cat)[:12]) or 'see Surge.patches()'}")
-        return p
-
-    def render(self, notes: list, grid: Grid | None = None, *, tail: float = 2.0, channel: int = 0) -> np.ndarray:
-        """Play notes and return the audio (from time 0 of the grid's beat 0 minus its offset, i.e. place
-        it with add(audio, beat=0)). notes: [(beat, note, length_beats, velocity=100), ...] with notes as
-        names ("C2") or MIDI numbers; without a grid, beats are seconds."""
-        g = grid or Grid(bpm=60, offset=0)
-        events = []
-        for item in notes:
-            beat, n, length = item[0], item[1], item[2]
-            vel = int(item[3]) if len(item) > 3 else 100
-            on = (beat * g.beat_seconds)
-            events.append((on, 1, note(n), vel))
-            events.append((on + length * g.beat_seconds, 0, note(n), 0))
-        events.sort(key=lambda e: (e[0], e[1]))
-        end = (max(e[0] for e in events) if events else 0) + tail
-        blocks = int(np.ceil(end * SR / self.block))
-        buf = self.raw.createMultiBlock(blocks)
-        pos = 0
-        for at, on, n, vel in events:
-            b = min(blocks, int(at * SR / self.block))
-            if b > pos:
-                self.raw.processMultiBlock(buf, pos, b - pos)
-                pos = b
-            if on:
-                self.raw.playNote(channel, n, vel, 0)
-            else:
-                self.raw.releaseNote(channel, n, 0)
-        if blocks > pos:
-            self.raw.processMultiBlock(buf, pos, blocks - pos)
-        self.raw.allNotesOff()
-        return np.asarray(buf, dtype=np.float32)
