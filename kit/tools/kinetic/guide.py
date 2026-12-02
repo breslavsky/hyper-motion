@@ -153,6 +153,28 @@ duration with repeated end cards, restated slogans or invented claims.
    site, `brand.colors` the accent and one more of its colours (a button's
    fill, a surface) with `"palette": "brand"`, the words from the page's own. With pictures, take the
    shape "A product with its screens" when its scenes fit the brief.
+
+   **Music.** With no track of the user's (and no "no music"), the film
+   plays a track of the music library: modern instrumental tracks made for
+   films to be cut to. The kit plays no music of its own. List the tracks
+   for the film's use and the look's tempo (the Tempo column of "Looks"):
+
+   ```bash
+   harness music --use promo --bpm 122 --seconds 15
+   ```
+
+   `--use`: `promo` for a launch, an ad or an announcement, `hype` for
+   something loud and fast, `bed` for an explainer or under a voice,
+   `story` for something calm that tells a story; `--seconds` the film's
+   length (15 when nobody said). Pick the first track whose sound fits the
+   film and take it from its drop (`--from build` when it has no drop):
+
+   ```bash
+   harness music get <id> --from drop
+   ```
+
+   and write the path it printed as `"music": { "file": "<that path>" }`.
+   Its map is ready, so `fit` lays the scenes on its parts and hits.
 3. Run this one command:
 
    ```bash
@@ -341,11 +363,13 @@ A recording of the user's own voice is written into its scene the same way.
   the end card). The loud and playful looks do it by themselves, the calm
   ones do not; write `"sparks": true` or `false` only when the user asks for
   more or less of it.
-- `music`: leave it out and the look's own track and tempo play. To change
-  it: `{ "track": "pulse" | "bounce" | "drive" | "air" | "space" | "none", "bpm": 120 }`.
+- `music`: a track of the music library unless the user gave one (step 2,
+  "Music"). The kit plays no music of its own: a film with no file plays the
+  sounds of its picture alone, which is right only when the user asked for
+  no music: `{ "track": "none" }`.
   The sounds of the picture (taps, whooshes, hits) are the look's own kit; for
   other sounds add `"kit": "soft" | "punch" | "tech" | "play" | "cinema"`.
-  A track of the user's, or one a tool made, is `{ "file": "<its path>" }`
+  A track of the library, of the user's, or one a tool made, is `{ "file": "<its path>" }`
   and nothing else: the film takes that track's tempo, starts where its music
   comes in, and `fit` lays the scenes on it: it moves a scene's length by a
   beat or two so that scenes begin where a part of the music begins (its
@@ -369,7 +393,7 @@ A recording of the user's own voice is written into its scene the same way.
   Leave it out for the scene's usual sounds, timed to its visible actions.
 - A `dial` slider can move between chosen musical beats:
   `"timing": { "slide": { "startBeat": 1, "endBeat": 3 } }`. It starts on
-  beat 1 after this scene begins and lands, with its chime, on beat 3.
+  beat 1 after this scene begins and lands on beat 3.
   Use `0 <= startBeat < endBeat`; the last beat must fit inside the scene
   at the chosen `pace`. Leave `timing` out for the usual motion.
 - In Glass scenes, use `speed` for the rate of the component's motion
@@ -407,7 +431,7 @@ A recording of the user's own voice is written into its scene the same way.
 
 ### Looks
 
-| `style` | What it looks like | Track, bpm |
+| `style` | What it looks like | Tempo, bpm |
 | --- | --- | --- |
 '''
 
@@ -461,7 +485,8 @@ Edit `film.json` and run the same one command again:
   `pace` for the same film faster or calmer.
 - **Frame**: `aspect`.
 - **Language**: write every text in the user's language.
-- **Music**: `music.track`, `music.file` for a track of their own, or `"none"` for the sounds of the picture alone;
+- **Music**: another track of the library (`harness music`, then `music.file` with the path `harness music get`
+  printed), `music.file` for a track of their own, or `"track": "none"` for the sounds of the picture alone;
   `music.kit` for other sounds on the picture.
 - **Voice-over**: a paragraph changed is recorded again and its scene's `voice` names the new take; a line
   taken out is a `voice` taken out (see "Voice-over").
@@ -541,7 +566,7 @@ def guide() -> str:
     own = [f"- {line}" for line in engine["own"]]
     lines = (HERE / "scene-library.txt").read_text(encoding="utf-8").split("\n")
     shapes = (HERE / "shapes.md").read_text(encoding="utf-8")
-    table = "\n".join(f"| `{look['id']}` | {look['hint']} | {look['track']}, {look['bpm']} |" for look in looks.values())
+    table = "\n".join(f"| `{look['id']}` | {look['hint']} | {look['bpm']} |" for look in looks.values())
     common = [line for line in lines if line.startswith(("COMMON FIELDS", "Usually OMIT", "PALETTE names", "TRANSITIONS:", "3D HALFTONE"))]
     beyond = [line for line in _section(lines, "BRIEFS BEYOND") if not line.startswith('- A cinematic, realistic or "footage" request')]
     parts = [
@@ -576,7 +601,31 @@ from the film's folder.
    ending; for a choreography the request spells out, follow it. A short
    film may need only three scenes, and each further scene must say or show
    something new.
-2. Build it:
+2. Give it music, unless the user gave a track or asked for none. The kit
+   plays no music of its own: the film takes a track of the music library
+   of the kit's repository (`music/` of hyper-motion; the files come from
+   its CDN). `<hyper-motion>` below is where that repository is cloned.
+   List the tracks for the film's use and the look's tempo (the Tempo
+   column of "Looks"):
+
+   ```sh
+   python3 <hyper-motion>/skills/music-sync/scripts/music.py tracks --use promo --bpm 122 --seconds 15
+   ```
+
+   `--use`: `promo` for a launch, an ad or an announcement, `hype` for
+   something loud and fast, `bed` for an explainer or under a voice,
+   `story` for something calm that tells a story; `--seconds` the film's
+   length (15 when nobody said). Pick the first track whose sound fits the
+   film and take it, from its drop (`--from build` when it has no drop)
+   and a second longer than the film:
+
+   ```sh
+   python3 <hyper-motion>/skills/music-sync/scripts/music.py take <id> --from drop --seconds 16
+   ```
+
+   Run it in the film's folder: it puts the track into `assets/` with its
+   map ready. Write the path it printed as `"music": { "file": "<that path>" }`.
+3. Build it:
 
    ```sh
    node lib/film.cjs fit && python3 lib/music.py
@@ -589,9 +638,9 @@ from the film's folder.
    The last line it prints is the film as built (each scene with its start,
    its length, its colours and its words): hold it against the request.
    `music.py` then writes the film's soundtrack, `assets/music.m4a`: the
-   look's track and a sound on every action of the picture, in step with it.
+   film's track and a sound on every action of the picture, in step with it.
    Run both again after every change to `film.json`.
-3. Render it with HyperFrames (the kit is tested with 0.9.19):
+4. Render it with HyperFrames (the kit is tested with 0.9.19):
 
    ```sh
    npx --yes hyperframes@0.9.19 render . -o film.mp4
@@ -617,8 +666,16 @@ STANDALONE_WORDS = (
     ("(the page picture of `screenshot_page`, or\nuploads)", "(a screenshot of the product, or other pictures of\nthe user's)"),
     ("Use `fit` to check the recipe and rebuild the audio\n  after an edit.", "Use `fit` to check the recipe after an edit."),
 )
-STANDALONE_MUSIC = '''- `music`: leave it out and the look's own track and tempo play. To change
-  it: `{ "track": "pulse" | "bounce" | "drive" | "air" | "space" | "none", "bpm": 120 }`.
+STANDALONE_MUSIC = '''- `music`: the track taken in step 2, `{ "file": "<its path>" }` and nothing
+  else: the film takes that track's tempo and `fit` lays the scenes on it,
+  moving a scene's length by a beat or two so that scenes begin where a part
+  of the music begins, where it stops and comes back, and on its key hits,
+  and says which. Write the beats each scene needs and leave the rest to it.
+  A track of the user's own is named the same way, mapped once before `fit`:
+  `python3 <hyper-motion>/skills/music-sync/scripts/music.py map <its path>`.
+  The kit plays no music of its own: a film with no file plays the sounds of
+  its picture alone, which is right only when the user asked for no music:
+  `{ "track": "none" }`. Never cut, measure or mix a track yourself.
   The sounds of the picture (taps, whooshes, hits) are the look's own kit; for
   other sounds add `"kit": "soft" | "punch" | "tech" | "play" | "cinema"`.
 '''
@@ -642,7 +699,7 @@ def standalone() -> str:
     for old, new in STANDALONE_WORDS:
         assert old in body, old
         body = body.replace(old, new)
-    music = _between(body, "- `music`: leave it out", "- `scenes`: as many")
+    music = _between(body, "- `music`: a track of the music library", "- `scenes`: as many")
     pictures = _between(body, "- Pictures (`image`, `images`)", "### Ready shapes")
     body = body.replace(music, STANDALONE_MUSIC).replace(pictures, STANDALONE_PICTURES + "\n")
     body = body.replace("`source/lib/", "`lib/")

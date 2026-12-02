@@ -14,6 +14,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const F = require('../source/lib/film.cjs');
 const base = JSON.parse(fs.readFileSync(path.join(HERE, '../source/film.json'), 'utf8'));
 delete base.seconds;
+base.music = {track: 'none', bpm: 128};  // these films are measured at a tempo of their own, on no track
 const usual = JSON.parse(fs.readFileSync(path.join(HERE, '../source/lib/beats.json'), 'utf8'));
 
 // Fifteen scenes, as a recipe names them, every one written five beats long.

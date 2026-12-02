@@ -47,7 +47,21 @@ with its fields, its limits and what it is for. `node lib/scene.cjs --list`
 prints the scene types by family, and `--list <type>` one of them with a
 recipe that works.
 
-`music.py` lays the look's track under the picture and a sound on every
+A film's music is a track of the music library of this kit's repository
+(`music/` of hyper-motion, 48 instrumental tracks with their maps, the files
+on our CDN), taken into the film's folder before it is built; the kit plays
+no music of its own. With the repository cloned at `<hyper-motion>`:
+
+```sh
+python3 <hyper-motion>/skills/music-sync/scripts/music.py tracks --use promo --bpm 122 --seconds 15
+python3 <hyper-motion>/skills/music-sync/scripts/music.py take <id> --from drop --seconds 16
+```
+
+and the path `take` prints is the film's `"music": {"file": "<path>"}`
+(GUIDE.md, step 2). The film takes the track's tempo and `fit` lays its
+scenes on the track's parts and hits.
+
+`music.py` lays that track under the picture and a sound on every
 action of it (a tick as a part lands, a whoosh into a scene, a hit on the end
 card), every time taken from the film itself; run it again after every
 change to `film.json`. It needs Python 3.10 or newer with `numpy`, `scipy`,

@@ -33,7 +33,7 @@ const args=process.argv.slice(2),option=name=>args.includes(name)?args[args.inde
 
 // The film that showed it: eleven scenes of the page's metal, an orb and a
 // glass scene whose modules are imported when they mount.
-export const METAL_FILM={aspect:'9:16',style:'metal',metalVariant:'silver',brand:{name:'Motion Fab',url:'motionfab.app',colors:['#cd005d','#1e1a33']},palette:'brand',music:{track:'drive'},
+export const METAL_FILM={aspect:'9:16',style:'metal',metalVariant:'silver',brand:{name:'Motion Fab',url:'motionfab.app',colors:['#cd005d','#1e1a33']},palette:'brand',music:{track:'none'},
   scenes:[
     {type:'letterflip',beats:3,text:'HELLO, OPUS 5.5.',in:'glide'},
     {type:'impact',beats:3,text:'I’M DEEPSEEK.',in:'glide'},

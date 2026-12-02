@@ -70,7 +70,7 @@ def test_glass_background_checks_resolve_uploaded_images_and_videos(tmp_path):
 def test_every_template_of_kinetic_is_a_valid_film():
     script = (
         "const {problems}=require(process.argv[1]);const T=require(process.argv[2]);"
-        "const bad=T.map(t=>[t.id,problems({aspect:t.aspect,style:t.style,brand:{name:'Nook'},music:{bpm:t.bpm,track:t.track},scenes:t.scenes})]).filter(x=>x[1].length);"
+        "const bad=T.map(t=>[t.id,problems({aspect:t.aspect,style:t.style,brand:{name:'Nook'},music:{bpm:t.bpm,track:'none'},scenes:t.scenes})]).filter(x=>x[1].length);"
         "process.stdout.write(JSON.stringify(bad))"
     )
     run = subprocess.run(
@@ -189,7 +189,9 @@ def test_every_ready_shape_of_the_guide_is_a_film_with_nothing_to_note():
             scene.pop("image", None)  # a path the agent fills in
         run = subprocess.run(["node", str(SOURCE / "lib" / "film.cjs"), "check", "-"], input=json.dumps(film), capture_output=True, text=True, timeout=30)
         result = json.loads(run.stdout)
-        assert result["errors"] == [] and result["notes"] == [], (film["style"], result)
+        # A shape names no music: the agent takes a track of the library for it, and the kit says so.
+        assert result["errors"] == [] and [note for note in result["notes"] if not note.startswith("The film has no music")] == [], (film["style"], result)
+        assert any("take a track of the music library" in note for note in result["notes"])
 
 
 def test_the_guide_of_a_film_that_stands_alone_is_what_its_builder_writes():
@@ -322,7 +324,7 @@ def test_a_film_gets_its_soundtrack_in_a_folder_with_the_kit_alone(tmp_path):
     usage = (SOURCE / "lib" / "USAGE.md").read_text(encoding="utf-8")
     assert "python3 lib/music.py" in usage
     recipe = json.loads(re.search(r"```json\n(\{ \"aspect\".*?)\n```", usage, flags=re.S).group(1))
-    recipe["style"], recipe["music"] = "poster", {"track": "air"}  # the kit `punch`: its hit and riser are not ours to hand out
+    recipe["style"], recipe["music"] = "poster", {"track": "none"}  # the kit `punch`: its hit and riser are not ours to hand out
     (film / "film.json").write_text(json.dumps(recipe), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in ("HARNESS_SOUNDS", "PYTHONPATH", "HARNESS_WORKSPACE")}
     env["SOUNDTRACK_CACHE"] = str(tmp_path / "cache")
@@ -332,10 +334,29 @@ def test_a_film_gets_its_soundtrack_in_a_folder_with_the_kit_alone(tmp_path):
     assert run.returncode == 0, run.stderr[-1200:]
     plan = json.loads(subprocess.run(["node", "lib/film.cjs", "plan"], cwd=film, capture_output=True, text=True, check=True).stdout)
     made = json.loads((film / "assets" / "music.json").read_text(encoding="utf-8"))
-    assert made["film"] == plan["mark"] and (film / "assets" / "music.m4a").stat().st_size > 50_000
+    assert made["film"] == plan["mark"] and (film / "assets" / "music.m4a").stat().st_size > 20_000
     assert list((tmp_path / "cache").rglob("*.*")), "the open sounds were fetched"
     fit = subprocess.run(["node", "lib/film.cjs", "fit"], cwd=film, capture_output=True, text=True, timeout=120)
     assert fit.returncode == 0 and "music.m4a" not in fit.stdout  # the file is there: nothing to say
+    # The film's music is a track of the music library, taken as the guide says: the kit plays none of its own.
+    guide = (SOURCE / "lib" / "GUIDE.md").read_text(encoding="utf-8")
+    assert "skills/music-sync/scripts/music.py take <id> --from drop" in guide and "pulse" not in guide
+    take = subprocess.run([sys.executable, str(ROOT / "skills" / "music-sync" / "scripts" / "music.py"), "take", "bass-house-promo", "--from", "drop", "--seconds", "20", "--cache", str(tmp_path / "tracks")],
+                          cwd=film, capture_output=True, text=True, env=env, timeout=300)
+    if take.returncode and "fetch" in (take.stderr + take.stdout):
+        pytest.skip("the CDN is not reachable")
+    assert take.returncode == 0, take.stderr[-800:]
+    track = take.stdout.split(":", 1)[0]
+    onTrack = {k: v for k, v in recipe.items() if k != "seconds"}  # the length is the scenes' own at the track's tempo
+    (film / "film.json").write_text(json.dumps({**onTrack, "music": {"file": track}}), encoding="utf-8")
+    run = subprocess.run([sys.executable, "lib/music.py"], cwd=film, capture_output=True, text=True, env=env, timeout=300)
+    assert run.returncode == 0 and re.search(r"-1[34]\.\d+ LUFS", run.stdout + run.stderr), run.stderr[-800:] + run.stdout  # music is mixed to -14
+    plan = json.loads(subprocess.run(["node", "lib/film.cjs", "plan"], cwd=film, capture_output=True, text=True, check=True).stdout)
+    assert plan["track"] == "file" and plan["bpm"] == 128
+    # A track of the kit's own is no more: its old name is refused with the way to take one.
+    (film / "film.json").write_text(json.dumps({**recipe, "music": {"track": "pulse"}}), encoding="utf-8")
+    old = subprocess.run(["node", "lib/film.cjs"], cwd=film, capture_output=True, text=True, timeout=60)
+    assert old.returncode != 0 and "take a track of the music library" in old.stdout + old.stderr
     # A film that fails its check says why, in the kit's words, instead of a traceback.
     (film / "film.json").write_text(json.dumps({**recipe, "style": "no-such-look"}), encoding="utf-8")
     bad = subprocess.run([sys.executable, "lib/music.py"], cwd=film, capture_output=True, text=True, env=env, timeout=120)
@@ -631,7 +652,7 @@ def test_a_length_asked_for_is_shared_out_by_the_kit_and_a_film_too_far_from_it_
 def test_a_panels_change_sets_only_what_a_panel_offers():
     # `film.cjs change` is run by the worker for a panel, with no agent (template.json "changes"):
     # the change comes from a client, so every key and value is one of the kit's own or refused.
-    film = {"aspect": "9:16", "style": "explainer", "seconds": 8, "brand": {"name": "Water"}, "music": {"track": "air"},
+    film = {"aspect": "9:16", "style": "explainer", "seconds": 8, "brand": {"name": "Water"}, "music": {"track": "none"},
             "scenes": [{"type": "typewriter", "beats": 5, "text": "Why drink more water?"}, {"type": "steps", "beats": 6, "steps": ["Carries oxygen", "Cools you down"]}, {"type": "endcard", "beats": 5, "cta": "One glass now"}]}
     changes = {
         "look": {"style": "neon"}, "all": {"style": "collage", "sparks": True, "kit": "play", "aspect": "1:1"}, "pace": {"pace": "chill"},

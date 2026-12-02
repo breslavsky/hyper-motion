@@ -26,7 +26,7 @@ HyperFrames studio.
 {
   "aspect": "9:16",
   "style": "poster",
-  "music": {"bpm": 128},
+  "music": {"file": "assets/bass-house-promo-from-drop-16.5s.m4a"},
   "scenes": [
     {"type": "slam", "beats": 4, "lines": ["AN AI", "MOTION DESIGNER"]}
   ]
@@ -37,6 +37,9 @@ HyperFrames studio.
 - A scene has a `type`, a length in `beats` (at the film's tempo) and the
   fields of its type: its words, numbers, pictures.
 - `brand` gives a film its own name, font and colours.
+- `music.file` is the film's track: one of the music library ("Sound"
+  below) or your own. The film takes its tempo, and `fit` lays the scenes
+  on its parts and hits.
 
 What a film may hold, scene by scene, with every limit:
 
@@ -67,10 +70,23 @@ film names are paths inside that folder.
 
 ## Sound
 
-`lib/music.py` writes a film's soundtrack from the film itself: the track of
-its look at the film's tempo, and a sound on every action of the picture, at
-the times the kit's own plan gives. It is written with `lib/soundtrack.py`, a
-mixer on a beat grid (synthesized drums and effects, library sounds placed by
+`lib/music.py` writes a film's soundtrack from the film itself: the film's
+track (`music.file`) from the beat the film starts on, and a sound on every
+action of the picture, at the times the kit's own plan gives. The kit plays
+no music of its own: a film takes a track of the music library, `music/` of
+this repository (48 instrumental tracks, each with its map measured; the
+files come from our CDN), or a track of yours:
+
+```bash
+python3 ../skills/music-sync/scripts/music.py tracks --use promo --bpm 128 --seconds 15
+(cd source && python3 ../../skills/music-sync/scripts/music.py take <id> --from drop --seconds 16)
+```
+
+`take` puts the track into the film's `assets/` with its map ready and prints
+the path to write as `"music": {"file": ...}`; a track of your own is mapped
+once with `music.py map <file>`. A film with no file plays the sounds of its
+picture alone (`"music": {"track": "none"}` says it is meant to). It is written with `lib/soundtrack.py`, a
+mixer on a beat grid (synthesized effects, library sounds placed by
 their sync point, buses, ducking, loudness), which needs Python 3.10 or newer
 with `numpy`, `scipy`, `soundfile` and `pyloudnorm`
 (`requirements-dev.txt` pins them) and `ffmpeg`.

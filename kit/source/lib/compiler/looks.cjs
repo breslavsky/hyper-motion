@@ -60,7 +60,6 @@ module.exports = {
     "deco": {
       "grain": 0.11
     },
-    "track": "pulse",
     "bpm": 122
   },
   "poster": {
@@ -121,7 +120,6 @@ module.exports = {
       "misreg": true,
       "ticks": true
     },
-    "track": "drive",
     "bpm": 128
   },
   "keynote": {
@@ -180,7 +178,6 @@ module.exports = {
       "grain": 0.06,
       "glow": true
     },
-    "track": "air",
     "bpm": 110
   },
   "blueprint": {
@@ -238,7 +235,6 @@ module.exports = {
       "grain": 0.07,
       "grid": true
     },
-    "track": "air",
     "bpm": 112
   },
   "loud": {
@@ -296,7 +292,6 @@ module.exports = {
       "grain": 0.16,
       "sunburst": true
     },
-    "track": "bounce",
     "bpm": 104
   },
   "mono": {
@@ -351,7 +346,6 @@ module.exports = {
     "deco": {
       "grain": 0
     },
-    "track": "air",
     "bpm": 120
   },
   "halftone": {
@@ -410,7 +404,6 @@ module.exports = {
       "grain": 0.1,
       "halftone": true
     },
-    "track": "bounce",
     "bpm": 118
   },
   "terminal": {
@@ -468,7 +461,6 @@ module.exports = {
       "grain": 0.08,
       "scanlines": true
     },
-    "track": "drive",
     "bpm": 126
   },
   "glass": {
@@ -526,7 +518,6 @@ module.exports = {
       "grain": 0.05,
       "mesh": true
     },
-    "track": "air",
     "bpm": 108
   },
   "minimal": {
@@ -583,7 +574,6 @@ module.exports = {
     "deco": {
       "grain": 0
     },
-    "track": "air",
     "bpm": 116
   },
   "riso": {
@@ -642,7 +632,6 @@ module.exports = {
       "misreg": true,
       "halftone": true
     },
-    "track": "bounce",
     "bpm": 112
   },
   "swiss": {
@@ -699,7 +688,6 @@ module.exports = {
     "deco": {
       "grain": 0.04
     },
-    "track": "pulse",
     "bpm": 120
   },
   "studio": {
@@ -758,7 +746,6 @@ module.exports = {
       "spotlight": true,
       "glow": true
     },
-    "track": "air",
     "bpm": 104
   },
   "daylight": {
@@ -815,7 +802,6 @@ module.exports = {
       "grain": 0,
       "aurora": true
     },
-    "track": "air",
     "bpm": 108
   },
   "onetake": {
@@ -869,7 +855,6 @@ module.exports = {
     "deco": {
       "grain": 0.06
     },
-    "track": "pulse",
     "bpm": 118
   },
   "collage": {
@@ -925,7 +910,6 @@ module.exports = {
       "grain": 0.12,
       "halftone": true
     },
-    "track": "drive",
     "bpm": 124
   },
   "sketch": {
@@ -979,7 +963,6 @@ module.exports = {
       "grain": 0.04,
       "sketch": true
     },
-    "track": "air",
     "bpm": 112
   },
   "neon": {
@@ -1043,7 +1026,6 @@ module.exports = {
       "vignette": 0.55,
       "grade": "saturate(1.15) contrast(1.05)"
     },
-    "track": "drive",
     "bpm": 124
   },
   "cinema": {
@@ -1106,7 +1088,6 @@ module.exports = {
       "vignette": 0.75,
       "grade": "contrast(1.08) saturate(0.9) sepia(0.12)"
     },
-    "track": "air",
     "bpm": 96
   },
   "explainer": {
@@ -1162,7 +1143,6 @@ module.exports = {
       "grain": 0.03,
       "axes": true
     },
-    "track": "air",
     "bpm": 108
   },
   "chrome": {
@@ -1224,7 +1204,6 @@ module.exports = {
       "vignette": 0.6,
       "grade": "contrast(1.1)"
     },
-    "track": "drive",
     "bpm": 126
   },
   "play": {
@@ -1283,7 +1262,6 @@ module.exports = {
       "shapes": true,
       "particles": "confetti"
     },
-    "track": "bounce",
     "bpm": 116
   },
   "haze": {
@@ -1345,7 +1323,6 @@ module.exports = {
       "bloom": 0.45,
       "grade": "saturate(1.08) brightness(1.02)"
     },
-    "track": "air",
     "bpm": 100
   },
   "glitch": {
@@ -1407,7 +1384,6 @@ module.exports = {
       "vignette": 0.4,
       "grade": "contrast(1.12)"
     },
-    "track": "drive",
     "bpm": 130
   },
   "soft": {
@@ -1469,7 +1445,6 @@ module.exports = {
     "post": {
       "grade": "saturate(1.05)"
     },
-    "track": "air",
     "bpm": 104
   },
   "sting": {
@@ -1527,7 +1502,6 @@ module.exports = {
       "grain": 0,
       "sheen": true
     },
-    "track": "drive",
     "bpm": 120
   },
   "toy": {
@@ -1590,7 +1564,6 @@ module.exports = {
     "post": {
       "grade": "saturate(1.1)"
     },
-    "track": "pulse",
     "bpm": 120
   },
   "scifi": {
@@ -1656,7 +1629,6 @@ module.exports = {
       "vignette": 0.85,
       "grade": "contrast(1.1) saturate(0.88)"
     },
-    "track": "space",
     "bpm": 88
   }
 };

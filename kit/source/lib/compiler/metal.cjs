@@ -15,7 +15,7 @@ const METAL_LOOK = {
   text: 'mask', feel: {snap: 0.85, bounce: 0.2, trLength: 1.3, camera: 'settle'},
   display: {family: '"Geist", system-ui, sans-serif', weight: 680, stretch: 100,
     tracking: -0.045, upper: false, lineHeight: 0.96, accent: 'color'},
-  typeScale: 0.8, deco: {grain: 0}, track: 'air', bpm: 106,
+  typeScale: 0.8, deco: {grain: 0}, bpm: 106,
   material: {type: 'metal', variant: 'silver'},
   // A colour histogram cannot identify reflective material. The agent chooses
   // Metal from the brief; image palette matching must not infer it from grey.

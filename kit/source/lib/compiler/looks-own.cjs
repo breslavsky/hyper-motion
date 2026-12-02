@@ -58,7 +58,6 @@ module.exports = {
       "mesh": true,
       "glow": true
     },
-    "track": "air",
     "bpm": 106
   },
   "frost": {
@@ -115,7 +114,6 @@ module.exports = {
       "grain": 0,
       "aurora": true
     },
-    "track": "air",
     "bpm": 108
   },
   "ocean": {
@@ -171,7 +169,6 @@ module.exports = {
       "grain": 0.05,
       "mesh": true
     },
-    "track": "air",
     "bpm": 108
   },
   "sunset": {
@@ -233,7 +230,6 @@ module.exports = {
       "aurora": true,
       "particles": "bokeh"
     },
-    "track": "air",
     "bpm": 102
   },
   "forest": {
@@ -288,7 +284,6 @@ module.exports = {
     "deco": {
       "grain": 0.1
     },
-    "track": "air",
     "bpm": 104
   },
   "sand": {
@@ -343,7 +338,6 @@ module.exports = {
     "deco": {
       "grain": 0.12
     },
-    "track": "air",
     "bpm": 110
   },
   "mint": {
@@ -400,7 +394,6 @@ module.exports = {
       "grain": 0.03,
       "mesh": true
     },
-    "track": "bounce",
     "bpm": 112
   },
   "grape": {
@@ -462,7 +455,6 @@ module.exports = {
       "glow": true,
       "particles": "stars"
     },
-    "track": "drive",
     "bpm": 124
   },
   "ember": {
@@ -523,7 +515,6 @@ module.exports = {
       "particles": "sparks",
       "glow": true
     },
-    "track": "drive",
     "bpm": 126
   },
   "ice": {
@@ -581,7 +572,6 @@ module.exports = {
       "aurora": true,
       "crosshair": true
     },
-    "track": "air",
     "bpm": 110
   },
   "candy": {
@@ -639,7 +629,6 @@ module.exports = {
       "shapes": true,
       "particles": "confetti"
     },
-    "track": "bounce",
     "bpm": 116
   },
   "noir": {
@@ -699,7 +688,6 @@ module.exports = {
     "deco": {
       "grain": 0.14
     },
-    "track": "pulse",
     "bpm": 120
   },
   "royal": {
@@ -759,7 +747,6 @@ module.exports = {
       "spotlight": true,
       "glow": true
     },
-    "track": "air",
     "bpm": 98
   },
   "lava": {
@@ -822,7 +809,6 @@ module.exports = {
       "mesh": true,
       "glow": true
     },
-    "track": "drive",
     "bpm": 124
   },
   "clay": {
@@ -878,7 +864,6 @@ module.exports = {
     "deco": {
       "grain": 0.13
     },
-    "track": "bounce",
     "bpm": 112
   }
 };
