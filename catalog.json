@@ -773,7 +773,7 @@
         "components/catalog.mjs": "fa4ef91f38ec4d859ee0f9e3c8ae5f77ac353f1eba4920618008dbb4f7b917ae",
         "components/context.mjs": "84788f08adc1afed42a01526af9c5f99fd552c4ff5ad520f328d7ac9ab111a4c",
         "components/crumple.mjs": "a891f4856adb6fdcef8b104c1ad9c33fce5940e05d18093df6b35c73e3f2bd5b",
-        "components/decor.mjs": "283da0853a152d9d428f3875ab629e674c6389b4b38da40f86402f7728cdb0a7",
+        "components/decor.mjs": "199da8c8a38768becc9b5109b5135a48c03b087166f0ee5ca6e328bbff0273f1",
         "components/design-system.mjs": "211efa28c19991679ab8786366e227c0c4ce1008f32d36295e6110e816ad3cd2",
         "components/device-ground.mjs": "ece2daa21a7c094e609cb3385c275baa5a484a4f7e347af82dd92d97e4c50355",
         "components/dock-icons.mjs": "bbf2f4b17e67c26b9606516c9a50696af3a9b649a481a59bf4aee7546d01ae94",

@@ -62,18 +62,43 @@ const { clamp, expoOut, hash, lum, alpha } = maths;
 				draws.push((l) => set(sb, { transform: `rotate(${(l * 9 + ps.index * 17).toFixed(3)}deg)` }));
 			}
 			if (deco.mesh) {
-				// Mesh-gradient light: four big soft blobs in the style's colours, orbiting slowly.
-				const cols = [plan.palette.electric, plan.palette.coral, plan.palette.lilac, plan.palette.lime];
-				const blobs = cols.map((c, i) => {
+				// Mesh-gradient light, the way a studio lights a dark set: a few wide fields of light held
+				// at the edges of the frame (a cool key high on one side, a fill on the other, a small warm
+				// one low), each fading out over a long eased ramp so no circle or rim is ever seen, a soft
+				// sheen from above on paper and corners that fall away. On a dark ground the fields add up as light
+				// does (screen), so where two meet the colour stays clean instead of turning grey. They
+				// drift a little on the film's own clock, the same for every scene: a cut keeps the light
+				// where it was.
+				const M = Math.max(W, H);
+				const lit = lum(bgHex);
+				// A coloured dark ground (the look's electric) takes the light more softly than ink does.
+				const k = dark ? clamp(1 - lit * 3, 0.45, 1) : 1;
+				const pal = plan.palette;
+				const fields = [
+					// colour, centre (share of W, H), size (share of M), peak alpha on dark / light, phase
+					[pal.electric, 0.2, 0.06, 1.45, 1.05, 0.95, 0.3, 0.4],
+					[pal.lilac, 0.92, 0.36, 1.0, 0.9, 0.62, 0.32, 2.1],
+					[pal.coral ?? pal.peach, 0.62, 1.04, 1.0, 0.62, 0.58, 0.22, 4.3],
+				];
+				const ramp = (c, a) => `radial-gradient(closest-side, ${alpha(c, a)} 0%, ${alpha(c, a * 0.74)} 20%, ${alpha(c, a * 0.42)} 44%, ${alpha(c, a * 0.15)} 70%, ${alpha(c, 0)} 100%)`;
+				const lights = fields.map(([c, fx, fy, sw, sh, ad, al, ph]) => {
 					const b = el("div", "deco", root);
-					const r = (0.7 + hash(i * 1.7 + ps.index) * 0.4) * Math.max(W, H);
-					set(b, { inset: "auto", width: px(r), height: px(r), borderRadius: "50%", background: `radial-gradient(circle, ${alpha(c, dark ? 0.55 : 0.42)} 0%, ${alpha(c, 0)} 62%)` });
-					return { b, r, a: hash(i * 5.1 + ps.index * 1.3) * Math.PI * 2, rad: (0.18 + hash(i * 9.2) * 0.2) * W };
+					const w = sw * M, h = sh * M;
+					set(b, { inset: "auto", left: px(fx * W - w / 2), top: px(fy * H - h / 2), width: px(w), height: px(h), background: ramp(c, dark ? ad * k : al), mixBlendMode: dark ? "screen" : "normal", willChange: "transform" });
+					return { b, ph };
 				});
+				// Paper takes a soft white light from above; on a dark ground a white haze would only grey it.
+				if (!dark) set(el("div", "deco", root), { background: "radial-gradient(ellipse 70% 50% at 50% -6%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%)" });
+				const fall = el("div", "deco", root);
+				const corner = dark ? "rgba(0,0,0,0.55)" : alpha(pal.ink, 0.07);
+				set(fall, { background: `radial-gradient(ellipse 85% 80% at 50% 45%, rgba(0,0,0,0) 55%, ${corner} 100%)` });
 				draws.push((l) => {
-					for (const [i, k] of blobs.entries()) {
-						const a = k.a + l * (0.35 + i * 0.08) * (i % 2 ? -1 : 1);
-						set(k.b, { left: px(W / 2 + Math.cos(a) * k.rad - k.r / 2), top: px(H / 2 + Math.sin(a) * k.rad * 0.7 - k.r / 2) });
+					const t = ps.start + l;
+					for (const { b, ph } of lights) {
+						const x = Math.sin(t * 0.19 + ph) * 0.05 * W;
+						const y = Math.cos(t * 0.16 + ph * 1.3) * 0.05 * H;
+						const s = 1 + 0.04 * Math.sin(t * 0.13 + ph * 0.7);
+						set(b, { transform: `translate(${px(x)}, ${px(y)}) scale(${s.toFixed(4)})` });
 					}
 				});
 			}
