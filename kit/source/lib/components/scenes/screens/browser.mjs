@@ -14,10 +14,7 @@ export const factory = ({ p, cam, fg, accent, palette, K }) => {
 	D.surface(win,"card",{layout:"frame",purpose:"window"});
 	const bar = el("div", "", win);
 	set(bar, { height: px(barH), background: "#efedea", display: "flex", alignItems: "center", gap: px(toolbar.space(2)), padding: `0 ${px(toolbar.space(3))}` });
-	for (const c of ["#ff5f57", "#febc2e", "#28c840"]) {
-		const d = el("div", "", bar);
-		set(d, { width: px(18 * S), height: px(18 * S), borderRadius: "50%", background: c, flex: "none" });
-	}
+	toolbar.windowControls(bar);
 	const url = el("div", "", bar);
 	set(url, { flex: "1", minWidth: "0", marginLeft: px(toolbar.space(2)), height: px(control.height), background: "#ffffff", display: "flex", alignItems: "center", color: "#222" });
 	toolbar.surface(url,"field",{density:"compact"});

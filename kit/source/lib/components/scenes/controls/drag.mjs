@@ -41,10 +41,7 @@ export const factory = ({ p, cam, fg, accent, palette, bg, K }) => {
 	set(head, { position: "absolute", left: px(pad), right: px(pad), top: px(pad), minHeight: px(54 * S), display: "flex", alignItems: "center", gap: px(D.space(1)) });
 	D.surfaceContent(panel, head);
 	D.surfaceGap(head, 1);
-	for (const c of ["#ff5f57", "#febc2e", "#28c840"]) {
-		const dd = el("div", "", head);
-		set(dd, { width: px(14 * S), height: px(14 * S), borderRadius: "50%", background: c });
-	}
+	D.windowControls(head);
 	const ttl = el("div", "bold", head, label);
 	ttl.dataset.dragTitle = "";
 	set(ttl, { marginLeft: px(D.space(2)) });

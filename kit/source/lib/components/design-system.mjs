@@ -10,6 +10,8 @@ export const RADIX_TOKENS = freeze({
   letterSpacing:['0.0025em','0em','0em','-0.0025em','-0.005em','-0.00625em','-0.0075em','-0.01em','-0.025em'],
   space:[4,8,12,16,24,32,40,48,64],radius:[3,4,6,8,12,16],
 });
+// A desktop window's close, minimise and zoom buttons.
+export const WINDOW_CONTROLS = Object.freeze(['#ff5f57', '#febc2e', '#28c840']);
 export const ROLE_STEPS = freeze({
   // Video display roles share the Radix ladder. Hero type uses one explicit
   // octave for a word-led shot; it never changes interface/control sizes.
@@ -132,8 +134,25 @@ export function createDesignSystem(K,{surfaceScale=1}={}) {
     // space-2 gap, radius-2. Vertical space follows its 20px line box.
     return {role:'button',height:32*unit,paddingX:12*unit,paddingY:6*unit,gap:8*unit,radius:4*unit};
   }
+  // The close, minimise and zoom buttons of a desktop window's title bar, as
+  // large as the bar they stand in calls for: a button two fifths as tall as a
+  // toolbar's control unless the bar names its own `size`, two thirds of a
+  // button between two (a real window's proportions), each with the faint rim
+  // the real ones have. Fixed pixel sizes left them specks on a video's bar.
+  function windowControls(parent,{size}={}) {
+    const d=size??control('button').height*.4;
+    if(!(Number.isFinite(d)&&d>0))throw new Error('Invalid window control size');
+    const row=K.el('div','',parent);
+    row.dataset.windowControls='';
+    Object.assign(row.style,{display:'flex',alignItems:'center',gap:px(d*.66),flex:'none'});
+    for(const colour of WINDOW_CONTROLS){
+      const dot=K.el('div','',row);
+      Object.assign(dot.style,{width:px(d),height:px(d),borderRadius:'50%',background:colour,flex:'none',boxShadow:`inset 0 0 0 ${px(Math.max(.5,d*.05))} rgba(0,0,0,.14)`});
+    }
+    return row;
+  }
   const space=step=>token(RADIX_TOKENS.space,step);
-  return Object.freeze({unit,type,apply,truncateLine,truncateCanvasLine,fit,text,control,fitSize,fitGroup,
+  return Object.freeze({unit,type,apply,truncateLine,truncateCanvasLine,fit,text,control,windowControls,fitSize,fitGroup,
     ...createSurfaceSystem(K,{unit,space}),
     fitLine:(node,w,h,role,options={})=>fitSize(node,w,h,role,{...options,wrap:'nowrap'}),
     steps:role=>roleOf(role).steps.map(step=>type(role,step)),

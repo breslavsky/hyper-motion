@@ -20,10 +20,7 @@ export const factory = ({ p, cam, fg, palette, K }) => {
 		local.surface(c,"card",{density:"compact",layout:"frame",purpose:"window"});
 		const bar = el("div", "", c);
 		set(bar, { height: px(h * 0.12), background: "#eceae6", display: "flex", alignItems: "center", gap: px(local.space(1)), padding: `0 ${px(local.space(2))}` });
-		for (const d of ["#ff5f57", "#febc2e", "#28c840"]) {
-			const dd = el("div", "", bar);
-			set(dd, { width: px(8 * S), height: px(8 * S), borderRadius: "50%", background: d });
-		}
+		local.windowControls(bar, { size: h * 0.12 * 0.4 });
 		const img = imgs.length ? imgs[i % imgs.length] : null;
 		if (img) {
 			const im = el("img", "fill", c);

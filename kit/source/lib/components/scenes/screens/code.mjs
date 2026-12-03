@@ -33,10 +33,7 @@ export const factory = ({ p, cam, accent, K }) => {
 	win.dataset.codePages = '';
 	const bar = el("div", "", win);
 	set(bar, { minHeight: px(D.control("button").height), background: theme.bar, display: "flex", alignItems: "center", gap: px(D.space(2)), padding: `${px(D.space(2))} ${px(D.space(3))}` });
-	for (const c of ["#ff5f57", "#febc2e", "#28c840"]) {
-		const d = el("div", "", bar);
-		set(d, { width: px(18 * S), height: px(18 * S), borderRadius: "50%", background: c, flex: "none" });
-	}
+	D.windowControls(bar);
 	const title = el("div", "", bar, s.title ?? "");
 	set(title, { marginLeft: px(D.space(2)), color: "#b8bdc9", flex: "1", minWidth: "0", overflowWrap: "anywhere" });
 	D.apply(title,"code");
