@@ -1,7 +1,7 @@
 // Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
 import {createTyping} from '../../typing.mjs';
 // Without a screenshot or a target the scene is the prompt scene.
-import {create as promptScene} from '../controls/prompt.mjs';
+import {create as promptScene} from '../../prompt-box.mjs';
 export function create(K) {
 const { maths, dom, moves, ui } = K.helpers;
 const D=K.design;

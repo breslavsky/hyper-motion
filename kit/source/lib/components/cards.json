@@ -51,15 +51,6 @@
       "a reveal of scale from one item to many"
     ]
   },
-  "prompt": {
-    "shows": "A chat box in the middle of the frame: a request is typed into it letter by letter and a cursor clicks send.",
-    "for": [
-      "an opening where somebody asks an AI product for something",
-      "a prompt being typed",
-      "a chat input",
-      "the request that starts the story"
-    ]
-  },
   "ui-macro": {
     "shows": "An extreme close-up of one region of a screenshot where text is typed and a giant cursor clicks.",
     "for": [
@@ -83,15 +74,6 @@
       "a metric",
       "a result in one figure",
       "how many users, sales or percent"
-    ]
-  },
-  "toggle": {
-    "shows": "A giant switch, checkbox or slider is clicked by a cursor and turns on.",
-    "for": [
-      "a feature turned on",
-      "a setting switched",
-      "one tap to enable something",
-      "a toggle switch"
     ]
   },
   "logo3d": {
@@ -259,15 +241,6 @@
       "a snippet"
     ]
   },
-  "chat": {
-    "shows": "A chat thread: bubbles pop in one after another with typing dots between them.",
-    "for": [
-      "a conversation in messages",
-      "a dialogue with a product or a person",
-      "a tiny story told in a chat",
-      "a messenger thread"
-    ]
-  },
   "notify": {
     "shows": "Notifications stack one over another on a dark lock screen.",
     "for": [
@@ -277,15 +250,6 @@
       "a product that notifies"
     ]
   },
-  "dock": {
-    "shows": "A macOS dock of app icons: a cursor sweeps along it magnifying them, clicks one and the camera dives into it.",
-    "for": [
-      "too many tools",
-      "choosing one app among many",
-      "a desktop with apps",
-      "opening an application"
-    ]
-  },
   "chaos": {
     "shows": "Browser windows pile up one over another around a phrase.",
     "for": [
@@ -293,23 +257,6 @@
       "too many tabs and windows",
       "a mess of tools",
       "being overwhelmed"
-    ]
-  },
-  "laptop": {
-    "shows": "A laptop with a screenshot on its screen; the camera dives into the screen.",
-    "for": [
-      "a web product on a laptop",
-      "a screenshot shown on a device",
-      "a move from a device into the product"
-    ]
-  },
-  "browser": {
-    "shows": "A browser window: the address types into its bar and the page loads.",
-    "for": [
-      "a website being opened",
-      "a URL typed",
-      "a web page in a browser window",
-      "go to the site"
     ]
   },
   "callouts": {
@@ -560,15 +507,6 @@
       "a big idea",
       "a belief or a mission",
       "a calm statement between fast scenes"
-    ]
-  },
-  "checklist": {
-    "shows": "A to-do list types in and a cursor ticks every item off.",
-    "for": [
-      "a list of tasks done",
-      "the busywork a product removes",
-      "a checklist",
-      "how it works as ticked steps"
     ]
   },
   "tiles": {

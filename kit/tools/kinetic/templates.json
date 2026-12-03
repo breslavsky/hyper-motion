@@ -32,12 +32,6 @@
     "beats": 3
    },
    {
-    "type": "browser",
-    "url": "{url}",
-    "image": "shot1",
-    "beats": 4
-   },
-   {
     "type": "callouts",
     "image": "shot1",
     "title": "Everything in one place",
@@ -47,12 +41,6 @@
      "Ships on time"
     ],
     "beats": 5
-   },
-   {
-    "type": "toggle",
-    "label": "Autopilot",
-    "kind": "switch",
-    "beats": 3
    },
    {
     "type": "compare",
@@ -189,13 +177,6 @@
     "in": "iris"
    },
    {
-    "type": "laptop",
-    "image": "shot1",
-    "caption": "Faster than anything before it",
-    "beats": 6,
-    "in": "flood"
-   },
-   {
     "type": "highlight",
     "text": "Built around *you*",
     "beats": 4,
@@ -253,12 +234,6 @@
     "type": "ui-float",
     "image": "shot1",
     "caption": "Meet {name}",
-    "beats": 5
-   },
-   {
-    "type": "laptop",
-    "image": "shot1",
-    "caption": "Made for your Mac",
     "beats": 5
    },
    {
@@ -368,11 +343,6 @@
   },
   "scenes": [
    {
-    "type": "prompt",
-    "text": "Make a launch film for {name}",
-    "beats": 5
-   },
-   {
     "type": "morph",
     "states": [
      "button",
@@ -469,17 +439,6 @@
   },
   "scenes": [
    {
-    "type": "prompt",
-    "text": "Show me what {name} can do",
-    "beats": 5
-   },
-   {
-    "type": "browser",
-    "url": "{url}",
-    "image": "shot1",
-    "beats": 4
-   },
-   {
     "type": "ui-macro",
     "image": "shot1",
     "typeText": "New project",
@@ -496,12 +455,6 @@
      "Undo anything"
     ],
     "beats": 5
-   },
-   {
-    "type": "toggle",
-    "label": "Share with team",
-    "kind": "switch",
-    "beats": 3
    },
    {
     "type": "notify",
@@ -578,12 +531,6 @@
     ],
     "stamp": "VERIFIED",
     "beats": 5
-   },
-   {
-    "type": "toggle",
-    "label": "Check on signup",
-    "kind": "switch",
-    "beats": 3
    },
    {
     "type": "chart",
@@ -698,20 +645,6 @@
     "beats": 4
    },
    {
-    "type": "chat",
-    "messages": [
-     {
-      "me": true,
-      "text": "why did signups jump on Tuesday?"
-     },
-     {
-      "me": false,
-      "text": "A post about your free plan went viral. 62% came from it."
-     }
-    ],
-    "beats": 6
-   },
-   {
     "type": "chart",
     "kind": "bar",
     "values": [
@@ -786,12 +719,6 @@
     "typeText": "Only finance can see this",
     "click": true,
     "beats": 5
-   },
-   {
-    "type": "toggle",
-    "label": "Restrict this column",
-    "kind": "checkbox",
-    "beats": 3
    },
    {
     "type": "callouts",
@@ -1026,11 +953,6 @@
     "type": "title",
     "text": "How *{name}* works",
     "beats": 3
-   },
-   {
-    "type": "prompt",
-    "text": "Fix the failing login test",
-    "beats": 4
    },
    {
     "type": "steps",
@@ -1689,12 +1611,6 @@
     "beats": 6
    },
    {
-    "type": "browser",
-    "url": "{url}/submit",
-    "image": "shot1",
-    "beats": 4
-   },
-   {
     "type": "ticket",
     "title": "LISTING #77",
     "rows": [
@@ -1856,37 +1772,6 @@
     "type": "typewriter",
     "text": "11:58 pm. The demo is at 9.",
     "beats": 4
-   },
-   {
-    "type": "chat",
-    "messages": [
-     {
-      "me": false,
-      "text": "is the deck ready?"
-     },
-     {
-      "me": true,
-      "text": "almost"
-     },
-     {
-      "me": false,
-      "text": "…the video too?"
-     }
-    ],
-    "beats": 5
-   },
-   {
-    "type": "dock",
-    "apps": [
-     "🎬",
-     "🎨",
-     "📝",
-     "📁",
-     "★"
-    ],
-    "open": 4,
-    "caption": "Open one app",
-    "beats": 5
    },
    {
     "type": "notify",
@@ -2206,12 +2091,6 @@
     "beats": 4
    },
    {
-    "type": "toggle",
-    "label": "AI voiceover",
-    "kind": "switch",
-    "beats": 3
-   },
-   {
     "type": "endcard",
     "cta": "{url}",
     "tagline": "Demos that sell",
@@ -2238,25 +2117,6 @@
    {
     "type": "caption",
     "text": "Your AI forgets [everything].",
-    "beats": 3
-   },
-   {
-    "type": "dock",
-    "apps": [
-     "📧",
-     "📅",
-     "📁",
-     "💬",
-     "📝"
-    ],
-    "open": 1,
-    "caption": "Your tools",
-    "beats": 4
-   },
-   {
-    "type": "toggle",
-    "label": "Connected",
-    "kind": "switch",
     "beats": 3
    },
    {

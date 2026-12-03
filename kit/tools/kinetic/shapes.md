@@ -28,9 +28,9 @@ out, a switch, a slammed line, the end card.
 ```json
 { "aspect": "16:9", "style": "mono", "brand": { "name": "Nook", "url": "nook.app" }, "scenes": [
   { "type": "pullback", "beats": 7, "text": "Show me what Nook can do" },
-  { "type": "browser", "beats": 4, "url": "nook.app", "image": "<the picture's path>" },
+  { "type": "browser-open", "beats": 8, "launch": false, "url": "nook.app", "image": "<the picture's path>" },
   { "type": "callouts", "beats": 5, "image": "<the picture's path>", "title": "Everything in one place", "notes": ["Classes", "Waitlist", "Payments"] },
-  { "type": "toggle", "beats": 3, "label": "Waitlist on", "kind": "switch" },
+  { "type": "glass-controls", "beats": 4, "title": "Waitlist", "toggles": ["Reminders", "Auto-fill"] },
   { "type": "slam", "beats": 4, "lines": ["EVERY CLASS", "FULL"] },
   { "type": "endcard", "beats": 5, "cta": "nook.app", "tagline": "Explore Nook" }
 ] }
@@ -63,14 +63,14 @@ quiet lines, the name last.
 ] }
 ```
 
-**A vertical ad** (stories, reels): the hook, the tools it replaces, a
-switch, before and after, the end card.
+**A vertical ad** (stories, reels): the hook, the app opened from the
+dock, a switch, before and after, the end card.
 
 ```json
 { "aspect": "9:16", "style": "loud", "brand": { "name": "Nook", "url": "nook.app" }, "scenes": [
   { "type": "caption", "beats": 3, "text": "Your classes are [half empty]." },
-  { "type": "dock", "beats": 4, "apps": ["💬", "📅", "📝", "💳", "📧"], "open": 1, "caption": "Five tools for one class" },
-  { "type": "toggle", "beats": 3, "label": "Nook on", "kind": "switch" },
+  { "type": "dock-launch", "beats": 4 },
+  { "type": "glass-controls", "beats": 4, "title": "Nook", "toggles": ["Reminders", "Waitlist"] },
   { "type": "compare", "beats": 4, "before": "Copy, paste, remind", "after": "It fills itself" },
   { "type": "endcard", "beats": 4, "cta": "nook.app", "tagline": "Fill your classes" }
 ] }
@@ -103,7 +103,7 @@ reason each), never longer ones.
   { "type": "orb", "beats": 6, "lines": ["Your body is mostly water.", "It runs on it."] },
   { "type": "steps", "beats": 6, "title": "What it does", "steps": ["Carries oxygen", "Cools you down", "Clears the head"] },
   { "type": "rundown", "beats": 5, "items": ["At your desk", "With a meal", "After a walk"], "punch": "Keep water nearby" },
-  { "type": "checklist", "beats": 6, "title": "Make it easy", "items": ["A glass on waking", "A bottle on the desk", "A glass with every meal"] },
+  { "type": "glass-checklist", "beats": 7, "title": "Make it easy", "items": ["A glass on waking", "A bottle on the desk", "A glass with every meal"] },
   { "type": "gather", "beats": 5, "word": "WATER" },
   { "type": "endcard", "beats": 5, "cta": "One glass now", "tagline": "Then one more" }
 ] }

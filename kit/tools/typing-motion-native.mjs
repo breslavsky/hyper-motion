@@ -10,7 +10,6 @@ export const fixtures = [
   {type:'trail', beats:6, text:'AVATAR travels around the room'},
   {type:'palette', beats:6, query:'Worldwide work AVATAR AV', results:['Worldwide work AVATAR AV','Another workflow']},
   {type:'bubbles', beats:6, questions:['What happens?','Where next?','Ready now?'], answer:'Worldwide workflow management AVATAR'},
-  {type:'checklist', beats:6, title:'Worldwide workflow management', items:['AVATAR office typography','Review the entire workflow','Ship the finished project']},
   {type:'retype', beats:8, from:'AVATAR office', to:['iiiiiiiiiiiiiiii','WWWWWWWW']},
   {type:'pullback', beats:6, text:'Ask @Nook to arrange the AVATAR office launch across every channel', chips:['Project files','Calendar']},
 ];
@@ -25,10 +24,6 @@ export function schedules(scene,duration) {
       return[group('palette-query','[data-design-role="body"] > span:first-child',scene.query,keys(scene.query,.35,scene.query.length/cps))];
     }
     case'bubbles':return[group('bubbles-answer','[data-design-role="caption"] > span:first-child',scene.answer,keys(scene.answer,duration*.58+.2,.7))];
-    case'checklist':return[
-      group('checklist-title','[data-design-role="sceneTitle"]',scene.title,keys(scene.title,-.08,.45)),
-      ...scene.items.map((text,i)=>group(`checklist-item-${i}`,`[data-design-role="caption"] > span:first-child`,text,keys(text,.02+i*.09,.018*text.length+.1),i)),
-    ];
     case'retype':{
       const seq=[scene.from,...scene.to],out=[];let at=.08;
       const room=Math.max(.6,duration*.96-at-seq[0].length*.06),per=room/scene.to.length;
@@ -55,7 +50,7 @@ function measure({target,count,canary=false}) {
   let host=root.querySelector(`[data-typing-id="${target.id}"]`);
   if(!host){
     const nodes=[...root.querySelectorAll(target.selector)];
-    host=nodes[target.id.startsWith('checklist-item-')?target.variant:0];
+    host=nodes[0];
   }
   if(!host)throw new Error(`Missing typing target ${target.id}`);
   if(canary){
@@ -141,7 +136,7 @@ export async function captureComparison({baselineSource,baselineReport,source=SO
   const browserBefore=await createNativeBrowser({source:baselineSource}),browserAfter=await createNativeBrowser({source});
   const pages=[await browserBefore.newPage(),await browserAfter.newPage()],comparisons=[];
   fs.mkdirSync(out,{recursive:true});
-  try{for(const aspect of ['9:16','1:1','16:9'])for(const type of ['bubbles','checklist']){
+  try{for(const aspect of ['9:16','1:1','16:9'])for(const type of ['bubbles']){
     const row=before.results.find(r=>r.id===`${type}-${aspect.replace(':','x')}`);
     const target=[...row.targets].sort((a,b)=>b.maximumDrift-a.maximumDrift)[0];
     const drift=[...target.drifts].sort((a,b)=>Math.max(...['x','y','w','h'].map(k=>Math.abs(b.after[k]-b.before[k])))-Math.max(...['x','y','w','h'].map(k=>Math.abs(a.after[k]-a.before[k]))))[0];

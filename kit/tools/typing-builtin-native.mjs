@@ -17,7 +17,6 @@ const prompt='Первые слова остаются на месте, пока
 const field=(id,selector,text,index=0)=>({id,selector,text,index});
 export const fixtures=[
   {id:'title',scene:{type:'title',text:'Главная мысль',sub:'Первые слова стоят на своих местах',beats:4},fields:s=>[field('title.sub','.center > [data-design-role="label"]',s.sub)]},
-  {id:'prompt',scene:{type:'prompt',text:prompt,placeholder:'Введите запрос',beats:5},fields:s=>[field('prompt.text','.chat-text > span:first-child',s.text)]},
   {id:'macro-fallback',scene:{type:'ui-macro',typeText:prompt,beats:5},fields:s=>[field('prompt.text','.chat-text > span:first-child',s.typeText)]},
   {id:'macro-target',scene:{type:'ui-macro',typeText:'Запрос готовится к отправке',target:{x:.08,y:.4,w:.84,h:.13},beats:5},fields:s=>[{...field('ui-macro.typeText','[data-typing-id="ui-macro.typeText"]',s.typeText),scrolling:true}]},
   {id:'macro-max',scene:{...maximumScene('ui-macro'),target:{x:.3,y:.42,w:.4,h:.09}},fields:s=>[{...field('ui-macro.typeText','[data-typing-id="ui-macro.typeText"]',s.typeText),scrolling:true,requireScroll:true}]},

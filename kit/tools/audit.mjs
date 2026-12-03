@@ -70,7 +70,7 @@ export const SMALLEST = 0.022;
 /** Scenes whose words are meant to cross the frame's edge: a ticker, a wall of words. */
 const BLEED = new Set(["marquee", "wall", "fullbleed"]);
 /** Scenes whose camera follows what is typed or travels along a line: the frame crops the rest on purpose. */
-const FOLLOWS = new Set(["prompt", "ui-macro", "pullback", "journey"]);
+const FOLLOWS = new Set(["ui-macro", "pullback", "journey"]);
 
 const args = process.argv.slice(2);
 const SCALE = args.includes("--scale");

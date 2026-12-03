@@ -4,7 +4,6 @@
   { "type": "bubbles", "beats": 7, "questions": ["Who is free on Friday?", "Is the class full?", "Did they pay?"], "answer": "Nook already knows" },
   { "type": "retype", "beats": 6, "label": "Hourly rate", "from": "$160", "to": ["$500"] },
   { "type": "orbit", "beats": 5, "text": "Every small cafe has a story" },
-  { "type": "checklist", "beats": 6, "title": "Before the class", "items": ["Post the class", "Fill the waitlist", "Take the payment"] },
   { "type": "tiles", "beats": 4, "text": "SHIP IT" },
   { "type": "mosaic", "beats": 5, "text": "Everything", "notes": ["Classes", "Waitlist"] },
   { "type": "photo", "beats": 5, "text": "Your studio, *full* every morning" },

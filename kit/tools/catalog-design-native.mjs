@@ -87,7 +87,7 @@ export function measureEllipsisViewport(root,host){
 // These mechanisms deliberately pan/crop their world. They still undergo role,
 // token, runtime, content-presence and exact-seek checks. The boundary exception
 // does not exempt collisions between distinct labels or hide missing roles.
-const CROPPED_WORLD=new Set(['marquee','wall','fullbleed','prompt','ui-macro','pullback','journey']);
+const CROPPED_WORLD=new Set(['marquee','wall','fullbleed','ui-macro','pullback','journey']);
 function captureRasterPaint(){
   window.__designRasterPaint=[];
   window.__designSurfacePaint=[];

@@ -148,7 +148,10 @@ Do not upgrade the vendor as a routine test repair.
 used by `kinetic/plans.test.js`; its raw drawing files are used by
 `kinetic/frames.mjs`. `kinetic/templates.json` and `kinetic/samples.json` also
 supply regression films. Do not replace these files with current native output
-or delete them as unused runtime code.
+or delete them as unused runtime code. The kit's `kinetic/templates.json` has none of the
+scenes of the seven types the kit dropped for better ones (browser, chat, dock,
+laptop, checklist, prompt, toggle); the copy beside `plans.test.js` keeps them,
+since Kinetic's compiler is held to it.
 
 The upstream extraction utility now requires a new output directory:
 

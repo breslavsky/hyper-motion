@@ -1,5 +1,7 @@
-// Independent component support. Adapted with preserved source mathematics; see SOURCE.json.
-import {createTyping} from '../../typing.mjs';
+// The prompt box ui-macro plays when it has no screenshot: a field the brand's name is typed into and
+// sent. Kinetic's scene `prompt` once; no scene of the kit any more (glass-send-prompt is), only ui-macro's.
+// Adapted with preserved source mathematics; see SOURCE.json.
+import {createTyping} from './typing.mjs';
 export function create(K) {
 const { maths, dom, moves, ui } = K.helpers;
 const D=K.design;

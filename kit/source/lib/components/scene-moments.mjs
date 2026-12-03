@@ -33,6 +33,7 @@ function marks(scene, len, beat) {
 		case "countdown": return spread(scene.from + 1, 0.02, len * 0.8);
 		case "callouts": return landings(scene.notes.length, len, beat, 1, 0.8);
 		// The first message and the first card arrive half a beat in: the frame is theirs from the start.
+		// Kinetic's chat is no scene of the kit any more: the plan keeps its moments, held to Kinetic's compiler.
 		case "chat": return landings(scene.messages.length, len, beat, 0.5, 0.8);
 		case "notify": return landings(scene.items.length, len, beat, 0.5, 0.7);
 		case "timeline": return landings(scene.items.length, len, beat, 1, 0.85);
@@ -40,7 +41,8 @@ function marks(scene, len, beat) {
 	}
 }
 
-/** When the cursor of a scene presses (`p.clickAt`). */
+/** When the cursor of a scene presses (`p.clickAt`). Kinetic's prompt and toggle are no scenes of the kit any
+ * more: the plan keeps their presses, held to Kinetic's compiler (its plans all open with a prompt). */
 function clickAt(scene, len) {
 	if ((scene.type === "ui-macro" && scene.click !== false) || scene.type === "prompt") return Math.min(len - 0.25, Math.max(0.5, len * 0.74));
 	if (scene.type === "toggle") return Math.max(0.45, len * 0.42);

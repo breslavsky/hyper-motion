@@ -16,9 +16,6 @@
   "pricing": {
    "features[]": 21
   },
-  "chat": {
-   "messages[].text": 63
-  },
   "timeline": {
    "items[]": 9
   },

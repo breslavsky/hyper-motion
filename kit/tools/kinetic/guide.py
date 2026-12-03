@@ -18,8 +18,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parents[1]
 # Scenes of Kinetic's library that are not in the engine here (extract.py leaves their fields out).
-# `cards3d` and `field` were in it and were taken out of the kit.
-LEFT_OUT = ("freestyle", "clip", "props3d", "cards3d", "field")
+# `cards3d` and `field` were in it and were taken out of the kit; seven were Kinetic's and are gone for
+# scenes of the kit that do it better: browser-open, chat-thread, dock-launch, laptop3d, glass-checklist,
+# glass-send-prompt, glass-controls.
+LEFT_OUT = ("freestyle", "clip", "props3d", "cards3d", "field", "browser", "chat", "dock", "laptop", "checklist", "prompt", "toggle")
 
 def font_library() -> str:
     """The font library's families as the guide names them: each with what it is for."""
@@ -138,7 +140,7 @@ duration with repeated end cards, restated slogans or invented claims.
      (the answer of `screenshot_page` names that path). It says whether the
      page is that brand's. `ok: true`: write its `use` into the film, take
      words from its `words`, and its `picture` is the page's picture for one
-     scene that shows the product (`browser`, `laptop`). `ok: false`: put
+     scene that shows the product (`browser-open`, `laptop3d`). `ok: false`: put
      nothing of that page into the film, do not try a second address, and
      go on as below. Only for a brand whose name the user wrote; a film
      about an idea, a person or an event has no site to take.
@@ -338,8 +340,8 @@ A recording of the user's own voice is written into its scene the same way.
   Every move speeds up and slows down again. A frame depends on `t` alone:
   no chance, clock, timer, import, loading, page, or variable kept between
   calls (refused). Only words and figures the user gave.
-- `app`: the product's own screen, for the scenes that draw one (`laptop`,
-  `browser`, `phones`, `ui-float`, `callouts` and the like, when there is
+- `app`: the product's own screen, for the scenes that draw one (`laptop3d`,
+  `browser-open`, `phones`, `ui-float`, `callouts` and the like, when there is
   no screenshot): `{ "nav": ["Classes", "Waitlist"], "title": "This week",
   "stats": [["Booked", "92%"]], "rows": [["Yoga, Tue 18:30", "12 of 12
   booked"]], "status": ["Full", "Open"], "cta": "New class" }`, every part
@@ -511,6 +513,10 @@ def _ours(line: str) -> str:
     # The header is the name and running dots: the kit writes no "working" of its own.
     line = line.replace('"<name> working..." with a spinner', "the product's name with a spinner and running dots")
     line = line.replace("only when the DIRECTION asks for it", "rarely: one scene that should stand apart")
+    # Kinetic's lines that name a scene the kit no longer has, with the scene that does it now.
+    line = line.replace("(prompt, title or slam)", "(title, slam or a scene marked as opening a film)")
+    line = line.replace("in scenes (chat, sentence,", "in scenes (chat-thread, sentence,")
+    line = line.replace("steps, timeline, checklist, code,", "steps, timeline, glass-checklist, code,")
     return line.replace("Use every screenshot you are given at least once.", "Use every picture the user uploaded at least once.")
 
 

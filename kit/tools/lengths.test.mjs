@@ -19,7 +19,7 @@ const usual = JSON.parse(fs.readFileSync(path.join(HERE, '../source/lib/beats.js
 
 // Fifteen scenes, as a recipe names them, every one written five beats long.
 const TYPES = [['typewriter', {text: 'It starts with a line.'}], ['wall', {words: ['One', 'Two', 'Three', 'Four']}], ['typewriter', {text: 'Then another.'}],
-  ['dock', {apps: ['📊', '🎬', '✏️', '🔊']}], ['gather', {word: 'IDEAS'}], ['typewriter', {text: 'And a third.'}], ['impact', {text: 'SHIPPED'}],
+  ['stack', {words: ['FULLER', 'CALMER', 'NOOK']}], ['gather', {word: 'IDEAS'}], ['typewriter', {text: 'And a third.'}], ['impact', {text: 'SHIPPED'}],
   ['roll', {lead: 'Scenes for', words: ['launches', 'reels', 'demos']}], ['typewriter', {text: 'Almost there.'}], ['gather', {word: 'Nook'}],
   ['typewriter', {text: 'One more.'}], ['wall', {words: ['Five', 'Six', 'Seven', 'Eight']}], ['typewriter', {text: 'The last line.'}],
   ['roll', {lead: 'Made for', words: ['teams', 'studios']}], ['endcard', {cta: 'nook.app'}]];

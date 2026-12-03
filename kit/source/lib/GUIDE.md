@@ -212,8 +212,8 @@ duration with repeated end cards, restated slogans or invented claims.
   Every move speeds up and slows down again. A frame depends on `t` alone:
   no chance, clock, timer, import, loading, page, or variable kept between
   calls (refused). Only words and figures the user gave.
-- `app`: the product's own screen, for the scenes that draw one (`laptop`,
-  `browser`, `phones`, `ui-float`, `callouts` and the like, when there is
+- `app`: the product's own screen, for the scenes that draw one (`laptop3d`,
+  `browser-open`, `phones`, `ui-float`, `callouts` and the like, when there is
   no screenshot): `{ "nav": ["Classes", "Waitlist"], "title": "This week",
   "stats": [["Booked", "92%"]], "rows": [["Yoga, Tue 18:30", "12 of 12
   booked"]], "status": ["Full", "Open"], "cta": "New class" }`, every part
@@ -323,9 +323,9 @@ out, a switch, a slammed line, the end card.
 ```json
 { "aspect": "16:9", "style": "mono", "brand": { "name": "Nook", "url": "nook.app" }, "scenes": [
   { "type": "pullback", "beats": 7, "text": "Show me what Nook can do" },
-  { "type": "browser", "beats": 4, "url": "nook.app", "image": "<the picture's path>" },
+  { "type": "browser-open", "beats": 8, "launch": false, "url": "nook.app", "image": "<the picture's path>" },
   { "type": "callouts", "beats": 5, "image": "<the picture's path>", "title": "Everything in one place", "notes": ["Classes", "Waitlist", "Payments"] },
-  { "type": "toggle", "beats": 3, "label": "Waitlist on", "kind": "switch" },
+  { "type": "glass-controls", "beats": 4, "title": "Waitlist", "toggles": ["Reminders", "Auto-fill"] },
   { "type": "slam", "beats": 4, "lines": ["EVERY CLASS", "FULL"] },
   { "type": "endcard", "beats": 5, "cta": "nook.app", "tagline": "Explore Nook" }
 ] }
@@ -358,14 +358,14 @@ quiet lines, the name last.
 ] }
 ```
 
-**A vertical ad** (stories, reels): the hook, the tools it replaces, a
-switch, before and after, the end card.
+**A vertical ad** (stories, reels): the hook, the app opened from the
+dock, a switch, before and after, the end card.
 
 ```json
 { "aspect": "9:16", "style": "loud", "brand": { "name": "Nook", "url": "nook.app" }, "scenes": [
   { "type": "caption", "beats": 3, "text": "Your classes are [half empty]." },
-  { "type": "dock", "beats": 4, "apps": ["💬", "📅", "📝", "💳", "📧"], "open": 1, "caption": "Five tools for one class" },
-  { "type": "toggle", "beats": 3, "label": "Nook on", "kind": "switch" },
+  { "type": "dock-launch", "beats": 4 },
+  { "type": "glass-controls", "beats": 4, "title": "Nook", "toggles": ["Reminders", "Waitlist"] },
   { "type": "compare", "beats": 4, "before": "Copy, paste, remind", "after": "It fills itself" },
   { "type": "endcard", "beats": 4, "cta": "nook.app", "tagline": "Fill your classes" }
 ] }
@@ -398,7 +398,7 @@ reason each), never longer ones.
   { "type": "orb", "beats": 6, "lines": ["Your body is mostly water.", "It runs on it."] },
   { "type": "steps", "beats": 6, "title": "What it does", "steps": ["Carries oxygen", "Cools you down", "Clears the head"] },
   { "type": "rundown", "beats": 5, "items": ["At your desk", "With a meal", "After a walk"], "punch": "Keep water nearby" },
-  { "type": "checklist", "beats": 6, "title": "Make it easy", "items": ["A glass on waking", "A bottle on the desk", "A glass with every meal"] },
+  { "type": "glass-checklist", "beats": 7, "title": "Make it easy", "items": ["A glass on waking", "A bottle on the desk", "A glass with every meal"] },
   { "type": "gather", "beats": 5, "word": "WATER" },
   { "type": "endcard", "beats": 5, "cta": "One glass now", "tagline": "Then one more" }
 ] }
@@ -533,7 +533,6 @@ them (`compare`: `beforeLabel`, `afterLabel`; `drag`: `label`, `button`;
 - letterflip {text}: a short headline reveals letter by letter, each turning 450 degrees in perspective and flashing the accent on its back before landing flat. The brand font is preserved; joined scripts turn as whole words. A punchy opener or feature name. 3-4 beats.
 - beatwords {words[3-6]}: one word a beat, each alone and filling the frame, the ground flipping on every cut and each word with another entrance ("NO", "MORE", "EMPTY", "CLASSES"). A hook or a slogan said one word at a time. One beat a word: 3-6 beats.
 - glass-island {title, body?, icon?, camera?, exit?, place?, size?, background?}: an optical glass capsule opens into a dimensional card; its editable title follows the surface. camera = orbit (default: gentle push and arc) or static. exit = hold (default) or collapse (fold to a capsule and leave the frame). Optional icon uses a monochrome SVG: check, info, alert, close, plus, star, heart, bell, sparkles, or arrow-right. Existing emoji input remains supported. Glass, Dark Glass and Metal share the same layout and camera. place = where the panel stands in the frame: top-left | top | top-right | left | middle | right | bottom-left | bottom | bottom-right (default middle). size = normal (default) or small. Optional speed (0.25–4×) and action positions in local beats from 0. timing supports open, opened, collapse, exit. 3-4 beats.
-- prompt {text, placeholder?}: a chat box typing the request, cursor clicks send. Great opener. 4-6 beats.
 - title {text, sub?}: giant display words, per-letter spring. sub = tiny mono label above ("INTRODUCING"). 2-3 beats. text <= 4 words.
 - fullbleed {text, variant?}: ONE word filling the frame on a flat colour. variant "repeat" = rows of outline type. 1-2 beats. text <= 10 chars, often CAPS.
 - slam {lines[1-4], crumbs?[]}: poster stack, each line (<= 3 words) slams in on its own beat; the last line echoes. crumbs = tiny mono fragments (<= 18 chars) that decode around it. 1 beat per line + 1.
@@ -542,11 +541,8 @@ them (`compare`: `beforeLabel`, `afterLabel`; `drag`: `label`, `button`;
 - sentence {text}: a big sentence (<= 8 words) landing word by word, every other word in a colour. 3-4 beats.
 - append {base, words[1-6]}: a fixed word, the next one cycling on the beat ("Zero" + alignment / momentum / busywork). 1 beat per word + 1.
 - countdown {from, label?}: 3, 2, 1 then the label (LIVE, NOW). 1 beat per number + 1.
-- chat {messages[{me, text} x1-6]}: a chat thread, bubbles popping in with typing dots. A tiny story in 2-4 messages. 5-6 beats.
 - notify {items[{app, title, body?} x1-5]}: notifications stacking on a dark lock screen. 4 beats.
-- dock {apps[3-9], open?, caption?}: a macOS dock (emoji icons), cursor sweeps and magnifies them, clicks one and dives in. "Too many tools". 4-5 beats.
 - chaos {text}: browser windows piling up around a phrase ("Twelve tabs later..."). The problem, before the product. 3-4 beats.
-- browser {url, image?}: a browser window, the URL types in, the page loads. 4 beats.
 - compare {before, after, beforeLabel?, afterLabel?}: a before/after wipe dragged by the cursor ("Two weeks in After Effects" -> "Forty seconds"). 4-5 beats.
 - inline {text, images?[], items?[]}: a sentence with [ ] where pictures open between the words and stack up ("Inspiration [ ] everywhere?"); with screenshots it ends by zooming into the last one until it fills the frame. items = up to 6 short words or emoji shown on the cards when there are no screenshots. 4-6 beats.
 - bubbles {questions[3-8], answer?}: chat-input pills with the questions people keep asking float in depth over soft light, then fly away as the answer is typed in the middle. The problem, told as questions. 6-9 beats.
@@ -582,7 +578,6 @@ them (`compare`: `beforeLabel`, `afterLabel`; `drag`: `label`, `button`;
 - ui-macro {image?, target?, typeText?, click?}: extreme crop on a screenshot region with typing + giant cursor click. target = {x,y,w,h} as 0-1 fractions of the image. 4-5 beats.
 - ui-float {image?, caption?}: screenshot as a floating tilted card over its own blurred copy, caption above. 3-4 beats.
 - counter {value, prefix?, suffix?, label}: a number counting up. ONLY with a real number the user gave. 3 beats.
-- toggle {label, kind?}: a giant switch/checkbox/slider flipping on, cursor clicks it. kind: switch|checkbox|slider. 3 beats.
 - logo3d {text?}: the logo as a spinning cube landing flat, name beside it. 3-4 beats.
 - endcard {cta, tagline?}: logo + name assembling + a CTA pill (the URL). Always last. 4-6 beats.
 - morph {states[2-10], label?, text?}: ONE UI shape morphing through states, one per beat, a cursor clicking each change. states from: button, loader, check, toggle, slider, player, tabs, search, toast. label = the button's word, text = the toast/search text. beats = number of states (or 2x for calmer).
@@ -596,9 +591,7 @@ them (`compare`: `beforeLabel`, `afterLabel`; `drag`: `label`, `button`;
 - pricing {name, price, period?, features[1-5], cta?}: a pricing card springs up, features tick in, the cursor clicks the button. Only a real price. 4-5 beats.
 - globe {label?}: a dotted globe turning with arcs between points. "Used everywhere", "works offline anywhere". 4 beats.
 - code {title?, lines[1-14]}: a code editor typing real-looking code (<= 70 chars per line). For developer tools or APIs. 5-6 beats.
-- laptop {image?, caption?}: a laptop with the screenshot; the camera dives into the screen. 4-5 beats.
 - callouts {image?, title?, notes[1-4]}: a screenshot with labelled callout pills popping out of it. 4-5 beats.
-- checklist {title?, items[2-5]}: a to-do list types in and the cursor ticks every item. "How it works", or the busywork it removes. 5-7 beats.
 - mosaic {text, images?[], notes?[]}: the frame splits into panels of screenshots and product screens with crosshairs, one big italic word over it all. "Everything in one place". 4-6 beats.
 - photo {text, image?}: a full-bleed screenshot or photo slowly pushing in, captions word by word in the lower third; *word* goes bold italic. Only with an image. 4-7 beats.
 - shuffle {from, to}: a sentence breaks apart and its words fly in arcs to form the next one; shared words travel, others blur away or arrive ("Your launch video takes weeks" -> "Your launch takes one prompt"). Before/after in one move. 5-6 beats.
@@ -634,7 +627,7 @@ TRANSITIONS: cut, whip (fast sideways blur), circle (reveal from centre), zoom (
 ### Rhythm
 
 - Hit the target length at the given bpm. Fast: most scenes 2-4 beats; something new every 1-2 seconds.
-- Open with a hook in the first second (prompt, title or slam). End with endcard (logo3d before it is optional).
+- Open with a hook in the first second (title, slam or a scene marked as opening a film). End with endcard (logo3d before it is optional).
 - Alternate type-led scenes with UI scenes. Use every picture the user uploaded at least once.
 - Give the film ONE or TWO signature moments, the scenes the library lists first, placed where the story turns. Never more than three: the big ones need simple scenes around them to land.
 - Never the same scene type twice in a row, and no type more than twice in a film (fullbleed punches excepted).
@@ -653,7 +646,7 @@ TRANSITIONS: cut, whip (fast sideways blur), circle (reveal from centre), zoom (
 
 ### Films that are not a product launch
 
-- A story, cartoon or video for kids: tell a small tale in scenes (chat, sentence, typewriter, tiles, countdown), bright and bouncy, short happy lines, a character named in the copy.
-- An educational or explainer video, even a long one: one idea per scene, in order (title as the question, steps, timeline, checklist, code, chart only with real numbers, sentence, highlight), with a recap near the end. Long films have more scenes, each at its usual length.
+- A story, cartoon or video for kids: tell a small tale in scenes (chat-thread, sentence, typewriter, tiles, countdown), bright and bouncy, short happy lines, a character named in the copy.
+- An educational or explainer video, even a long one: one idea per scene, in order (title as the question, steps, timeline, glass-checklist, code, chart only with real numbers, sentence, highlight), with a recap near the end. Long films have more scenes, each at its usual length.
 - A manifesto or "typography only" request: type scenes only (slam, sentence, append, fullbleed, marquee, tiles, assemble).
 - A requested length is a hard target: match it with the number of scenes.

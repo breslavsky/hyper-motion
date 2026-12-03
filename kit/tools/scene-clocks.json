@@ -23,11 +23,6 @@
   "clock": "none",
   "moments": 0
  },
- "prompt": {
-  "clock": "beats",
-  "moments": 1,
-  "onBeats": 1
- },
  "ui-macro": {
   "clock": "beats",
   "moments": 1,
@@ -40,11 +35,6 @@
  "counter": {
   "clock": "none",
   "moments": 0
- },
- "toggle": {
-  "clock": "beats",
-  "moments": 1,
-  "onBeats": 1
  },
  "logo3d": {
   "clock": "none",
@@ -129,29 +119,12 @@
   "clock": "none",
   "moments": 0
  },
- "chat": {
-  "clock": "beats",
-  "moments": 2,
-  "onBeats": 2
- },
  "notify": {
   "clock": "beats",
   "moments": 1,
   "onBeats": 1
  },
- "dock": {
-  "clock": "none",
-  "moments": 0
- },
  "chaos": {
-  "clock": "none",
-  "moments": 0
- },
- "laptop": {
-  "clock": "none",
-  "moments": 0
- },
- "browser": {
   "clock": "none",
   "moments": 0
  },
@@ -303,12 +276,6 @@
  "orbit": {
   "clock": "none",
   "moments": 0
- },
- "checklist": {
-  "clock": "beats",
-  "moments": 4,
-  "onBeats": 3,
-  "led": 1
  },
  "tiles": {
   "clock": "beats",

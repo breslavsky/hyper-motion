@@ -23,10 +23,6 @@ export const catalog={
     "family": "pictures",
     "renderMode": "dom"
   },
-  "prompt": {
-    "family": "controls",
-    "renderMode": "dom"
-  },
   "ui-macro": {
     "family": "screens",
     "renderMode": "dom"
@@ -37,10 +33,6 @@ export const catalog={
   },
   "counter": {
     "family": "data",
-    "renderMode": "dom"
-  },
-  "toggle": {
-    "family": "controls",
     "renderMode": "dom"
   },
   "logo3d": {
@@ -120,27 +112,11 @@ export const catalog={
     "family": "screens",
     "renderMode": "dom"
   },
-  "chat": {
-    "family": "screens",
-    "renderMode": "dom"
-  },
   "notify": {
     "family": "screens",
     "renderMode": "dom"
   },
-  "dock": {
-    "family": "screens",
-    "renderMode": "dom"
-  },
   "chaos": {
-    "family": "screens",
-    "renderMode": "dom"
-  },
-  "laptop": {
-    "family": "screens",
-    "renderMode": "dom"
-  },
-  "browser": {
     "family": "screens",
     "renderMode": "dom"
   },
@@ -258,10 +234,6 @@ export const catalog={
   },
   "orbit": {
     "family": "sentences",
-    "renderMode": "dom"
-  },
-  "checklist": {
-    "family": "controls",
     "renderMode": "dom"
   },
   "tiles": {

@@ -14,8 +14,6 @@ export const fixtures=[
     'const title = "Идея 🚀: понятный длинный ролик";',
     'const count = 42;', '// Preserve words that are already on screen', 'return title;']}},
   {id:'code-max',scene:maximumScene('code')},
-  {id:'browser-unicode',scene:{type:'browser',url:'пример.рф/🚀',beats:4}},
-  {id:'browser-scroll',scene:{type:'browser',url:'www.'+'w'.repeat(31)+'.app',beats:5}},
   {id:'ask-short',scene:{type:'glass-ask',text:'Собери понятный ролик',reply:'Готово. Детали на своих местах.',beats:6}},
   {id:'ask-wrap',scene:maximumScene('glass-ask')},
   {id:'ask-unicode',scene:{type:'glass-ask',text:'Идея 🚀 становится понятным роликом ✨',beats:6}},
@@ -27,17 +25,15 @@ function countAt(scene,duration,time){
     const total=scene.lines.reduce((n,s)=>n+s.length,0),end=duration*.82;
     return Math.min(total,Math.floor(clamp((time-.25)/Math.max(.3,end-.25))*total+hash(Math.floor(time*12))*.5));
   }
-  if(scene.type==='browser')return Math.round(clamp((time-.15)/Math.max(.2,duration*.42-.15))*scene.url.length);
   const t=metadata['glass-ask'].times(scene,duration);
   return Math.round(clamp((time-t.type)/(t.typed-t.type))*[...scene.text].length);
 }
 function keyTimes(scene,duration){
-  const total=scene.type==='code'?scene.lines.reduce((n,s)=>n+s.length,0):scene.type==='browser'?scene.url.length:[...scene.text].length;
+  const total=scene.type==='code'?scene.lines.reduce((n,s)=>n+s.length,0):[...scene.text].length;
   const times=new Set([0,duration*.96]);
   for(let n=0;n<=total;n++){
     let t;
     if(scene.type==='code')t=.25+Math.max(.3,duration*.82-.25)*(n+.25)/total;
-    else if(scene.type==='browser')t=.15+Math.max(.2,duration*.42-.15)*n/total;
     else {const at=metadata['glass-ask'].times(scene,duration);t=at.type+(at.typed-at.type)*n/total;}
     if(t<duration)times.add(+t.toFixed(9));
   }
@@ -53,7 +49,6 @@ export function readLayout(type){
   const instance=window.__pkScenes.s1,root=instance.root;
   const rich=Boolean(root.querySelector('[data-typing-host]'));
   const entries=type==='code'?[...root.querySelectorAll('[data-code-line]')].map(row=>({id:`code-line-${row.dataset.codeLine}`,host:row.children[1],anchor:row.children[1]})):
-    type==='browser'?[{id:'browser-url',host:root.querySelector('[data-typing-id="browser-url"]')??root.querySelector('[data-design-role="controlLabel"]').children[1]}]:
     [{id:'ask-prompt',host:root.querySelector('[data-typing-id="ask-prompt"]')??root.querySelector('[data-design-role="body"]')}];
   const visible=node=>{let alpha=1;for(let p=node;p&&p!==root;p=p.parentElement){const s=getComputedStyle(p);if(s.visibility==='hidden'||s.display==='none')return 0;alpha*=Number(s.opacity);}return alpha;};
   const color=node=>{const v=getComputedStyle(node).color.match(/[\d.]+/g)?.map(Number)??[0,0,0];return [...v.slice(0,3),v[3]??1];};
@@ -84,7 +79,7 @@ export function readLayout(type){
       else if(active&&type==='glass-ask')visit(host.children[0],1);
       else if(active)visit(host,1);
       const painted=glyphs.filter(g=>g.paint>0);
-      let caret=host.querySelector('[data-typing-caret]')??(type==='glass-ask'?host.children[1]:type==='browser'?host.nextElementSibling:null);
+      let caret=host.querySelector('[data-typing-caret]')??(type==='glass-ask'?host.children[1]:null);
       if(type==='code')caret=root.querySelector('[data-code-pages] .caret');
       let insertion=null;
       if(lastVisible){
@@ -150,7 +145,7 @@ export async function run({out,source=SOURCE,caseIds,aspects=formats,brandFonts=
         await page.shoot(ps.start+time/ps.speed);const layout=await page.evaluate(readLayout,scene.type),count=countAt(scene,ps.ldur,time);
         let remaining=count;
         for(const [i,host]of layout.hosts.entries()){
-          const full=scene.type==='code'?scene.lines[i]:scene.type==='browser'?scene.url:scene.text,unit=scene.type==='glass-ask'?'codepoint':'utf16';
+          const full=scene.type==='code'?scene.lines[i]:scene.text,unit=scene.type==='glass-ask'?'codepoint':'utf16';
           const n=scene.type==='code'?Math.max(0,Math.min(full.length,remaining)):count;remaining-=full.length;
           if(layout.rich)assert.equal(host.full,full,'Immutable full copy changed');
           if(host.active)assert.equal(host.text,prefix(full,n,unit),`Visible copy at ${time}, ${host.id}`);

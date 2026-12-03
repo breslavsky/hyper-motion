@@ -121,7 +121,7 @@ def test_a_weak_script_is_a_note_not_an_error(tmp_path):
 
 def test_a_picture_that_is_not_there_is_an_error(tmp_path):
     def change(film):
-        film["scenes"][1] = {"type": "laptop", "beats": 4, "image": "stock:a laptop"}
+        film["scenes"][1] = {"type": "ui-float", "beats": 4, "image": "stock:a laptop"}
 
     assert any("stock:a laptop does not exist" in d["message"] for d in _checks().check(_project(tmp_path, change)))
 
@@ -154,8 +154,9 @@ def test_the_guide_lists_every_scene_a_film_may_use_and_no_other():
 def test_what_the_engine_here_has_not_got_is_no_scene(tmp_path):
     # The model's own HTML, a screen recording and the 3D models (never on Kinetic's site: a
     # scene that asked for one left the whole film blank) are cut out of the engine, not refused.
-    # `cards3d` and `field` were scenes of the kit and were taken out of it.
-    for kind in ("freestyle", "clip", "props3d", "cards3d", "field"):
+    # `cards3d` and `field` were scenes of the kit and were taken out of it, and so were Kinetic's
+    # seven scenes the kit has a better one for.
+    for kind in ("freestyle", "clip", "props3d", "cards3d", "field", "browser", "chat", "dock", "laptop", "checklist", "prompt", "toggle"):
         def change(film, kind=kind):
             film["scenes"][1] = {"type": kind, "beats": 4}
 
@@ -518,7 +519,7 @@ def test_a_drawn_interface_has_the_films_words_or_bars_and_none_of_its_own():
     # Kinetic's drew a menu, people and figures it made up ("Home", "Maya Chen", "2,481") on a
     # film about somebody's real product. Now `app` of the film gives the words, and what it
     # leaves out is a grey bar.
-    film = {"aspect": "16:9", "style": "daylight", "brand": {"name": "Nook"}, "scenes": [{"type": "browser", "beats": 4, "url": "nook.app"}, {"type": "endcard", "beats": 4, "cta": "nook.app"}]}
+    film = {"aspect": "16:9", "style": "daylight", "brand": {"name": "Nook"}, "scenes": [{"type": "browser-open", "beats": 12, "url": "nook.app"}, {"type": "endcard", "beats": 4, "cta": "nook.app"}]}
     app = {"nav": ["Classes", "Waitlist"], "title": "This week", "stats": [["Booked", "92%"]], "rows": [["Yoga, Tue 18:30", "12 of 12 booked"]], "status": ["Full"], "cta": "New class"}
     assert _checks().inspect(SOURCE, {**film, "app": app})["errors"] == []
     wrong = _checks().inspect(SOURCE, {**film, "app": {"menu": ["Classes"], "stats": [["Booked"]]}})["errors"]
@@ -543,7 +544,7 @@ def test_no_scene_falls_back_to_words_of_the_kit():
                 covered.add(scene)
             for field, _, words in re.findall(r's\.(\w+)(\?\.length \? s\.\w+ : \[|\s*(?:\|\||\?\?)\s*)(\[?"[^"]*[A-Za-z]{3}[^"]*")', line):
                 spec = fields.get(scene, {}).get(field)
-                if scene in fields and (spec is None or spec.get("optional")) and (scene, field) != ("toggle", "kind"):
+                if scene in fields and (spec is None or spec.get("optional")):
                     found.append(f"{file}:{n} {scene}.{field} falls back to {words}")
     assert not found, found
     assert set(fields) <= covered, "the fallback-word scan must cover every imported scene factory"

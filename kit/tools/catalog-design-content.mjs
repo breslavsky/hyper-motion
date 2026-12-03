@@ -8,7 +8,7 @@ import {createNativeBrowser, sourceHashes, SOURCE} from './native-browser.mjs';
 import {maximumScene} from './quality-layout.mjs';
 import metadata from '../source/lib/components/metadata.mjs';
 
-export const TYPES = ['web', 'callouts', 'chat', 'notify', 'scan', 'agent', 'slam'];
+export const TYPES = ['web', 'callouts', 'notify', 'scan', 'agent', 'slam'];
 export const ASPECTS = ['9:16', '1:1', '16:9'];
 const plain = value => String(value ?? '').replaceAll('*', '').replace(/\s+/g, ' ').trim();
 
@@ -24,7 +24,6 @@ export function targetsFor(scene) {
       add('title', '[data-design-role="sceneTitle"]', 0, scene.title);
       list('notes', '[data-design-role="caption"]', scene.notes);
       break;
-    case 'chat': list('messages', '[data-design-role="body"]', scene.messages.map(message => message.text)); break;
     case 'notify':
       list('app', '[data-design-role="meta"]', scene.items.map(item => item.app.toUpperCase()));
       list('title', '[data-design-role="cardTitle"]', scene.items.map(item => item.title));

@@ -26,7 +26,7 @@ const { plan, images } = K;
 
 export function createBuiltin(K) {
 		/** Scenes that drive their own camera. */
-		const SELF_CAMERA = new Set(["prompt", "ui-macro", "morph", "laptop", "browser", "dock", "ride", "lens-wall", "laptop3d", "ipad3d", "phone3d", "synth3d"]);
+		const SELF_CAMERA = new Set(["ui-macro", "morph", "ride", "lens-wall", "laptop3d", "ipad3d", "phone3d", "synth3d"]);
 
 		return { SELF_CAMERA, logoNode: logoNodeFor(K) };
 

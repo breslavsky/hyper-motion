@@ -1,18 +1,5 @@
 // Build-time catalogue data. Provenance: SOURCE.json.
 module.exports = {
-  "prompt": {
-    "text": {
-      "kind": "string",
-      "min": 1,
-      "max": 90
-    },
-    "placeholder": {
-      "kind": "string",
-      "min": 1,
-      "max": 40,
-      "optional": true
-    }
-  },
   "title": {
     "text": {
       "kind": "string",
@@ -161,22 +148,6 @@ module.exports = {
       "kind": "string",
       "min": 1,
       "max": 40
-    }
-  },
-  "toggle": {
-    "label": {
-      "kind": "string",
-      "min": 1,
-      "max": 30
-    },
-    "kind": {
-      "kind": "enum",
-      "values": [
-        "switch",
-        "checkbox",
-        "slider"
-      ],
-      "optional": true
     }
   },
   "logo3d": {
@@ -553,26 +524,6 @@ module.exports = {
       "max": 14
     }
   },
-  "chat": {
-    "messages": {
-      "kind": "array",
-      "of": {
-        "kind": "object",
-        "fields": {
-          "me": {
-            "kind": "bool"
-          },
-          "text": {
-            "kind": "string",
-            "min": 1,
-            "max": 80
-          }
-        }
-      },
-      "min": 1,
-      "max": 6
-    }
-  },
   "notify": {
     "items": {
       "kind": "array",
@@ -601,31 +552,6 @@ module.exports = {
       "max": 5
     }
   },
-  "dock": {
-    "apps": {
-      "kind": "array",
-      "of": {
-        "kind": "string",
-        "min": 1,
-        "max": 4
-      },
-      "min": 3,
-      "max": 9
-    },
-    "open": {
-      "kind": "number",
-      "int": true,
-      "min": 0,
-      "max": 8,
-      "optional": true
-    },
-    "caption": {
-      "kind": "string",
-      "min": 1,
-      "max": 40,
-      "optional": true
-    }
-  },
   "chaos": {
     "text": {
       "kind": "string",
@@ -638,29 +564,6 @@ module.exports = {
         "kind": "string"
       },
       "max": 6,
-      "optional": true
-    }
-  },
-  "laptop": {
-    "image": {
-      "kind": "string",
-      "optional": true
-    },
-    "caption": {
-      "kind": "string",
-      "min": 1,
-      "max": 40,
-      "optional": true
-    }
-  },
-  "browser": {
-    "url": {
-      "kind": "string",
-      "min": 1,
-      "max": 40
-    },
-    "image": {
-      "kind": "string",
       "optional": true
     }
   },
@@ -781,24 +684,6 @@ module.exports = {
       "kind": "string",
       "min": 1,
       "max": 50
-    }
-  },
-  "checklist": {
-    "title": {
-      "kind": "string",
-      "min": 1,
-      "max": 30,
-      "optional": true
-    },
-    "items": {
-      "kind": "array",
-      "of": {
-        "kind": "string",
-        "min": 1,
-        "max": 28
-      },
-      "min": 2,
-      "max": 5
     }
   },
   "tiles": {

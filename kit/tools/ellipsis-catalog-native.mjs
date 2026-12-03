@@ -12,12 +12,7 @@ import {RADIX_TOKENS,ROLE_STEPS} from '../source/lib/components/design-system.mj
 const fields=createRequire(import.meta.url)('../source/lib/compiler/fields.cjs');
 export function ellipsisScene(type,long,base){
   const scene=long?maximumScene(type):structuredClone((base??samples()).get(type));
-  if(type==='dock'){
-    scene.apps=long?['★',...scene.apps.slice(1)]:['★','Mail','Plan','Docs','Chat','Code'];
-    scene.open=0;
-  }
   if(type==='glass-widgets')scene.items=scene.items.slice(0,2);
-  if(type==='prompt')scene.placeholder=long?'Ш'.repeat(fields.prompt.placeholder.max):'Describe the result';
   if(type==='compare'){
     scene.beforeLabel=long?'Ш'.repeat(fields.compare.beforeLabel.max):'Before';
     scene.afterLabel=long?'Ш'.repeat(fields.compare.afterLabel.max):'After';

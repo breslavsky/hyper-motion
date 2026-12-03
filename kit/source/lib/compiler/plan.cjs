@@ -216,13 +216,6 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 				for (let c = 0; c < texts[i + 1].length; c++) cue(at.types[i] + c * at.key, "type");
 			});
 		},
-		checklist(s, len, cue) {
-			const n = s.items.length;
-			const first = Math.max(0.7, len * 0.24);
-			const step = Math.max(0.3, (len * 0.97 - first) / n);
-			for (let i = 0; i < n; i++) cue(first + i * step, "click");
-			cue(first + (n - 1) * step + 0.12, "chime", 0.7);
-		},
 		icon3d(s, len, cue, at) {
 			cue(at.land, "hit", 0.8);
 			cue(at.sparkle, "sparkle");

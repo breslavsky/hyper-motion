@@ -13,8 +13,6 @@
         "ui-macro",
         "ui-float",
         "phones",
-        "laptop",
-        "browser",
         "callouts",
         "between",
         "knockout"
@@ -136,23 +134,6 @@
       }
     },
     {
-      "type": "prompt",
-      "file": "source/lib/components/scenes/controls/prompt.mjs",
-      "renderMode": "dom",
-      "policy": "direct",
-      "singleLine": [
-        "placeholder",
-        "brand.name tool chip"
-      ],
-      "inherits": [],
-      "preserved": {
-        "fields": [
-          "text immutable multiline typing"
-        ],
-        "reason": "Placeholder and brand tool chip are bounded UI labels; typing is unchanged."
-      }
-    },
-    {
       "type": "ui-macro",
       "file": "source/lib/components/scenes/screens/ui-macro.mjs",
       "renderMode": "dom",
@@ -202,20 +183,6 @@
           "label multiline metric caption"
         ],
         "reason": "The full metric and explanatory caption must remain readable."
-      }
-    },
-    {
-      "type": "toggle",
-      "file": "source/lib/components/scenes/controls/toggle.mjs",
-      "renderMode": "dom",
-      "policy": "preserved",
-      "singleLine": [],
-      "inherits": [],
-      "preserved": {
-        "fields": [
-          "label animated sceneTitle glyphs"
-        ],
-        "reason": "The label is the scene headline, not an inline control caption."
       }
     },
     {
@@ -487,20 +454,6 @@
       }
     },
     {
-      "type": "chat",
-      "file": "source/lib/components/scenes/screens/chat.mjs",
-      "renderMode": "dom",
-      "policy": "preserved",
-      "singleLine": [],
-      "inherits": [],
-      "preserved": {
-        "fields": [
-          "messages[*].text full multiline conversation"
-        ],
-        "reason": "Message bodies must stay complete."
-      }
-    },
-    {
       "type": "notify",
       "file": "source/lib/components/scenes/screens/notify.mjs",
       "renderMode": "dom",
@@ -519,25 +472,6 @@
       }
     },
     {
-      "type": "dock",
-      "file": "source/lib/components/scenes/screens/dock.mjs",
-      "renderMode": "dom",
-      "policy": "direct",
-      "singleLine": [
-        "apps[*] text labels in dense grid (more than five apps)",
-        "brand.name dense-grid label for star app"
-      ],
-      "inherits": [],
-      "preserved": {
-        "fields": [
-          "apps[*] normal-dock icon artwork (up to five apps)",
-          "caption sceneTitle",
-          "dense-grid app icon initials"
-        ],
-        "reason": "Only actual app text labels ellipsize; icons and scene copy are preserved."
-      }
-    },
-    {
       "type": "chaos",
       "file": "source/lib/components/scenes/screens/chaos.mjs",
       "renderMode": "dom",
@@ -550,42 +484,6 @@
           "window imagery/artwork"
         ],
         "reason": "No single-line text metadata in its window artwork."
-      }
-    },
-    {
-      "type": "laptop",
-      "file": "source/lib/components/scenes/screens/laptop.mjs",
-      "renderMode": "dom",
-      "policy": "inherited",
-      "singleLine": [
-        "mockUI labels when no screenshot"
-      ],
-      "inherits": [
-        "mockUI"
-      ],
-      "preserved": {
-        "fields": [
-          "caption sceneTitle"
-        ],
-        "reason": "Only shared drawn UI metadata changes."
-      }
-    },
-    {
-      "type": "browser",
-      "file": "source/lib/components/scenes/screens/browser.mjs",
-      "renderMode": "dom",
-      "policy": "inherited",
-      "singleLine": [
-        "mockUI labels when no screenshot"
-      ],
-      "inherits": [
-        "mockUI"
-      ],
-      "preserved": {
-        "fields": [
-          "url genuine scrolling typed input"
-        ],
-        "reason": "URL typing keeps its own scroll viewport and caret contract."
       }
     },
     {
@@ -958,17 +856,6 @@
       "inherits": [],
       "preserved": {
         "reason": "Hero text and decorative orbiting artwork."
-      }
-    },
-    {
-      "type": "checklist",
-      "file": "source/lib/components/scenes/controls/checklist.mjs",
-      "renderMode": "dom",
-      "policy": "preserved",
-      "singleLine": [],
-      "inherits": [],
-      "preserved": {
-        "reason": "Immutable typed task sentences and title are authored content; preserve complete script and timing."
       }
     },
     {
