@@ -697,7 +697,7 @@ const voiceFit = (film) => {
 /** Scenes that open a film with something that moves or asks. */
 const OPENERS = new Set(["prompt", "title", "slam", "caption", "typewriter", "sentence", "chaos", "chat", "browser", "append", "countdown", "fullbleed", "notify", "compare", "bubbles", "inline", "retype", "tiles", "orbit", "pullback", "dot", "knockout", "scatter", "between", "assemble", "orb", "faces", "journey", "trail", "dock", "flip", "drag", "arc", "stream", "roll"]);
 /** Scenes a viewer remembers: two or three a film, never more. */
-const SIGNATURE = new Set(["dot", "knockout", "assemble", "pullback", "hive", "orb", "field", "flip", "between", "drag", "journey", "icon3d", "cards3d", "scatter", "arc", "particles", "wave", "agent", "palette", "picker", "montage", "web", "split", "pack", "swarm"]);
+const SIGNATURE = new Set(["dot", "knockout", "assemble", "pullback", "hive", "orb", "flip", "between", "drag", "journey", "icon3d", "scatter", "arc", "particles", "wave", "agent", "palette", "picker", "montage", "web", "split", "pack", "swarm"]);
 /** Scenes that are only type on a colour. */
 const TYPE_ONLY = new Set(["title", "highlight", "fullbleed", "grid", "slam", "sentence", "append", "typewriter", "swap", "marquee", "countdown", "caption", "retype", "shuffle", "assemble"]);
 // The scenes of ours say which of these they are (components/metadata.cjs).
@@ -753,9 +753,9 @@ const notes = (film) => {
 	for (const [type, n] of used) if (n > 2 && type !== "fullbleed") out.push(`"${type}" is used ${n} times: at most twice each.`);
 	const signature = types.filter((t) => SIGNATURE.has(t));
 	if (signature.length > 3) out.push(`Too many signature moments (${signature.join(", ")}): keep the strongest two or three.`);
-	if (!signature.length && scenes.length >= 6) out.push("There is no signature moment: give the film one scene a viewer remembers (pullback, dot, knockout, hive, orb, between, drag, field, flip, assemble).");
+	if (!signature.length && scenes.length >= 6) out.push("There is no signature moment: give the film one scene a viewer remembers (pullback, dot, knockout, hive, orb, between, drag, flip, assemble).");
 	const typeOnly = types.filter((t) => TYPE_ONLY.has(t)).length;
-	if (scenes.length >= 6 && typeOnly / scenes.length > 0.6) out.push(`${typeOnly} of ${scenes.length} scenes are only type on a colour, so it reads as slides: swap some for scenes with an object or a product view (between, drag, hive, arc, phones, laptop, callouts, field).`);
+	if (scenes.length >= 6 && typeOnly / scenes.length > 0.6) out.push(`${typeOnly} of ${scenes.length} scenes are only type on a colour, so it reads as slides: swap some for scenes with an object or a product view (between, drag, hive, arc, phones, laptop, callouts).`);
 	scenes.forEach((scene, i) => {
 		if (TYPE_ONLY.has(scene.type) && scene.beats > 8) out.push(`Scene ${i + 1} (${scene.type}) holds type for ${scene.beats} beats: type scenes are 2-6 beats.`);
 		for (const text of wordsOf(scene)) {

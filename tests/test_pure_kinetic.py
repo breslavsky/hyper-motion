@@ -154,7 +154,8 @@ def test_the_guide_lists_every_scene_a_film_may_use_and_no_other():
 def test_what_the_engine_here_has_not_got_is_no_scene(tmp_path):
     # The model's own HTML, a screen recording and the 3D models (never on Kinetic's site: a
     # scene that asked for one left the whole film blank) are cut out of the engine, not refused.
-    for kind in ("freestyle", "clip", "props3d"):
+    # `cards3d` and `field` were scenes of the kit and were taken out of it.
+    for kind in ("freestyle", "clip", "props3d", "cards3d", "field"):
         def change(film, kind=kind):
             film["scenes"][1] = {"type": kind, "beats": 4}
 

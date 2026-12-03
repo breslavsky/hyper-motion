@@ -844,30 +844,6 @@ module.exports = {
       "optional": true
     }
   },
-  "cards3d": {
-    "halftone": {
-      "kind": "bool",
-      "optional": true
-    },
-    "titles": {
-      "kind": "array",
-      "of": {
-        "kind": "string",
-        "min": 1,
-        "max": 24
-      },
-      "max": 5,
-      "optional": true
-    },
-    "images": {
-      "kind": "array",
-      "of": {
-        "kind": "string"
-      },
-      "max": 5,
-      "optional": true
-    }
-  },
   "icon3d": {
     "text": {
       "kind": "string",
@@ -1432,28 +1408,6 @@ module.exports = {
       "optional": true
     },
     "ground": {
-      "kind": "bool",
-      "optional": true
-    }
-  },
-  "field": {
-    "text": {
-      "kind": "string",
-      "min": 1,
-      "max": 50
-    },
-    "values": {
-      "kind": "array",
-      "of": {
-        "kind": "number",
-        "min": 0,
-        "max": 1000000000
-      },
-      "min": 2,
-      "max": 12,
-      "optional": true
-    },
-    "halftone": {
       "kind": "bool",
       "optional": true
     }

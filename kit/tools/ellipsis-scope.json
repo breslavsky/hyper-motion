@@ -1321,19 +1321,6 @@
       }
     },
     {
-      "type": "cards3d",
-      "file": "source/lib/components/scenes/three.mjs",
-      "renderMode": "webgl",
-      "policy": "direct",
-      "singleLine": [
-        "titles[] (raster)"
-      ],
-      "inherits": [],
-      "preserved": {
-        "reason": "Image textures and decorative app tiles are not textual labels."
-      }
-    },
-    {
       "type": "icon3d",
       "file": "source/lib/components/scenes/three.mjs",
       "renderMode": "webgl",
@@ -1353,17 +1340,6 @@
       "inherits": [],
       "preserved": {
         "reason": "The caption stays animated multiline copy; the screen shows a picture, a video or a drawing and no words of the kit's."
-      }
-    },
-    {
-      "type": "field",
-      "file": "source/lib/components/scenes/three.mjs",
-      "renderMode": "webgl",
-      "policy": "preserved",
-      "singleLine": [],
-      "inherits": [],
-      "preserved": {
-        "reason": "text is an animated multiline scene-title word sequence."
       }
     },
     {

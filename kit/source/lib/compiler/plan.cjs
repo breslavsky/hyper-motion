@@ -223,9 +223,6 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 			for (let i = 0; i < n; i++) cue(first + i * step, "click");
 			cue(first + (n - 1) * step + 0.12, "chime", 0.7);
 		},
-		cards3d(s, len, cue, at) {
-			for (const land of at.lands) cue(land, "whoosh", 0.6);
-		},
 		icon3d(s, len, cue, at) {
 			cue(at.land, "hit", 0.8);
 			cue(at.sparkle, "sparkle");
@@ -364,10 +361,6 @@ const {applyBrandPalette,resolveBrandStyle}=require('../components/brand-tokens.
 				cue(at.checks[i], "tick", 0.5);
 			});
 			cue(at.click, "click", 0.9);
-		},
-		field(s, len, cue) {
-			cue(0.1, "riser", 0.6);
-			cue(len * 0.62, "whoosh", 0.6);
 		},
 		trail(s, len, cue) {
 			cue(0, "whoosh", 1);

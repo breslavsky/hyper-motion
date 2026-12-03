@@ -433,19 +433,11 @@ export const catalog={
     "renderMode": "dom",
     "owned": true
   },
-  "cards3d": {
-    "family": "three",
-    "renderMode": "webgl"
-  },
   "icon3d": {
     "family": "three",
     "renderMode": "webgl"
   },
   "phone3d": {
-    "family": "three",
-    "renderMode": "webgl"
-  },
-  "field": {
     "family": "three",
     "renderMode": "webgl"
   },

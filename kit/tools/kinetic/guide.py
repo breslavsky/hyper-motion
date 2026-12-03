@@ -18,7 +18,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parents[1]
 # Scenes of Kinetic's library that are not in the engine here (extract.py leaves their fields out).
-LEFT_OUT = ("freestyle", "clip", "props3d")
+# `cards3d` and `field` were in it and were taken out of the kit.
+LEFT_OUT = ("freestyle", "clip", "props3d", "cards3d", "field")
 
 def font_library() -> str:
     """The font library's families as the guide names them: each with what it is for."""
@@ -503,8 +504,8 @@ def _ours(line: str) -> str:
     line = line.replace("images = stock photos or screenshots", "images = the user's photos or screenshots")
     line = line.replace("Pair with a stock photo of the people or place.", "Only with a photo the user gave.")
     line = re.sub(r" props\? = one 3D object per card from the props3d list[^.]*\.", "", line)
-    line = line.replace("(cards3d, icon3d, phone3d, props3d, field)", "(cards3d, icon3d, phone3d, field)")
-    line = line.replace("props3d with the mascot/astronaut/rocket, ", "")
+    line = line.replace("(cards3d, icon3d, phone3d, props3d, field)", "(icon3d, phone3d)")
+    line = line.replace("props3d with the mascot/astronaut/rocket, cards3d, ", "")
     line = line.replace("the scenes a motion designer would remember (pullback, dot, knockout, hive, orb, between, drag, field, flip, assemble, scatter, arc)",
                         "the scenes the library lists first")
     # The header is the name and running dots: the kit writes no "working" of its own.

@@ -9,17 +9,15 @@ const args=process.argv.slice(2),out=path.resolve(args.includes('--out')?args[ar
 fs.mkdirSync(out,{recursive:true});
 const samples={
   phone3d:{type:'phone3d',beats:4,caption:'First phone'},
-  cards3d:{type:'cards3d',beats:4,titles:['First card','Second card','Third card']},
-  field:{type:'field',beats:4,text:'First world',values:[12,30,48,64]},
   trail:{type:'trail',beats:4,text:'First action',warm:false},
   icon3d:{type:'icon3d',beats:4,text:'First icon'},
 };
-const other={phone3d:{caption:'Another phone'},cards3d:{titles:['Other card','Another card','Last card']},field:{text:'Another world',values:[9,20,35,55]},trail:{text:'Another action'}};
+const other={phone3d:{caption:'Another phone'},trail:{text:'Another action'}};
 const aspects=['9:16','16:9','1:1'];
 const film=(aspect,scenes)=>({aspect,style:'editorial',grain:false,sparks:false,pace:'normal',brand:{name:'Portability'},scenes});
 const cases=aspects.flatMap(aspect=>[
   ...Object.keys(other).map(type=>({id:`repeat-${type}-${aspect.replace(':','x')}`,repeated:true,film:film(aspect,[{...samples[type],look:'noir',in:'cut'},{...samples[type],...other[type],look:'liquid',in:'cut'},{type:'title',beats:2,text:'Complete',in:'cut'}])})),
-  {id:`webgl-montage-${aspect.replace(':','x')}`,film:film(aspect,['phone3d','cards3d','field','icon3d'].map((type,index)=>({...samples[type],look:index%2?'liquid':'noir',in:'cut'})))},
+  {id:`webgl-montage-${aspect.replace(':','x')}`,film:film(aspect,['phone3d','icon3d'].map((type,index)=>({...samples[type],look:index%2?'liquid':'noir',in:'cut'})))},
 ]).filter(entry=>!args.includes('--case')||entry.id===args[args.indexOf('--case')+1]);
 const browser=await createNativeBrowser(),page=await browser.newPage(),results=[];
 const sourceReceipt=page.sourceHashes;

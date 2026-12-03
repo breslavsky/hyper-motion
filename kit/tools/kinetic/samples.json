@@ -8,7 +8,6 @@
   { "type": "tiles", "beats": 4, "text": "SHIP IT" },
   { "type": "mosaic", "beats": 5, "text": "Everything", "notes": ["Classes", "Waitlist"] },
   { "type": "photo", "beats": 5, "text": "Your studio, *full* every morning" },
-  { "type": "cards3d", "beats": 5, "titles": ["Classes", "Waitlist", "Payments"] },
   { "type": "icon3d", "beats": 4, "text": "Nook" },
   { "type": "roll", "beats": 5, "lead": "Still answering", "words": ["tickets", "emails", "chats"] },
   { "type": "stream", "beats": 5, "text": "Inspirations", "items": ["☕", "🥐", "🪧", "📷"] },
@@ -25,6 +24,5 @@
   { "type": "picker", "beats": 5, "text": "Pick anything" },
   { "type": "palette", "beats": 6, "query": "clipboard", "results": ["📋 Clipboard History", "🗂 Open Recent", "⚙️ Settings"] },
   { "type": "drag", "beats": 7, "text": "Drop it in. Done.", "files": ["brief.pdf", "demo.mp4", "hero.jpg"] },
-  { "type": "field", "beats": 6, "text": "A world of numbers", "values": [12, 30, 48, 64] },
   { "type": "overlay", "beats": 5, "text": "What a year costs", "cards": [{ "label": "Training cost", "value": 1083, "prefix": "$" }] }
 ]

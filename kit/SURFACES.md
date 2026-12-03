@@ -70,8 +70,7 @@ setting the shared role's canvas font and tracking. It measures candidate text
 with that actual context, includes the ellipsis in the width, and returns
 `{text, fullText, width, truncated}`. It preserves grapheme clusters, including
 combining marks and emoji sequences, and rejects invalid widths or a width
-smaller than the ellipsis. `cards3d` title textures use it at
-the fixed label role. Canvas receipts retain original and
+smaller than the ellipsis. Canvas receipts retain original and
 painted copy separately; the audit checks the intercepted draw, measured width
 and unchanged typography. Image textures and numeric values are not shortened.
 

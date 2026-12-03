@@ -1,6 +1,5 @@
-// Real 3D scenes (three.js, vendored in ../vendor so the app works offline): glossy slabs that
-// cascade in like a 3D explainer, a glassy app-icon hero with orbiting shapes, and a phone that
-// swings round to show the screen. One shared WebGL renderer draws whichever 3D scene is on
+// Real 3D scenes (three.js, vendored in ../vendor so the app works offline): a glassy app-icon
+// hero with orbiting shapes, and the devices and scenes of the files beside this one. One shared WebGL renderer draws whichever 3D scene is on
 // screen and copies the frame into that scene's own canvas, so any number of 3D scenes use one
 // GPU context. Like everything else, every frame is a pure function of the scene clock.
 import * as THREE from "../../vendor/three/three.module.min.js";
@@ -36,19 +35,6 @@ function canvasType(K,g,copy,role,w,h,{surfaceWidth=360,truncate=false}={}) {
     }
   }
   throw new Error(`Texture text cannot fit ${role}: ${copy}`);
-}
-
-// UI printed on a texture uses the same box metrics as DOM UI. The receipt is
-// attached immediately before the actual path so the native gate sees painted geometry.
-function rasterSurface(g, D, kind, rect, content, options = {}) {
-  const {density = "normal", shape = "rounded", ...details} = options;
-  const box = D.box(kind, {density, shape});
-  g.canvas.dataset.designSurface = JSON.stringify({kind, density, shape, unit:D.unit, rect, content, ...details});
-  g.beginPath();
-  g.roundRect(rect.x, rect.y, rect.w, rect.h, box.radius);
-  g.fill();
-  delete g.canvas.dataset.designSurface;
-  return box;
 }
 
 let R = null;
@@ -234,108 +220,6 @@ const lights = (scene, palette, env) => {
 
 const spring = (K, t, f, d) => K.spring(t, f, d);
 
-// ---- cards3d: thick glossy slabs cascading in ------------------------------------------------------
-sceneFactories.cards3d = ({ p, cam, fg, accent, palette, bg, K }) => {
-	const { W, H, images, textOn, mixHex, clamp, hash, prog, expoOut } = K;
-	const s = p.scene;
-	const pics = (s.images ?? []).map((u) => images[u]).filter(Boolean);
-	const titles = s.titles ?? [];
-	const n = Math.max(2, Math.min(5, pics.length || titles.length || 3));
-	const scene = new THREE.Scene();
-	lights(scene, palette, shared(W, H).env);
-	const portrait = W < H;
-	const { camera, dist } = lens(W, H, portrait ? 2.05 : 2.9, 1.9);
-	const cols = accentsOf(palette, bg);
-	const cw = 2.4;
-	const ch = 1.5;
-	const depth = 0.16;
-	const stack = new THREE.Group();
-	scene.add(stack);
-	const cards = Array.from({ length: n }, (_, i) => {
-		const c1 = cols[i % cols.length] ?? accent;
-		const grp = new THREE.Group();
-		const body = new THREE.Mesh(new RoundedBoxGeometry(cw, ch, depth, 5, 0.15), glossy(mixHex(c1, "#000000", 0.18)));
-		grp.add(body);
-		const tex = pics.length
-			? imageTexture(K, pics[i % pics.length], cw / ch)
-			: canvasTexture((g, w, h) => {
-					const D = K.design.forSurface(w / (360 * K.design.unit));
-					const cardBox = D.box("card", { density: "comfortable" });
-					const tileBox = D.box("card", { density: "compact" });
-					const tile = D.space(7), tileGap = D.space(3);
-					const actionY = h - cardBox.paddingY - tile;
-					const gr = g.createLinearGradient(0, 0, w, h);
-					gr.addColorStop(0, mixHex(c1, "#ffffff", 0.18));
-					gr.addColorStop(1, mixHex(c1, "#000000", 0.12));
-					g.fillStyle = gr;
-					rasterSurface(g, D, "card", { x:0, y:0, w, h }, { x:cardBox.paddingX, y:cardBox.paddingY, w:w-cardBox.paddingX*2, h:h-cardBox.paddingY*2 }, { density:"comfortable" });
-					const sh = g.createRadialGradient(w * 0.2, 0, 0, w * 0.2, 0, w * 0.75);
-					sh.addColorStop(0, "rgba(255,255,255,0.35)");
-					sh.addColorStop(1, "rgba(255,255,255,0)");
-					g.fillStyle = sh;
-					g.fillRect(0, 0, w, h);
-					const ink = textOn(c1);
-					g.fillStyle = ink;
-					const title = titles[i % Math.max(1, titles.length)] ?? "";
-					const typography=canvasType(K,g,title,'cardTitle',w-cardBox.paddingX*2,h*.32,{truncate:true});
-					g.textBaseline = "top";
-					g.fillText(typography.paintedText, cardBox.paddingX, cardBox.paddingY);
-					// A row of little app tiles, like a real card's quick actions.
-					for (let k = 0; k < 3; k++) {
-						const x = cardBox.paddingX + k * (tile + tileGap);
-						const y = actionY;
-						g.fillStyle = ink === "#ffffff" ? "rgba(255,255,255,0.88)" : "rgba(17,17,17,0.85)";
-						rasterSurface(g, D, "card", {x, y, w:tile, h:tile}, { x:x+tileBox.paddingX, y:y+tileBox.paddingY, w:tile-tileBox.paddingX*2, h:tile-tileBox.paddingY*2 }, { density:"compact" });
-						g.fillStyle = cols[(i + k + 1) % cols.length] ?? accent;
-						g.beginPath();
-						// This inset is a coloured action glyph; concentric corners follow its containing tile.
-						g.roundRect(x + tileBox.paddingX, y + tileBox.paddingY, tile - tileBox.paddingX * 2, tile - tileBox.paddingY * 2, Math.max(0, tileBox.radius - tileBox.paddingX));
-						g.fill();
-					}
-				});
-		const face = new THREE.Mesh(roundedFace(cw - 0.02, ch - 0.02, 0.14), new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.12 }));
-		face.position.z = depth / 2 + 0.003;
-		grp.add(face);
-		stack.add(grp);
-		const holder = new THREE.Group();
-		holder.position.set(cw * 0.36, -ch * 0.05, depth / 2 + 0.42);
-		grp.add(holder);
-		const k = i - (n - 1) / 2;
-		return {
-			grp,
-			holder,
-			home: new THREE.Vector3(k * (portrait ? 0.42 : 0.82), -k * (portrait ? 0.62 : 0.5), i * 0.3),
-			// It begins to fall 0.15 s before the moment it lands on.
-			at: p.at.lands[i] - 0.15,
-			spin: (hash(i * 3.1 + p.index) - 0.5) * 0.6,
-		};
-	});
-	stack.rotation.set(-0.32, 0.5, 0.1);
-	const paint = output(K, cam, p.scene.halftone ? accent : null);
-	return (l, d) => {
-		for (const c of cards) {
-			const e = l - c.at;
-			const k = spring(K, e, 1.9, 0.62);
-			const fall = 1 - k;
-			// Grows in from nothing over ~9 frames as it starts to fall, instead of appearing whole.
-			c.grp.visible = e > -0.05;
-			c.grp.scale.setScalar(Math.max(0.001, clamp((e + 0.05) / 0.16) ** 0.7));
-			c.grp.position.set(c.home.x + fall * 3.2, c.home.y + fall * 4.2 + Math.sin(l * 1.1 + c.at * 9) * 0.04, c.home.z - fall * 2.5);
-			c.grp.rotation.set(fall * 0.9, fall * -0.8 + Math.sin(l * 0.7 + c.at * 5) * 0.03, fall * (1.4 + c.spin));
-			// The prop pops a little after its card lands, then keeps turning.
-			const pk = spring(K, e - 0.18, 2.4, 0.5);
-			c.holder.scale.setScalar(Math.max(0.001, pk));
-			c.holder.rotation.set(0.25 + Math.sin(l * 0.8 + c.at) * 0.15, l * 0.9 + c.at * 4, Math.sin(l * 0.6) * 0.1);
-		}
-		stack.position.set(-0.15 + (l / d) * 0.3, 0.1 - (l / d) * 0.2, 0);
-		// Never still: the stack keeps turning and drifting like a camera orbiting it.
-		stack.rotation.y = 0.5 + Math.sin(l * 0.55) * 0.2;
-		stack.rotation.x = -0.32 + Math.sin(l * 0.4 + 1) * 0.06;
-		camera.position.z = dist * (1.04 - 0.06 * expoOut(prog(l, 0, d)));
-		paint(scene, camera);
-	};
-};
-
 // ---- icon3d: a glassy app icon with orbiting shapes ------------------------------------------------
 sceneFactories.icon3d = ({ p, cam, fg, accent, palette, bg, K }) => {
 	const { W, H, S, el, set, px, images, textOn, mixHex, plan, glyphText, riseGlyphs, hash, beatKick } = K;
@@ -423,126 +307,6 @@ sceneFactories.icon3d = ({ p, cam, fg, accent, palette, bg, K }) => {
 		}
 		if (glyphs.length) riseGlyphs(glyphs, l, { at: 0.55, stagger: 0.03 });
 		paint(scene, camera);
-	};
-};
-
-// ---- field: a world made of tiles --------------------------------------------------------------
-// A floor of rounded tiles seen from low down, like keys on a keyboard that runs to the horizon. A
-// glowing bar sweeps across it; the tiles ripple as it passes and a row of them rises into bars in
-// the accent colour (the numbers). The camera skims along with the bar, then cranes up to look down
-// on the whole field. A short line sits in the lower left. One continuous world, no cuts.
-sceneFactories.field = ({ p, cam, fg, accent, bg, K }) => {
-	const { W, H, S, el, set, px, clamp, prog, mixHex, lum, hash, ease: E } = K;
-	const s = p.scene;
-	const paint = output(K, cam, p.scene.halftone ? accent : null);
-	const R0 = shared(W, H);
-	R0.r.shadowMap.enabled = true;
-	R0.r.shadowMap.type = THREE.PCFSoftShadowMap;
-	const scene = new THREE.Scene();
-	scene.environment = R0.env;
-	const light = lum(bg) > 0.45;
-	const tileHex = light ? mixHex(bg, "#ffffff", 0.55) : mixHex(bg, "#ffffff", 0.1);
-	scene.fog = new THREE.Fog(new THREE.Color(bg), 16, 40);
-	scene.add(new THREE.HemisphereLight(0xffffff, new THREE.Color(bg), light ? 0.9 : 0.5));
-	const sun = new THREE.DirectionalLight(0xffffff, light ? 1.7 : 1.3);
-	sun.position.set(-9, 16, 7);
-	sun.castShadow = true;
-	sun.shadow.mapSize.set(2048, 2048);
-	Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 18, bottom: -18, near: 1, far: 60 });
-	sun.shadow.radius = 5;
-	sun.shadow.bias = -0.0008;
-	scene.add(sun);
-	const cols = 36;
-	const rows = 22;
-	const pitch = 1.1;
-	const geo = new RoundedBoxGeometry(1, 1, 1, 3, 0.17);
-	geo.translate(0, 0.5, 0);
-	const mat = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0 });
-	const mesh = new THREE.InstancedMesh(geo, mat, cols * rows);
-	mesh.castShadow = true;
-	mesh.receiveShadow = true;
-	scene.add(mesh);
-	const values = (s.values?.length ? s.values : [3, 5, 2, 6, 4, 7, 5, 9]).slice(0, 12);
-	const vmax = Math.max(...values, 1);
-	const barRow = Math.floor(rows / 2) + 2;
-	const barCol0 = Math.floor((cols - values.length * 2) / 2);
-	const cBase = new THREE.Color(tileHex);
-	const cAcc = new THREE.Color(accent);
-	const cSoft = new THREE.Color(mixHex(accent, tileHex, 0.65));
-	const tiles = [];
-	for (let r = 0; r < rows; r++)
-		for (let c = 0; c < cols; c++) {
-			const j = (c - barCol0) / 2;
-			const bar = r === barRow && j >= 0 && j < values.length && Number.isInteger(j) ? values[j] : 0;
-			tiles.push({ x: (c - (cols - 1) / 2) * pitch, z: (r - (rows - 1) / 2) * pitch, bar, nz: hash(r * 31.7 + c * 7.3) });
-		}
-	const beam = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.5, rows * pitch * 0.92, 3, 0.12), new THREE.MeshStandardMaterial({ color: cAcc, roughness: 0.35, emissive: cAcc, emissiveIntensity: 0.25 }));
-	beam.castShadow = true;
-	scene.add(beam);
-	const camera = new THREE.PerspectiveCamera(W > H ? 34 : 46, W / H, 0.1, 120);
-	const m4 = new THREE.Matrix4();
-	const q = new THREE.Quaternion();
-	const v = new THREE.Vector3();
-	const sc = new THREE.Vector3();
-	const col = new THREE.Color();
-	// The line, lower left, arriving word by word.
-	const words = String(s.text ?? "").trim().split(/\s+/).filter(Boolean);
-	const cap = el("div", "display", cam);
-	const vertical = H > W * 1.2;
-	set(cap, { position: "absolute", left: px(W * 0.07), bottom: px(H * (vertical ? 0.16 : 0.12)), maxWidth: px(W * (vertical ? 0.86 : 0.5)), color: fg, display: "flex", flexWrap: "wrap", gap: "0 0.24em" }); K.design.apply(cap, 'sceneTitle');
-	const wn = words.map((w) => {
-		const n = el("span", "", cap, w.replace(/\*/g, ""));
-		if (/\*/.test(w)) {
-			set(n, { color: accent });
-			if (K.plan?.look?.display?.accent === "serif") n.classList.add("serif");
-		}
-		set(n, { display: "inline-block" });
-		return n;
-	});
-	const span = (cols / 2) * pitch;
-	return (l, d) => {
-		const u = clamp(l / d);
-		// The bar sweeps the field; S-curve so it starts and ends gently.
-		const front = -span + 2 * span * E.softInOut(prog(l, 0.1, d * 0.72));
-		let i = 0;
-		for (const t of tiles) {
-			const dx = t.x - front;
-			const ripple = Math.exp(-(dx * dx) / 3.2) * 0.5;
-			const idle = Math.sin(l * 1.7 + t.x * 0.35 + t.z * 0.27) * 0.05 + t.nz * 0.06;
-			let h = 0.32 + ripple + idle;
-			let k = 0;
-			if (t.bar) {
-				k = E.snapSettle(clamp((front - t.x + 0.4) / 2.2));
-				h += (t.bar / vmax) * 4.2 * k;
-			}
-			v.set(t.x, 0, t.z);
-			sc.set(0.9, h, 0.9);
-			m4.compose(v, q, sc);
-			mesh.setMatrixAt(i, m4);
-			col.copy(cBase);
-			if (t.bar) col.lerp(cAcc, k);
-			else if (ripple > 0.05) col.lerp(cSoft, ripple * 0.7);
-			mesh.setColorAt(i, col);
-			i++;
-		}
-		mesh.instanceMatrix.needsUpdate = true;
-		mesh.instanceColor.needsUpdate = true;
-		beam.position.set(front, 1.1 + Math.sin(l * 3) * 0.05, 0);
-		// Camera: skims low beside the bar, then cranes up over the whole field.
-		const crane = E.softInOut(prog(l, d * 0.62, d * 0.38));
-		const fx = front * 0.85;
-		const low = new THREE.Vector3(fx - 10, 5.6, 14);
-		const high = new THREE.Vector3(0, 25, 14);
-		camera.position.copy(low.lerp(high, crane));
-		const look = new THREE.Vector3(fx + 1.5 - (fx + 1.5) * crane, 1.2 - crane * 1.2, 0.5);
-		camera.lookAt(look);
-		camera.rotateZ(-0.04 * (1 - crane));
-		paint(scene, camera);
-		wn.forEach((n, k) => {
-			const e = E.softLand(prog(l, 0.35 + k * 0.09, 0.42));
-			set(n, { opacity: clamp(e * 3).toFixed(3), transform: `translateY(${px((1 - e) * 40 * S)})`, filter: e < 0.97 ? `blur(${((1 - e) * 8 * S).toFixed(2)}px)` : "none" });
-		});
-		void u;
 	};
 };
 

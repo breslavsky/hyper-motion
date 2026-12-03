@@ -129,13 +129,6 @@ const MOMENTS = {
 		while (halves > 1 && beat + (n - 1) * halves * half > len - 0.8) halves--;
 		return { lines: Array.from({ length: n }, (_, k) => beat + k * halves * half) };
 	},
-	// A slab lands on every half beat from the first half beat (a quarter beat apart when there are
-	// too many for the first half of the scene).
-	cards3d(s, len, beat) {
-		const n = Math.max(2, Math.min(5, s.images?.length || s.titles?.length || 3));
-		const every = beat / 2 + ((n - 1) * beat) / 2 <= len * 0.5 ? beat / 2 : beat / 4;
-		return { lands: Array.from({ length: n }, (_, i) => beat / 2 + i * every) };
-	},
 	// The icon flies in and lands on a half beat; the shapes around it pop an eighth of a beat apart
 	// from that landing, and sparkle a quarter beat after it.
 	icon3d(s, len, beat) {

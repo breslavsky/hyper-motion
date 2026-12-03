@@ -875,15 +875,6 @@
       "the hardest hit of the film"
     ]
   },
-  "cards3d": {
-    "shows": "Thick glossy cards cascade in one by one in real 3D, tilted in depth and lit like a product render.",
-    "for": [
-      "features as 3D cards",
-      "screenshots as glossy cards",
-      "a list of pains or features with depth",
-      "a premium product look"
-    ]
-  },
   "icon3d": {
     "shows": "The brand's app icon spins in as a glassy 3D tile with glossy shapes orbiting it, and the name lands below.",
     "for": [
@@ -899,14 +890,6 @@
       "a hand holding a phone",
       "an app opened from the home screen",
       "a reel or a chat on a phone"
-    ]
-  },
-  "field": {
-    "shows": "A floor of rounded tiles to the horizon in real 3D: a glowing bar sweeps across it, the tiles ripple, a row rises into bars and the camera cranes up over the field.",
-    "for": [
-      "a world rather than a slide",
-      "data as a landscape",
-      "an atmospheric 3D scene with one line"
     ]
   },
   "polar": {

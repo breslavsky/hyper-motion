@@ -492,11 +492,6 @@
   "moments": 2,
   "onBeats": 2
  },
- "cards3d": {
-  "clock": "beats",
-  "moments": 3,
-  "onBeats": 3
- },
  "icon3d": {
   "clock": "beats",
   "moments": 2,
@@ -506,11 +501,6 @@
   "clock": "beats",
   "moments": 3,
   "onBeats": 3
- },
- "field": {
-  "clock": "beats",
-  "moments": 2,
-  "onBeats": 2
  },
  "polar": {
   "clock": "beats",
