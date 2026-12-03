@@ -107,6 +107,9 @@ for (const [folder, page] of [['example', 'music-sync'], ['example-no', 'music-s
     parts: JSON.parse(fs.readFileSync(path.join(example, 'parts.json'), 'utf8')).parts,
     film: Number(fs.readFileSync(path.join(example, 'index.html'), 'utf8').match(/data-composition-id="main"[^>]*data-duration="([\d.]+)"/)[1])}));
 }
+// The film that shows the B-Rolls, with its chapters.
+execFileSync(process.execPath, [path.join(here, 'demos/b-rolls/build.mjs'), '--name', 'b-rolls', '--preview'], {cwd: output, stdio: ['ignore', 'ignore', 'inherit']});
+fs.renameSync(path.join(output, 'b-rolls.json'), path.join(generated, 'b-rolls.json'));
 fs.writeFileSync(path.join(generated, 'sequences.json'), JSON.stringify(sequences, null, 2)+'\n');
 // A specimen copied by an earlier build is not served any more.
 for (const file of ['dark-button-glass.html', 'dark-button-glass.mjs']) fs.rmSync(path.join(output, file), {force: true});

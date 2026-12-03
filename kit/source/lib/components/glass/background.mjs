@@ -179,9 +179,14 @@ export async function loadClipSource(context,id){
     const taken=ready.then(paint);
     K.waitFrame?.(taken);event.detail?.waitUntil?.(taken.then(()=>Promise.all([...context.frameWaits])));
   };
-  for(const name of ['loadeddata','seeked','timeupdate'])clip.addEventListener(name,paint,{signal:abort.signal});
+  // A panel that is not on the screen is left alone: a film has many of them over one clip, and each would draw its
+  // whole world at every frame of it. The film's own clock draws a panel as it comes on.
+  const shownNow=()=>win.getComputedStyle(stage).visibility!=='hidden';
+  const changed=()=>{if(shownNow())paint();};
+  clip.addEventListener('loadeddata',paint,{signal:abort.signal});
+  for(const name of ['seeked','timeupdate'])clip.addEventListener(name,changed,{signal:abort.signal});
   // A playing clip gives a frame at a time.
-  if(clip.requestVideoFrameCallback){const every=()=>{if(abort.signal.aborted)return;paint();clip.requestVideoFrameCallback(every);};clip.requestVideoFrameCallback(every);}
+  if(clip.requestVideoFrameCallback){const every=()=>{if(abort.signal.aborted)return;changed();clip.requestVideoFrameCallback(every);};clip.requestVideoFrameCallback(every);}
   win.addEventListener('hf-seek',afterSeek,{signal:abort.signal});
   K.onDispose(()=>{abort.abort();repaint=null;});
   paint();

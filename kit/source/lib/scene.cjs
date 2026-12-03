@@ -34,9 +34,11 @@ const {nativeClips, sceneVariables, sceneDefinition, sceneHost} = require('./bui
 
 function buildScene(recipe, out = process.cwd()) {
   if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe)) throw new Error('the recipe must be a JSON object');
-  const {id, scene, before, after, start = 0, track = 1, ...film} = recipe;
+  const {id, scene, before, after, start = 0, track = 1, previewScale, ...film} = recipe;
   const errors = [];
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(id)) errors.push('"id" must be lowercase letters, digits and hyphens, starting with a letter');
+  // For a page that is only looked at: a Glass scene drawn at a part of its size. A film that is rendered has none.
+  if (previewScale !== undefined && !(previewScale >= .25 && previewScale <= 1)) errors.push('"previewScale" must be from 0.25 to 1');
   if (!scene || typeof scene !== 'object' || Array.isArray(scene)) errors.push('"scene" must be one scene, as in film.json "scenes"');
   if (!(Number.isFinite(start) && start >= 0)) errors.push('"start" must be a time in seconds, 0 or later');
   if (!(Number.isInteger(track) && track >= 0)) errors.push('"track" must be a whole number, 0 or more');
@@ -64,7 +66,7 @@ function buildScene(recipe, out = process.cwd()) {
   const kit = path.relative(out, __dirname).split(path.sep).join('/') || '.';
   if (kit.startsWith('..')) return {errors: [`the kit (${__dirname}) must be inside the folder the page is in (${out})`]};
   const definitionId = `pk-${id}`, file = `${definitionId}.html`;
-  const config = {id, plan, ps, clipStart: clip.start, clipDuration: clip.duration, options: {}};
+  const config = {id, plan, ps, clipStart: clip.start, clipDuration: clip.duration, options: previewScale === undefined ? {} : {previewScale}};
   const variables = sceneVariables(plan, ps);
   fs.mkdirSync(path.join(out, 'compositions'), {recursive: true});
   fs.writeFileSync(path.join(out, 'compositions', file),

@@ -10,12 +10,12 @@ export const SHAPES = {
   portrait: {name: '9:16', ratio: 9 / 16, icon: [7, 2, 10, 20]},
 };
 
-export async function filmPlayer({loop = true, controls = true, page = 'music-sync', shape = 'landscape'} = {}) {
+export async function filmPlayer({loop = true, controls = true, page = 'music-sync', shape = 'landscape', ratio = SHAPES[shape].ratio} = {}) {
   await loadPlayer();
   const player = element('hyperframes-player');
   for (const [name, on] of Object.entries({controls, loop, 'no-load-timeout': true})) player.toggleAttribute(name, on);
   player.setAttribute('runtime-src', new URL('pk/hyperframe.runtime.iife.js', document.baseURI).href);
-  player.style.aspectRatio = String(SHAPES[shape].ratio);
+  player.style.aspectRatio = String(ratio);
   player.setAttribute('aria-label', 'The film cut to the track');
   player.setAttribute('src', new URL(`pk/${page}${shape === 'landscape' ? '' : `-${shape}`}.html`, document.baseURI).href);
   return player;
