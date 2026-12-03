@@ -4,7 +4,7 @@ import {DESK_BESIDE, DESK_BROWSERS, DESK_THEMES, deskApp, deskApps, deskColours,
 import {dockTile} from '../dock.mjs';
 import {windowAt} from '../document.mjs';
 import {browserWindow, deviceOf, fieldAt, hopAt, hostOf, keyboardAt, phoneBrowser, phoneShotsOf, pointerAt, scrollAt, shotsOf} from '../browser.mjs';
-import {KEYBOARD, keyOf, mountKeyboard} from '../keyboard.mjs';
+import {KEYBOARD, keyPresses, keysAt, mountKeyboard} from '../keyboard.mjs';
 import {phoneFrame, phoneIsland, phoneStatus, BEZEL} from '../phone-frame.mjs';
 import {POINTS, heroOf, menuOf, phoneMenu} from '../phone-menu.mjs';
 import {SCREEN} from '../thread.mjs';
@@ -327,7 +327,7 @@ function onPhone({p, cam, accent, palette, K}) {
   const view = {w: W, h: H}, toPx = rect => ({x: x0 + rect.x * k, y: y0 + rect.y * k, w: rect.w * k, h: rect.h * k});
   const whole = {x: -BEZEL, y: -BEZEL, w: SCREEN.w + 2 * BEZEL, h: SCREEN.h + 2 * BEZEL, inset: BEZEL};
   const camera = createCamera({view, duration: len, flash: 0, stops: phoneShotsOf({mobile, phone: whole, view: {w: W / k, h: H / k}, times: t, launch}).map(shot => ({at: shot.at, move: shot.move, pull: shot.pull, push: shot.push, pose: lookAt(toPx(shot.rect), view, {fill: shot.fill, most: 4})}))});
-  const chars = [...String(s.url)], count = typing.length, span = t.typeTo - t.typeFrom;
+  const presses = keyPresses(s.url), count = typing.length, span = t.typeTo - t.typeFrom;
   let most = null;
 
   return l => {
@@ -366,15 +366,13 @@ function onPhone({p, cam, accent, palette, K}) {
     lane.style.opacity = (1 - loaded).toFixed(3);
     lead.style.opacity = (chrome || at.up > 0.5 ? 1 - loaded : 0).toFixed(3);
     shown.style.opacity = loaded.toFixed(3);
-    // The keys: each letter pressed as it is typed, its bubble over it for a moment, and the key that goes at the Enter.
-    const pressed = {};
-    chars.forEach((ch, i) => {
-      const id = keyOf(ch), since = l - (t.typeFrom + span * i / count);
-      if (id && since >= -0.02 && since < 0.16) pressed[id] = Math.max(pressed[id] ?? 0, 1 - smooth(since / 0.16));
-    });
+    // The keys: each character pressed as it is typed, its bubble over it for a moment, the other layer shown
+    // first when a digit or a sign comes after letters (or a letter after them), and the key that goes at the Enter.
+    const {layer: board, pressed} = keysAt(l, presses, {from: t.typeFrom, step: span / count});
+    for (const id in pressed) pressed[id] = 1 - smooth(1 - pressed[id]);
     const sent = l - t.enter;
     if (sent >= -0.04 && sent < 0.2) pressed.go = 1 - smooth(sent / 0.2);
-    keys.press(pressed);
+    keys.press(pressed, board);
     const load = clamp((l - t.enter) / (t.shown - t.enter + 0.25));
     set(progress, {transform: `scaleX(${(1 - (1 - load) ** 2.2).toFixed(4)})`, opacity: (l > t.enter ? 1 - smooth((l - t.shown - 0.2) / 0.2) : 0).toFixed(3)});
     // The page comes in once it has loaded, and a page taller than the screen is read down slowly.

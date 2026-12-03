@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {browserWindow, deviceOf, fieldAt, hopAt, hostOf, inFrame, keyboardAt, phoneBrowser, phoneShotsOf, pointerAt, scrollAt, shotsOf} from '../source/lib/components/browser.mjs';
-import {KEYBOARD, keyboardKeys, keyOf} from '../source/lib/components/keyboard.mjs';
+import {KEYBOARD, LAYERS, keyboardKeys, keyOf, keyPresses, keysAt} from '../source/lib/components/keyboard.mjs';
 import {SCREEN} from '../source/lib/components/thread.mjs';
 import {DESK_APPS, DESK_BROWSERS, deskApp, deskApps, deskLayout, deskPicture} from '../source/lib/components/desk.mjs';
 import {dockPicture, dockTile} from '../source/lib/components/dock.mjs';
@@ -160,15 +160,47 @@ test('a tall frame plays it on a phone and any other on a computer, unless it sa
   assert.equal(deviceOf({device: 'phone', enter: 'stood'}, 1080, 1920), 'computer');
 });
 
-test('the keyboard: every key inside the screen and on its own, the keys of an address there to be pressed', () => {
-  const keys = keyboardKeys(SCREEN.w);
-  for (const key of keys) assert.ok(key.x >= 0 && key.x + key.w <= SCREEN.w + 1e-9 && key.y + key.h <= KEYBOARD.h, key.id);
-  for (const a of keys) for (const b of keys) if (a !== b) assert.ok(a.x + a.w <= b.x + 1e-9 || b.x + b.w <= a.x + 1e-9 || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} on ${b.id}`);
-  const ids = new Set(keys.map(key => key.id));
-  for (const ch of 'help.nook.app/articles/move-a-booking') if (keyOf(ch)) assert.ok(ids.has(keyOf(ch)), ch);
-  assert.equal(keyOf('N'), 'n');
-  assert.equal(keyOf('-'), null);
-  assert.ok(ids.has('go') && ids.has('.com'));
+test('the keyboard: every key of each layer inside the screen and on its own, every key of an address there to be pressed', () => {
+  for (const layer of LAYERS) {
+    const keys = keyboardKeys(SCREEN.w, 'go', layer);
+    for (const key of keys) assert.ok(key.x >= 0 && key.x + key.w <= SCREEN.w + 1e-9 && key.y + key.h <= KEYBOARD.h, `${layer} ${key.id}`);
+    for (const a of keys) for (const b of keys) if (a !== b) assert.ok(a.x + a.w <= b.x + 1e-9 || b.x + b.w <= a.x + 1e-9 || a.y + a.h <= b.y || b.y + b.h <= a.y, `${layer}: ${a.id} on ${b.id}`);
+    assert.equal(new Set(keys.map(key => key.id)).size, keys.length, `${layer}: an id twice`);
+    assert.ok(keys.some(key => key.id === 'go') && keys.some(key => key.id === '.com'));
+  }
+  const ids = Object.fromEntries(LAYERS.map(layer => [layer, new Set(keyboardKeys(SCREEN.w, 'go', layer).map(key => key.id))]));
+  for (const ch of 'help.nook-24.app/articles/move-a-booking?id=7&x:1') {
+    const key = keyOf(ch);
+    if (key) for (const layer of key.layer ? [key.layer] : LAYERS) assert.ok(ids[layer].has(key.id), `${ch} on ${layer}`);
+  }
+  assert.deepEqual(keyOf('N'), {id: 'n', layer: 'letters'});
+  assert.deepEqual(keyOf('-'), {id: '-', layer: 'numbers'});
+  assert.deepEqual(keyOf('7'), {id: '7', layer: 'numbers'});
+  assert.deepEqual(keyOf('/'), {id: '/', layer: null});
+  assert.equal(keyOf('_'), null);
+  assert.equal(keyOf('ж'), null);
+});
+
+test('a typed address presses the other layer\'s key before a digit or a hyphen after letters, and back', () => {
+  const steps = keyPresses('ab-12.c');
+  assert.deepEqual(steps.map(s => `${s.layer}:${s.id}@${s.slot}`),
+    ['letters:a@0', 'letters:b@1', 'letters:numbers@1.5', 'numbers:-@2', 'numbers:1@3', 'numbers:2@4', 'numbers:.@5', 'numbers:letters@5.5', 'letters:c@6']);
+  // Every press is a key of the layer shown then, and the layer changes only after its key is pressed.
+  for (const s of steps) assert.ok(keyboardKeys(SCREEN.w, 'go', s.layer).some(key => key.id === s.id), `${s.layer} ${s.id}`);
+  const at = (l) => keysAt(l, steps, {from: 1, step: 0.1});
+  assert.equal(at(1.12).layer, 'letters');
+  assert.ok(at(1.152).pressed.numbers > 0 && at(1.152).layer === 'letters');
+  assert.equal(at(1.25).layer, 'numbers');
+  assert.ok(at(1.31).pressed['1'] > 0);
+  assert.equal(at(1.6).layer, 'letters');
+  assert.ok(at(1.61).pressed.c > 0);
+  // However fast the typing, a key is pressed on the board it belongs to: each press is lit for a moment.
+  for (const step of [0.04, 0.065, 0.1]) for (const s of steps) {
+    const time = 1 + step * s.slot, seen = [0, 0.01, 0.03].some(d => (keysAt(time + d, steps, {from: 1, step}).pressed[s.id] ?? 0) > 0);
+    assert.ok(seen, `${s.id} at ${step}`);
+  }
+  assert.equal(keyPresses('nook.app').length, 8);
+  assert.ok(keyPresses('nook.app').every(s => s.layer === 'letters'));
 });
 
 test('on a phone the address stands at rest, goes over the keyboard while it is typed, and comes back', () => {
