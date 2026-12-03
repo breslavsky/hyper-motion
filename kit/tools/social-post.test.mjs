@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {cameraPath} from '../source/lib/components/camera/camera.mjs';
 import {CARD, NETWORKS, THEMES, cardWidth, textWidth, pieces, layoutPost, actionPlaces, shotsOf, looksOf, poseOf} from '../source/lib/components/post.mjs';
 
 const require = createRequire(import.meta.url);
@@ -146,6 +147,27 @@ test('a close-up keeps to the card and cuts no line by its side, in every format
           }
         }
       }
+    }
+  }
+});
+
+test('a glide goes straight: on its way the camera never stands back and comes again', () => {
+  for (const [W, H] of [[1920, 1080], [1080, 1920]]) {
+    const width = cardWidth(W, H), column = textWidth('x', width);
+    for (const laid of [layoutPost([{words: 48, media: 1, across: column - 20, named: 220}], 'x', width),
+      layoutPost([{words: 24, media: 0, across: 150, named: 120}, {words: 72, media: 0, across: column, named: 260}, {words: 24, media: 1, across: 200, named: 160}], 'x', width)]) {
+      const times = {looks: laid.rows.length > 1 ? [1, 3.5, 6] : [1, 3.5], like: 8.5, out: 9.5};
+      const shots = shotsOf({...laid, times});
+      const way = cameraPath(shots.map(shot => ({at: shot.at, cut: shot.cut, move: shot.move, pull: shot.pull, push: 0, dip: 0,
+        pose: shot.whole ? {x: width / 2, y: laid.height / 2, zoom: 1} : poseOf(shot.rect, laid, {w: W, h: H}, {fill: shot.fill})})), {end: 10.5});
+      shots.forEach((shot, i) => {
+        if (!i || shot.cut) return;
+        const from = way(shot.at - shot.move), to = way(shot.at);
+        for (let step = 1; step < 20; step++) {
+          const now = way(shot.at - shot.move + shot.move * step / 20);
+          for (const key of ['x', 'y', 'zoom']) assert.ok(now[key] >= Math.min(from[key], to[key]) - 1e-9 && now[key] <= Math.max(from[key], to[key]) + 1e-9, `${W}x${H} shot ${i}: ${key} leaves the way between its ends`);
+        }
+      });
     }
   }
 });

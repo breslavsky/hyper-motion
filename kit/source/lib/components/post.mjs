@@ -110,7 +110,8 @@ export function shotsOf({rows, height, width = CARD.w, times, network = 'x', sti
   const card = {x: 0, y: 0, w: width, h: height}, whole = at => ({at, rect: card, fill: 0.86, cut: at > 0, whole: true});
   const shots = [{...whole(0), push: 0.04}];
   if (still) return shots;
-  const glide = (at, rect, fill = 0.8) => { const room = at - shots.at(-1).at; if (room >= 0.5) shots.push({at, rect, fill, move: Math.min(0.75, room * 0.6), pull: 0.05}); };
+  // A glide goes straight to the next thing: standing back on so short a way reads as a twitch of the camera.
+  const glide = (at, rect, fill = 0.8) => { const room = at - shots.at(-1).at; if (room >= 0.5) shots.push({at, rect, fill, move: Math.min(0.75, room * 0.6), pull: 0}); };
   const read = row => union(union(row.avatar, row.head), row.words ?? row.head);
   if (rows.length > 1) {
     rows.forEach((row, i) => {
