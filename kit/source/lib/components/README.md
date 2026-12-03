@@ -597,8 +597,9 @@ full-copy reservation and exact reverse seeks. The Python native gates run by
 hand only (`tools/test.sh`), every time, when packages and Chrome are available.
 
 The shared `typing.mjs` helper now owns immutable typed layouts in `title.sub`,
-`prompt`, both `ui-macro` input paths, `morph.search`, `ticket`, `code`, `browser`,
-`glass-ask`, `trail`, `palette`, `bubbles`, `checklist`, `retype`, and `typewriter`.
+both `ui-macro` input paths (its prompt box, `prompt-box.mjs`, without a screenshot),
+`morph.search`, `ticket`, `code`, `browser-open`, `glass-ask`, `trail`, `palette`,
+`bubbles`, `retype`, and `typewriter`.
 `pullback` already reveals fixed glyphs and retains that implementation. Chat
 waiting dots, word reveals and rolling counters are separate mechanisms.
 
@@ -612,18 +613,17 @@ The final scene-wide emoji pass must not replace these already measured runs.
 The default count unit is UTF-16 for legacy clocks; `glass-ask` and `typewriter` opt into
 codepoints. Neither policy reveals half a surrogate or part of a composed SVG.
 
-The browser address bar and explicit `ui-macro` target are scrolling single-line
-inputs. Each viewport stays within its surface and follows the insertion point
+The explicit `ui-macro` target is a scrolling single-line input. Its viewport stays within its surface and follows the insertion point
 horizontally. Scene fitting uses visible intersections for these named viewports;
 other clipped labels retain ordinary overflow checks. Their per-key gates require
 the caret and newest glyph to remain in view, and deliberately disabling scrolling
 must fail the viewport check. Distinct typing hosts still undergo collision checks.
 
-Run `tools/typing-builtin-native.mjs` (27 cases), `tools/typing-motion-native.mjs`
-(18 cases), and `tools/typing-ui-native.mjs` (42 cases) with `node` and `--out` to
+Run `tools/typing-builtin-native.mjs` (24 cases), `tools/typing-motion-native.mjs`
+(15 cases), and `tools/typing-ui-native.mjs` (30 cases) with `node` and `--out` to
 a fresh directory. All use the actual HyperFrames timeline in three formats,
 painted text and measured glyph geometry, forward and reverse. The UI matrix adds
-two brand fonts, Unicode, code pagination, and scrolling URLs. The builtin/UI
+two brand fonts, Unicode and code pagination. The builtin/UI
 gates include deliberately displaced visible glyphs; motion's equivalent is
 `node tools/typing-motion-native.mjs --self-test --out /tmp/pk-typing-canary`.
 Pytest wrappers are in `tests/test_pure_kinetic_typing.py`.

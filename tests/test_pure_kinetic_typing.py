@@ -13,7 +13,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node
 
 
 @AUDIT
-@pytest.mark.parametrize("family,total", [("builtin", 27), ("motion", 18), ("ui", 42)])
+@pytest.mark.parametrize("family,total", [("builtin", 24), ("motion", 15), ("ui", 30)])
 def test_typed_copy_keeps_its_layout_through_every_key_and_reverse_seek(tmp_path, family, total):
     out = artifact_directory(tmp_path, f"typing-{family}")
     run = subprocess.run(

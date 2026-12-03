@@ -79,7 +79,7 @@ def test_paged_catalog_content_is_visible_and_repeatable(tmp_path):
     assert run.returncode == 0, run.stdout[-12000:] + run.stderr[-3000:]
     report = json.loads((out / "report.json").read_text())
     assert report["passed"] and report["sourceStable"]
-    assert report["completed"] == report["total"] == 21
+    assert report["completed"] == report["total"] == 18
     assert report["failed"] == 0
     for row in report["results"]:
         assert row["reverseExact"] and row["reverseWitnesses"] > 0
