@@ -20,6 +20,8 @@ SHEET_WIDTH = 1600
 SHEET_HEIGHT = 2400
 # Between cells.
 GAP = 4
+# The least and the most height of a label's strip above a cell.
+LABEL_MIN, LABEL_MAX = 20, 36
 # Frames of each video on an uploads sheet, while the sheet has room.
 ASSET_VIDEO_FRAMES = 3
 # A picture is grabbed at most this wide before it goes on a sheet.
@@ -59,20 +61,27 @@ def exact_frame_times(times: list[float]) -> list[float]:
     return [round(at, 3) for at in times]
 
 
+def label_band(cell_width: int) -> int:
+    """The height of the strip above a cell that carries its label: the label
+    stands over the picture's top, never on it, where a film's title and a
+    picked thing's top usually are (a label on the frame hid them)."""
+    return max(LABEL_MIN, min(LABEL_MAX, cell_width // 12)) // 2 * 2
+
+
 def layout(count: int, width: int, height: int, columns: int | None = None) -> tuple[int, int, int, int]:
-    """Columns, rows and cell size: the grid with the largest cells that fits
-    the sheet (every cell carries its time, so a row need not be a second;
-    one column of a second's frames left portrait cells about 100 px wide).
-    ``columns`` fixes their number: a row is then one thing (a place of a
-    reference)."""
+    """Columns, rows and cell size (the picture's, without its label's strip):
+    the grid with the largest cells that fits the sheet, strips included
+    (every cell carries its time, so a row need not be a second; one column of
+    a second's frames left portrait cells about 100 px wide). ``columns`` fixes
+    their number: a row is then one thing (a place of a reference)."""
     best: tuple[float, int, int] | None = None
     for cols in ([columns] if columns else range(1, max(1, min(count, MAX_COLUMNS)) + 1)):
         rows = math.ceil(count / cols)
-        scale = min(
-            1.0,
-            (SHEET_WIDTH - GAP * (cols - 1)) / cols / width,
-            (SHEET_HEIGHT - GAP * (rows - 1)) / rows / height,
-        )
+        room = (SHEET_HEIGHT - GAP * (rows - 1)) / rows
+        tall = room / (height + width / 12)
+        if width * tall / 12 < LABEL_MIN:
+            tall = (room - LABEL_MIN) / height
+        scale = min(1.0, (SHEET_WIDTH - GAP * (cols - 1)) / cols / width, tall)
         # Equal cells: fewer rows, so the sheet reads in fewer lines.
         if best is None or scale >= best[0] - 1e-9:
             best = (scale, cols, rows)
@@ -89,11 +98,14 @@ async def _size(path: Path) -> tuple[int, int]:
 async def make_sheet(frames: list[dict], out_path: Path, font: Path | None = None, size: tuple[int, int] | None = None,
                      columns: int | None = None) -> dict:
     """Join ``frames`` ({at, path, label?}, in time order) into one JPEG with
-    a label on each frame (its time unless given). Cells take the shape of
-    ``size`` (the first frame's unless given); a frame of another shape is
-    fitted into its cell. Returns columns, rows and the cell size."""
+    a label above each frame (its time unless given), on a strip of its own.
+    Cells take the shape of ``size`` (the first frame's unless given); a frame
+    of another shape is fitted into its cell. Returns columns, rows, the cell
+    size (the picture's) and the strip's height."""
     width, height = size or await _size(Path(frames[0]["path"]))
     cols, rows, cell_w, cell_h = layout(len(frames), width, height, columns)
+    band = label_band(cell_w)
+    full_h = cell_h + band
     work = out_path.parent / f".{out_path.stem}.work"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
@@ -102,7 +114,7 @@ async def make_sheet(frames: list[dict], out_path: Path, font: Path | None = Non
             label = f.get("label") or ("%.3f" % f["at"]).rstrip("0").rstrip(".") + "s"
             (work / f"{i:03d}.txt").write_text(label, encoding="utf-8")
             shutil.copyfile(f["path"], work / f"{i:03d}.png")
-        size = max(12, cell_w // 9)
+        size = max(12, band - 8)
         fontfile = f"fontfile='{font}':" if font and font.exists() else ""
         # One input per frame keeps each label next to its own frame.
         inputs: list[str] = []
@@ -111,21 +123,21 @@ async def make_sheet(frames: list[dict], out_path: Path, font: Path | None = Non
             inputs += ["-i", str(work / f"{i:03d}.png")]
             graph.append(
                 f"[{i}:v]scale={cell_w}:{cell_h}:force_original_aspect_ratio=decrease:flags=area,"
-                f"pad={cell_w}:{cell_h}:-1:-1:color=0x101010,format=rgb24,"
-                f"drawtext={fontfile}textfile='{work / f'{i:03d}.txt'}':x=6:y=6:fontsize={size}:"
-                f"fontcolor=white:box=1:boxcolor=black@0.65:boxborderw=4[f{i}]"
+                f"pad={cell_w}:{cell_h}:-1:-1:color=0x101010,pad={cell_w}:{full_h}:0:{band}:color=0x101010,format=rgb24,"
+                f"drawtext={fontfile}textfile='{work / f'{i:03d}.txt'}':x=6:y=({band}-th)/2:fontsize={size}:"
+                f"fontcolor=white[f{i}]"
             )
         blanks = cols * rows - len(frames)
         cells = "".join(f"[f{i}]" for i in range(len(frames)))
         if blanks:
             pads = "".join(f"[b{i}]" for i in range(blanks))
-            graph.append(f"color=c=0x101010:s={cell_w}x{cell_h}:d=1,format=rgb24,split={blanks}{pads}")
+            graph.append(f"color=c=0x101010:s={cell_w}x{full_h}:d=1,format=rgb24,split={blanks}{pads}")
             cells += pads
         if cols * rows == 1:
             # xstack needs two inputs; one frame is the sheet itself.
             graph[-1] = graph[-1].removesuffix("[f0]") + "[out]"
         else:
-            positions = "|".join(f"{(i % cols) * (cell_w + GAP)}_{(i // cols) * (cell_h + GAP)}" for i in range(cols * rows))
+            positions = "|".join(f"{(i % cols) * (cell_w + GAP)}_{(i // cols) * (full_h + GAP)}" for i in range(cols * rows))
             graph.append(f"{cells}xstack=inputs={cols * rows}:layout={positions}:fill=0x808080[out]")
         proc = await asyncio.create_subprocess_exec(
             "ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(graph), "-map", "[out]",
@@ -137,7 +149,7 @@ async def make_sheet(frames: list[dict], out_path: Path, font: Path | None = Non
             raise RuntimeError("could not build the frame sheet: " + err.decode(errors="replace")[-400:])
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    return {"columns": cols, "rows": rows, "cellWidth": cell_w, "cellHeight": cell_h}
+    return {"columns": cols, "rows": rows, "cellWidth": cell_w, "cellHeight": cell_h, "labelHeight": band}
 
 
 async def _grab(source: Path, at: float | None, out: Path) -> bool:
