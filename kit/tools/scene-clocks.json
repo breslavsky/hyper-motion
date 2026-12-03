@@ -649,6 +649,11 @@
   "moments": 13,
   "onBeats": 13
  },
+ "browser-open": {
+  "clock": "beats",
+  "moments": 6,
+  "onBeats": 5
+ },
  "doc-open": {
   "clock": "beats",
   "moments": 7,

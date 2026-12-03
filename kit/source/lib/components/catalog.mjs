@@ -586,6 +586,11 @@ export const catalog={
     "renderMode": "dom",
     "owned": true
   },
+  "browser-open": {
+    "family": "ui",
+    "renderMode": "dom",
+    "owned": true
+  },
   "doc-open": {
     "family": "ui",
     "renderMode": "dom",

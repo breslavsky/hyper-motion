@@ -129,6 +129,17 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleStill', name: 'Two pictures, a still camera', args: {beats: 8, camera: 'still', like: false, posts: [
       {name: 'Juniper Studio', handle: 'juniperstudio', time: '1d', text: 'Before and after. Same room, one weekend.', images: ['assets/glass-bahamas.webp', 'assets/glass-bahamas.webp'], replies: '14', reposts: '63', likes: '880', views: '41K'}]}},
   ],
+  // A browser launched from the dock and an address typed: how its window is laid out, its theme, and how it begins.
+  'browser-open': [
+    {exportName: 'ExampleChrome', name: 'Tabs over the address', args: {beats: 12, browser: 'chrome', url: 'nook.app/pricing', title: 'Plans for every table'}},
+    {exportName: 'ExampleDark', name: 'A dark window', args: {beats: 12, theme: 'dark', url: 'juniper.studio', title: 'Rooms that feel like you'}},
+    {exportName: 'ExampleLong', name: 'A long address', args: {beats: 14, browser: 'chrome', url: 'help.nook.app/articles/move-a-booking', title: 'Move a booking'}},
+    {exportName: 'ExampleOpen', name: 'Open already, the address only', args: {beats: 7, launch: false, url: 'nook.app', title: 'Book a table in two taps'}},
+    {exportName: 'ExampleAlone', name: 'Nobody seen', args: {beats: 11, pointer: false, url: 'nook.app'}},
+    {exportName: 'ExampleStood', name: 'As a laptop\'s screen left it', args: {enter: 'stood'}},
+    {exportName: 'ExampleRussian', name: 'In Russian', args: {beats: 12, browser: 'chrome', url: 'nook.ru', title: 'Столик за два касания', tab: 'Новая вкладка', placeholder: 'Поиск или адрес сайта', app: 'Браузер', beside: [{name: 'Проекты', kind: 'folder'}, {name: 'Обложка.png', kind: 'image'}]}},
+    {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 12, url: 'nook.app', title: 'احجز طاولة بلمستين', placeholder: 'ابحث أو اكتب عنوانًا', app: 'المتصفح'}},
+  ],
   // A document opened on a desktop: what its pages are, where the camera goes, and how it begins.
   'doc-open': [
     {exportName: 'ExampleContract', name: 'A contract, one clause marked', args: {beats: 20, file: 'Agreement.pdf', mark: 'either party may cancel within 30 days', beside: [{name: 'Clients', kind: 'folder'}, {name: 'Invoice 114', kind: 'doc'}], pages: [

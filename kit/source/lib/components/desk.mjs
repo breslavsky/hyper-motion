@@ -1,5 +1,6 @@
-// A computer's desktop at rest, for the scene that opens a file on it
-// (scenes/doc-open.mjs) and for a laptop whose screen shows it before
+// A computer's desktop at rest, for the scenes that open something on it (a
+// file, scenes/doc-open.mjs; a browser, scenes/browser-open.mjs) and for a
+// laptop whose screen shows it before
 // (scenes/laptop3d.mjs, `desk`): the same measures and the same paint, so the
 // picture goes over from the screen to the scene with nothing to be seen.
 // A wallpaper in the film's colours, a bar along the top, a column of files
@@ -13,8 +14,24 @@ import {dockPicture, GAP, PAD, RISE} from './dock.mjs';
 export const DESK_APPS = ['folder', 'mail', 'calendar', 'photo', 'music', 'chart', 'terminal'];
 export const DESK_BESIDE = [{name: 'Projects', kind: 'folder'}, {name: 'Cover.png', kind: 'image'}, {name: 'Archive', kind: 'folder'}];
 export const DESK_KINDS = ['folder', 'image', 'doc'];
+// The icon a browser has in the dock, by how its window is laid out (browser.mjs): a compass, a globe.
+export const DESK_BROWSERS = {safari: 'compass', chrome: 'globe'};
+/** The dock's apps with a browser's icon among them (`browser`, a kind of DESK_BROWSERS): second, unless it is there already. Its place is `index`. */
+export function deskApps(apps = DESK_APPS, browser) {
+  const icon = DESK_BROWSERS[browser];
+  if (!icon) return {apps, index: -1};
+  const index = apps.indexOf(icon);
+  return index >= 0 ? {apps, index} : {apps: [apps[0], icon, ...apps.slice(1)], index: 1};
+}
 // The base under the film's colours: a desktop is its own place, whatever the film's ground.
 const BASE = '#0d0d16';
+/** The colours of an app's window on the desktop, by theme: its bar, a side strip, the room inside, words, quieter words, hairlines, and a chip or field on the bar. */
+export const DESK_THEMES = {
+  dark: {bar: '#2c2d33', side: '#232429', area: '#3a3b42', ink: '#f2f2f5', dim: '#9d9fab', line: 'rgba(255,255,255,.08)', chip: 'rgba(255,255,255,.1)'},
+  light: {bar: '#f1f1f4', side: '#e6e6ea', area: '#d5d6dc', ink: '#1b1c22', dim: '#6d6f7b', line: 'rgba(0,0,0,.1)', chip: 'rgba(0,0,0,.07)'},
+};
+/** The shadow a window casts on the desktop, and its hairline rim; `u` the frame's pixels of a point at 1080. */
+export const windowShadow = u => `0 ${(26 * u).toFixed(2)}px ${(70 * u).toFixed(2)}px rgba(0,0,0,.55), 0 0 0 ${Math.max(1, u).toFixed(2)}px rgba(255,255,255,.1)`;
 
 /** The film's own colours for the wallpaper: its accent and its look's. */
 export const deskColours = ({accent, palette}) => [...new Set([accent, ...Object.values(palette ?? {})].filter(value => typeof value === 'string' && value))];
@@ -26,14 +43,14 @@ export const deskScreen = (W, H, aspect = 16 / 10) => { const width = Math.max(W
  * pixels (the frame itself unless a laptop's screen, wider or taller than the frame, was
  * gone into): the bar and the dock stand by the screen, the files by the frame, so they
  * are seen whatever the screen's shape. `file` is the one that is opened, the second of
- * the column. Returns the bar, the dock, the files (`{x, y, size, kind, name, own}`, the
+ * the column; without it the column holds only the others. Returns the bar, the dock, the files (`{x, y, size, kind, name, own}`, the
  * square of each icon) and the words (`labels`: `{x, y, text, size, weight, align}`,
  * `y` the middle of the line).
  */
 export function deskLayout({W, H, screen = {x: 0, y: 0, w: W, h: H}, file, beside = DESK_BESIDE, clock = '9:41'}) {
   const u = Math.min(W, H) / 1080, bar = {x: screen.x, y: screen.y, w: screen.w, h: 38 * u};
   const size = 92 * u, cell = 152 * u, column = W - 44 * u - cell / 2, top = Math.max(bar.y + bar.h, 0) + 40 * u;
-  const others = beside.slice(0, 3), order = [others[0], {name: file, kind: 'doc', own: true}, ...others.slice(1)].filter(Boolean);
+  const others = beside.slice(0, 3), order = [others[0], file === undefined ? null : {name: file, kind: 'doc', own: true}, ...others.slice(1)].filter(Boolean);
   const files = order.map((item, i) => ({...item, own: Boolean(item.own), x: column - size / 2, y: top + i * cell, size}));
   const base = 60 * u, tall = base + 2 * base * PAD * 0.72;
   // The dock stands at the foot of the screen, and never under the frame's own foot: gone into, a laptop's screen is taller than the frame.
@@ -43,6 +60,12 @@ export function deskLayout({W, H, screen = {x: 0, y: 0, w: W, h: H}, file, besid
     {x: bar.x + bar.w - 34 * u, y: bar.y + bar.h / 2, text: clock, size: 15 * u, weight: 600, align: 'right'},
   ];
   return {u, screen, bar, dock, files, labels};
+}
+
+/** The square of the dock's icon `index` of `apps` in the frame's pixels, as deskPicture paints it. */
+export function deskApp(desk, apps, index) {
+  const {base, x, y} = desk.dock, gap = base * GAP, wide = base * apps.length + gap * (apps.length - 1);
+  return {x: x - wide / 2 + index * (base + gap), y: y - base / 2, size: base};
 }
 
 const f = value => (+value).toFixed(2);
@@ -58,15 +81,16 @@ const ICONS = {
 /**
  * The desktop's shapes as one SVG of `width` x `height` with the frame, W x H, in its
  * middle: the wallpaper in `colours` (the film's own), the bar, the files' icons and the
- * dock. The words are not in it (`deskLayout().labels`).
+ * dock. The words are not in it (`deskLayout().labels`). `hide`: a dock's icon left out of
+ * the picture, for a scene that moves it by itself (dock.mjs `dockTile`).
  */
-export function deskPicture({W, H, width = W, height = H, colours = ['#5b5bff'], apps = DESK_APPS, ...given}) {
+export function deskPicture({W, H, width = W, height = H, colours = ['#5b5bff'], apps = DESK_APPS, hide = -1, ...given}) {
   const screen = {x: (W - width) / 2, y: (H - height) / 2, w: width, h: height};
   const {u, bar, dock, files} = deskLayout({W, H, screen, ...given});
   const glows = [[.2, .25, .75], [.82, .3, .6], [.55, .95, .8]].map(([x, y, r], i) => `<radialGradient id="w${i}" gradientUnits="userSpaceOnUse" cx="${f(screen.x + x * width)}" cy="${f(screen.y + y * height)}" r="${f(r * Math.max(width, height))}"><stop offset="0" stop-color="${colours[i % colours.length]}" stop-opacity=".62"/><stop offset="1" stop-color="${colours[i % colours.length]}" stop-opacity="0"/></radialGradient>`);
   // The dock is the kit's own, at the size of a desktop's: its picture is asked for a frame it would fill.
   const n = apps.length, wide = dock.base * (n + (n - 1) * GAP + 2 * PAD + RISE * 2.1) / 0.9, tall = dock.base * 8;
-  const docked = dockPicture({W: wide, H: tall, width: wide, height: tall, apps, open: -1, ground: 'none'}).replace('<svg ', `<svg x="${f(dock.x - wide / 2)}" y="${f(dock.y - tall / 2)}" `);
+  const docked = dockPicture({W: wide, H: tall, width: wide, height: tall, apps, open: -1, ground: 'none', hide}).replace('<svg ', `<svg x="${f(dock.x - wide / 2)}" y="${f(dock.y - tall / 2)}" `);
   const icon = item => `<g transform="translate(${f(item.x)} ${f(item.y)}) scale(${f(item.size / 92)})"><g filter="url(#lift)">${ICONS[item.kind] ?? ICONS.doc}</g></g>`;
   // What the bar holds beside the clock: a mark at its left end, a signal and a battery at its right.
   const mid = bar.y + bar.h / 2, right = bar.x + bar.w - 96 * u;
@@ -109,4 +133,33 @@ export async function deskCanvas({font = 'sans-serif', ...given}) {
     g.fillText(label.text, label.x, label.y);
   }
   return canvas;
+}
+
+/**
+ * The desktop written into a scene's world: its shapes as one picture, its words as elements over
+ * it in the scene's own font. `stood`: the desktop as a laptop's screen gone into left it, its
+ * screen 16:10 round the frame (deskScreen). `app`: the name of the app in front, in the bar.
+ * The rest is deskPicture's. Returns the layout (`desk`), the screen, the picture, the words
+ * (`words`: `{node, label}`) and the app's name, all in the world's pixels.
+ */
+export function mountDesk(K, world, {stood = false, app, ...given}) {
+  const {W, H, el, set, px} = K, size = stood ? deskScreen(W, H) : {width: W, height: H};
+  const screen = {x: (W - size.width) / 2, y: (H - size.height) / 2, w: size.width, h: size.height};
+  const picture = {W, H, ...size, ...given}, desk = deskLayout({...picture, screen}), u = desk.u;
+  const put = (x, y, style) => { const node = el('div', '', world); set(node, {position: 'absolute', left: px(x), top: px(y), ...style}); return node; };
+  const wallpaper = el('img', '', world);
+  wallpaper.alt = ''; wallpaper.src = deskAddress(picture);
+  set(wallpaper, {position: 'absolute', left: px(screen.x), top: px(screen.y), width: px(screen.w), height: px(screen.h), display: 'block'});
+  K.defer(wallpaper.decode().catch(() => {}));
+  const words = desk.labels.map(label => {
+    const node = put(label.x, label.y, {transform: `translate(${label.align === 'center' ? '-50%' : '-100%'},-50%)`, fontSize: px(label.size), fontWeight: String(label.weight), lineHeight: '1', color: '#ffffff', whiteSpace: 'nowrap', textShadow: `0 ${px(u)} ${px(5 * u)} rgba(0,0,0,.55)`});
+    el('span', '', node, label.text).setAttribute('dir', 'auto');
+    return {node, label};
+  });
+  let name = null;
+  if (app !== undefined) {
+    name = put(desk.bar.x + 60 * u, desk.bar.y + desk.bar.h / 2, {transform: 'translateY(-50%)', fontSize: px(15 * u), fontWeight: '700', lineHeight: '1', color: '#ffffff', whiteSpace: 'nowrap', opacity: '0'});
+    el('span', '', name, app).setAttribute('dir', 'auto');
+  }
+  return {desk, screen, picture, wallpaper, words, app: name, u};
 }

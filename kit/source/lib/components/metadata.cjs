@@ -17,6 +17,8 @@ function projectPathProblems(path,field){
 // A video may also be one of ours on the public CDN, as every file of a component is, and the clips of a film that shows
 // the library; it is served with CORS, so it can be a texture.
 const PUBLIC_VIDEO=/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:mp4|webm)$/;
+// A picture of ours on the public CDN, as the examples' are: a scene may take one beside the project's.
+const PUBLIC_PICTURE=/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/;
 const videoPathProblems=(path,field)=>PUBLIC_VIDEO.test(path)?[]:projectPathProblems(path,field);
 // What a device's screen shows (a laptop's, a tablet's): the film's picture or
 // video, or a module that draws it (drawn-screen.mjs), one of them.
@@ -29,7 +31,7 @@ function screenProblems(s){
     ...given.flatMap(([field,pattern,kinds])=>typeof s[field]==='string'&&!pattern.test(s[field].split(/[?#]/,1)[0])?[`${field} must be ${kinds}`]:[])];
 }
 // A dock of apps and the launched one's own icon: of dock-launch, and of a device whose screen shows it.
-const DOCK_APPS=["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"];
+const DOCK_APPS=["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","compass","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"];
 const DOCK_PLACES=['middle','bottom'];
 // What may lie on a desktop beside the file that is opened (desk.mjs).
 const DESK_KINDS=['folder','image','doc'];
@@ -94,12 +96,13 @@ function devicePair(s,next){
   const shared=Object.fromEntries(DOCK_SHARED.map(field=>[field,s[field]??next[field]]).filter(([,value])=>value!==undefined));
   return [{...s,dock:true,...shared},{...next,...shared,enter:'stood',in:'cut',stands:s.comesTo??'middle'}];
 }
-// A laptop the picture goes into and the document opened after it are one desktop: the laptop's screen shows
-// what the second scene begins on. [this scene, the next] as they are played.
+// A laptop the picture goes into and the document or the browser opened after it are one desktop: the laptop's
+// screen shows what the second scene begins on. [this scene, the next] as they are played.
 const DESK_SHARED=['file','beside','apps','clock'];
 function deskPair(s,next){
-  if(s.exit!=='into'||next?.type!=='doc-open'||s.video||s.draw||s.image||s.dock)return null;
-  return [{...s,desk:Object.fromEntries(DESK_SHARED.map(field=>[field,next[field]]).filter(([,value])=>value!==undefined))},{...next,enter:'stood',in:'cut'}];
+  if(s.exit!=='into'||!['doc-open','browser-open'].includes(next?.type)||s.video||s.draw||s.image||s.dock)return null;
+  const browser=next.type==='browser-open'&&next.launch!==false?{browser:next.browser??'safari'}:{};
+  return [{...s,desk:{...Object.fromEntries(DESK_SHARED.map(field=>[field,next[field]]).filter(([,value])=>value!==undefined)),...browser}},{...next,enter:'stood',in:'cut'}];
 }
 const deviceNote=(s,next)=>s.dock&&s.exit==='into'&&next?.type!=='dock-launch'?'its screen shows a dock and the picture goes into it: make the next scene dock-launch, which launches it':'';
 const DEVICE_GUIDE='"into": the picture goes into the screen until the screen is the whole frame, and the next scene begins there: the same picture or video as footage, or what the app does next. When the next scene is dock-launch, the screen shows its dock by itself, at the foot of the screen, and it has come to the middle when the frame is full: nothing to repeat, the two scenes share apps, open, image and tile. dock: true without such a scene: the screen just shows a dock. stands: where the dock stands on the screen, "bottom" (default) or "middle"; comesTo: where it is in the full frame, "middle" (default) or "bottom". full, with "into": the beat from the scene\'s start the screen is the whole frame on (any number; by default as the scene ends).';
@@ -2047,13 +2050,14 @@ validate(s){
   "draw":{"kind":"string","min":5,"max":300,"optional":true},
   "hand":{"kind":"bool","optional":true},
   "desk":{"kind":"object","optional":true,"fields":{
-    "file":{"kind":"string","min":1,"max":22},
+    "file":{"kind":"string","min":1,"max":22,"optional":true},
+    "browser":{"kind":"enum","values":["safari","chrome"],"optional":true},
     "beside":{"kind":"array","min":0,"max":3,"optional":true,"of":{"kind":"object","fields":{"name":{"kind":"string","min":1,"max":16},"kind":{"kind":"enum","values":DESK_KINDS}}}},
     "apps":{"kind":"array","min":3,"max":9,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
     "clock":{"kind":"string","min":3,"max":5,"optional":true}}},
   ...deviceFields(["hold","into"])
 },
-"guide":"laptop3d {image?, video?, draw?, desk?, hand?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. exit: how it ends. \"hold\" (default): the camera drifts by the open laptop. "+DEVICE_GUIDE+" When the next scene is doc-open (and the laptop has no image, video or draw), the screen shows that scene's desktop by itself and the picture goes into it, for the file to be opened there. desk: {file} without such a scene: the screen just shows a desktop with that file on it. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
+"guide":"laptop3d {image?, video?, draw?, desk?, hand?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. exit: how it ends. \"hold\" (default): the camera drifts by the open laptop. "+DEVICE_GUIDE+" When the next scene is doc-open or browser-open (and the laptop has no image, video or draw), the screen shows that scene's desktop by itself and the picture goes into it, for the file or the browser to be opened there. desk: {file} without such a scene: the screen just shows a desktop with that file on it. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
 "sample":{"type":"laptop3d","beats":8},
 // The model and the hand's clips at their public address, as every file a
 // component needs beyond its code.
@@ -2645,7 +2649,7 @@ validate(s){
   "image":{"kind":"string","min":1,"max":300,"optional":true},
   "land":{"kind":"number","min":2,"max":7.5,"optional":true}
 },
-"guide":"app-roll {items[3-12 {text, icon?, color?}], text?, images?, image?, land?}: names roll up over a drum past the middle of the frame, each with its icon and in a colour of its own, the one in the middle large and bright and its neighbours turning away over the edge; the drum starts slowly, runs fast, slows down and stops on a beat on the one line they are all part of. items = the names in order, up to 22 characters each: apps, features, integrations, tools, cities, people. icon = one of the kit's own for a name: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal. color = the name's own #hex; without it a name is the colour of its icon, and names without one go round the colour wheel. images = the names' own icons or logos instead, one for each item in order (an SVG stays sharp). text = the line it stops on, up to 24 characters (\"All in one studio\"), white; without it the drum stops on the last name. image = a logo before that line. land: the beat from the scene's start the drum stops on (any number, such as a hit of the music; about three quarters in by default). For everything that is included, what it works with, many things that come down to one. 4-8 beats.",
+"guide":"app-roll {items[3-12 {text, icon?, color?}], text?, images?, image?, land?}: names roll up over a drum past the middle of the frame, each with its icon and in a colour of its own, the one in the middle large and bright and its neighbours turning away over the edge; the drum starts slowly, runs fast, slows down and stops on a beat on the one line they are all part of. items = the names in order, up to 22 characters each: apps, features, integrations, tools, cities, people. icon = one of the kit's own for a name: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, compass, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal. color = the name's own #hex; without it a name is the colour of its icon, and names without one go round the colour wheel. images = the names' own icons or logos instead, one for each item in order (an SVG stays sharp). text = the line it stops on, up to 24 characters (\"All in one studio\"), white; without it the drum stops on the last name. image = a logo before that line. land: the beat from the scene's start the drum stops on (any number, such as a hit of the music; about three quarters in by default). For everything that is included, what it works with, many things that come down to one. 4-8 beats.",
 "sample":{"type":"app-roll","beats":6,"text":"One studio","items":[{"text":"Video","icon":"film"},{"text":"Motion","icon":"spark"},{"text":"Photo","icon":"photo"},{"text":"Writing","icon":"pen"},{"text":"Sound","icon":"voice"},{"text":"Charts","icon":"chart"},{"text":"Painting","icon":"palette"},{"text":"3D models","icon":"cube"},{"text":"Music","icon":"record"}]},
 "items":function items(s){return Array.isArray(s.items)?s.items:[];},
 "validateMedia":function(s){return [...registryMediaProblems(s.images===undefined?[]:s.images),...(s.image===undefined?[]:projectPathProblems(s.image,'image path'))];},
@@ -2711,7 +2715,7 @@ validate(s){
 // The scene has a camera of its own: the look's (a drift, a punch on a cut, a kick on the beat) stays off it.
 "still":function still(){return true;},
 "validateMedia":function(s){
-      const own=path=>CHAT_FACES.includes(path)||/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path)?[]:projectPathProblems(path,'image path');
+      const own=path=>CHAT_FACES.includes(path)||PUBLIC_PICTURE.test(path)?[]:projectPathProblems(path,'image path');
       return [...(s.avatar===undefined?[]:own(s.avatar)),...(Array.isArray(s.people)?s.people.flatMap(person=>person?.avatar===undefined?[]:own(person.avatar)):[]),...this.items(s).flatMap(item=>[...(item?.image===undefined?[]:own(item.image)),...(Array.isArray(item?.images)?item.images.flatMap(own):[])])];
     },
 "validate":function validate(s){
@@ -2795,7 +2799,7 @@ validate(s){
 // The scene has a camera of its own: the look's stays off it.
 "still":function still(){return true;},
 "validateMedia":function(s){
-      const own=path=>CHAT_FACES.includes(path)||/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path)?[]:projectPathProblems(path,'image path');
+      const own=path=>CHAT_FACES.includes(path)||PUBLIC_PICTURE.test(path)?[]:projectPathProblems(path,'image path');
       return this.items(s).flatMap(item=>[...(item?.avatar===undefined?[]:own(item.avatar)),...(item?.image===undefined?[]:own(item.image)),...(Array.isArray(item?.images)?item.images.flatMap(own):[])]);
     },
 "validate":function validate(s){
@@ -2896,7 +2900,7 @@ validate(s){
 // The scene has a camera of its own: the look's stays off it.
 "still":function still(){return true;},
 "validateMedia":function(s){
-      const own=path=>CHAT_FACES.includes(path)||/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path)?[]:projectPathProblems(path,'image path');
+      const own=path=>CHAT_FACES.includes(path)||PUBLIC_PICTURE.test(path)?[]:projectPathProblems(path,'image path');
       return [s.avatar,s.cover,...(Array.isArray(s.photos)?s.photos:[]),...(Array.isArray(s.highlights)?s.highlights.map(item=>item?.image):[])].filter(path=>path!==undefined).flatMap(own);
     },
 "validate":function validate(s){
@@ -3015,7 +3019,7 @@ validate(s){
     },
 "validateMedia":function(s){
       // A picture may also be one of ours on the public CDN, as the examples' are.
-      const own=path=>/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path);
+      const own=path=>PUBLIC_PICTURE.test(path);
       return this.items(s).flatMap((page,i)=>[['figure','figure path'],['image','image path'],['draw','draw path']].flatMap(([field,said])=>page?.[field]===undefined||(field!=='draw'&&own(page[field]))?[]:projectPathProblems(page[field],`pages[${i}].${said}`)));
     },
 "validate":function validate(s){
@@ -3068,6 +3072,75 @@ validate(s){
       cue(t.leave,'whoosh',.3);
       if(typeof s.mark==='string')cue(t.arrive,'pop',.45);
     }}
+,"browser-open":{
+"section":"UI",
+// A web browser launched from a computer's dock and an address typed into it: the pointer clicks the browser's icon,
+// the icon hops, the window grows out of it, the camera comes to the address bar while the address is typed, and the
+// page comes in (scenes/browser-open.mjs; the desktop is desk.mjs, the window, the pointer and the camera's shots
+// browser.mjs). Ours from scratch; it names no browser and shows no mark of one.
+"copyFields":["url","title"],
+"previewVariants":["browser","theme"],
+"fields":{
+  "url":{"kind":"string","min":3,"max":60},
+  "browser":{"kind":"enum","values":["safari","chrome"],"optional":true},
+  "image":{"kind":"string","min":1,"max":300,"optional":true},
+  "title":{"kind":"string","min":1,"max":40,"optional":true},
+  "tab":{"kind":"string","min":1,"max":20,"optional":true},
+  "placeholder":{"kind":"string","min":1,"max":40,"optional":true},
+  "theme":{"kind":"enum","values":["light","dark"],"optional":true},
+  "launch":{"kind":"bool","optional":true},
+  "beside":{"kind":"array","min":0,"max":3,"optional":true,"of":{"kind":"object","fields":{
+    "name":{"kind":"string","min":1,"max":16},
+    "kind":{"kind":"enum","values":DESK_KINDS}}}},
+  "apps":{"kind":"array","min":3,"max":8,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
+  "app":{"kind":"string","min":1,"max":14,"optional":true},
+  "clock":{"kind":"string","min":3,"max":5,"optional":true},
+  "pointer":{"kind":"bool","optional":true},
+  "enter":{"kind":"enum","values":["show","stood"],"optional":true}
+},
+"guide":"browser-open {url, browser?, image?, title?, tab?, placeholder?, theme?, launch?, beside?, apps?, app?, clock?, pointer?, enter?}: a web browser opened on a computer and an address typed into it. A desktop stands: a wallpaper in the film's colours, a bar along the top, a few files, a dock. A mouse pointer clicks the browser's icon in the dock, the icon hops, the browser's window grows out of it, the pointer clicks the address bar and the camera comes to it while the address is typed letter by letter, then the page loads and the camera goes back to the whole window. url = what is typed, as a person types it (nook.app, nook.app/pricing), up to 60 characters; once the page is in, the bar shows the site's name. browser: how the window is laid out, \"safari\" (default: one row, the address in its middle, a compass in the dock) or \"chrome\" (a row of tabs over a row with the address at its left, a globe in the dock); it names no browser and shows no mark of one. image = the page: a screenshot of the site (the user's upload, or a picture of the page taken for the film), as wide as the window, taller ones scrolled slowly once the page is in. Without image the page is drawn: the site's name, title as its headline (up to 40 characters; default the site's name) and blocks in the film's colours. tab = the empty tab's name before the page is in (chrome; default New Tab); placeholder = the bar's words before anything is typed (default Search or type a URL); write both in the film's language. theme: the window's, light (default) or dark. launch: false and the window stands open from the start, the scene begins at the address: for a short scene. beside = up to three files on the desktop, {name, kind: folder, image or doc}; apps = the dock's other icons by name, as in dock-launch (the browser's own is put second). app = the name in the bar once the browser is open (default Browser; write it in the film's language). clock = the time in the bar (default 9:41). pointer: false and nobody is seen: the browser opens and the address is typed by themselves. Right after laptop3d with exit \"into\" (and no image, video or draw) the laptop's screen shows this very desktop, the browser's icon in its dock, and the picture goes into it: the two scenes are one, nothing to repeat. For a site or a web app found and opened: a product shown where people meet it, an address to remember, \"just go to\". 9-16 beats; 6-10 with launch false.",
+"sample":{"type":"browser-open","beats":12,"url":"nook.app","title":"Book a table in two taps"},
+// The scene has a camera of its own: the look's (a drift, a punch on a cut, a kick on the beat) stays off it.
+"still":function still(){return true;},
+"validateMedia":function(s){
+      if(s.image===undefined)return [];
+      return PUBLIC_PICTURE.test(s.image)?[]:projectPathProblems(s.image,'image path');
+    },
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)];
+      if(typeof s.image==='string'&&!/\.(jpe?g|png|webp|avif|gif|svg)$/i.test(s.image.split(/[?#]/,1)[0]))errors.push('image must be a picture (jpg, png, webp, avif, gif, svg)');
+      if(typeof s.url==='string'&&(/\s/.test(s.url.trim())||!/\.[a-z\d-]{2,}(?:[/?#:]|$)/i.test(s.url.trim().replace(/^[a-z][\w+.-]*:\/\//i,''))))errors.push(`url: "${s.url}" is no address; write a site as it is typed, such as nook.app or nook.app/pricing`);
+      if(Array.isArray(s.apps)&&new Set(s.apps).size!==s.apps.length)errors.push('apps: every icon once');
+      if(s.launch===false&&(s.apps!==undefined||s.beside!==undefined))errors.push('launch: false shows no dock to launch from; give no apps or beside');
+      const [least,most]=s.launch===false?[6,12]:[9,18];
+      if(Number.isFinite(s.beats)&&(s.beats<least||s.beats>most))errors.push(`beats: ${least} to ${most}${s.launch===false?' with launch false':''}`);
+      return errors;
+    },
+// The click on the icon, the window's opening, the click into the bar, the Enter, the page coming in and the camera's
+// arrival back stand on the half beats; the typing between takes what a hand takes, faster in a short scene.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/12,half=b/2,up=x=>Math.ceil(x/half-1e-6)*half;
+      const launch=s.launch!==false,n=[...String(s.url??'')].length;
+      // The pauses between the moments are a hand's at an easy pace; a scene too short for them (a fast tempo at
+      // its fewest beats) takes them shorter, as far as half, so the page is in and seen before the scene ends.
+      const plan=f=>{
+        const click=launch?up((s.enter==='stood'?.7:.9)*f):undefined,open=launch?click+half:undefined,opened=launch?open+.55*f:0;
+        const focus=up(launch?opened+.45*f:f),typeFrom=focus+.2*f;
+        const typing=Math.max(.35,Math.min(Math.min(2.2,Math.max(.5,n*.065)),len-typeFrom-2.2));
+        const typeTo=typeFrom+typing,enter=up(typeTo+.15*f),shown=up(enter+.45*f),arrive=up(shown+.75*f);
+        return {click,open,opened,focus,typeFrom,typeTo,enter,shown,leave:arrive-.65*f,arrive};
+      };
+      let t=plan(1);
+      for(let f=.95;t.arrive>len-.4&&f>=.5-1e-9;f-=.05)t=plan(f);
+      return t;
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat),text=[...String(s.url??'')];
+      if(s.launch!==false){if(s.pointer!==false)cue(t.click,'click',.5);cue(t.open,'whoosh',.35);}
+      if(s.pointer!==false)cue(t.focus,'click',.4);
+      text.forEach((ch,i)=>{if(ch!==' ')cue(t.typeFrom+(t.typeTo-t.typeFrom)*i/text.length,'type',.3);});
+      cue(t.enter,'click',.55);cue(t.shown,'pop',.4);cue(t.leave,'whoosh',.3);
+    }}
 ,"dock-launch":{
 "opener":true,
 "signature":true,
@@ -3083,7 +3156,7 @@ validate(s){
   "enter":{"kind":"enum","values":["pour","rise","stood"],"optional":true},
   "land":{"kind":"number","min":0.5,"max":5.5,"optional":true}
 },
-"guide":"dock-launch {apps?, open?, image?, tile?, pointer?, stands?, enter?, land?}: an app launched from a dock, all vector, with no words. The icons pour out of one another and the bar opens under them, a mouse pointer runs along the dock and every icon grows as it passes, it clicks the app it stops at and that icon hops, the dock closes in behind that icon, and the picture goes into it, through a ring of its light, to black, as an app opens. The scene after it is what the app shows: its screen, a recording, the first scene of the demonstration. apps = 4 to 10 icons of the kit's own, by name, in order: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal; without it ten of them. A tall or square film shows the five or seven round the launched one. open = which of them is launched, from 0 (the middle one by default). image = the launched app's own icon: the user's logo or app icon, or an SVG you draw yourself and save in assets/ (a vector stays sharp as the picture goes into it). tile: \"glass\" (default) stands the picture in a tile of dark glass like the others, for a mark with no ground of its own; \"full\" fills the tile with it, for a finished app icon. pointer: false and nobody is seen: the icons grow by themselves. An intro above all: the film's first scene, or the one right after a device whose screen shows the dock (ipad3d, laptop3d), which is then the intro with it. For launching a product among the apps people know, for \"all your tools\", for the way into a demonstration. stands: where the dock stands, \"middle\" (default) or \"bottom\" of the frame; from there the launched icon comes into the middle. enter: how it begins. \"pour\" (default): the icons pour out and the bar opens. \"rise\": the whole dock comes up from under the frame. \"stood\": the dock stands already; it is so by itself after a device whose picture was gone into (ipad3d or laptop3d with exit \"into\"). land: the beat from the scene's start the clicked icon lands on (any number, such as a hit of the music; about two thirds in by default). Never the film's last scene. 3-6 beats; with enter \"stood\" 2-6.",
+"guide":"dock-launch {apps?, open?, image?, tile?, pointer?, stands?, enter?, land?}: an app launched from a dock, all vector, with no words. The icons pour out of one another and the bar opens under them, a mouse pointer runs along the dock and every icon grows as it passes, it clicks the app it stops at and that icon hops, the dock closes in behind that icon, and the picture goes into it, through a ring of its light, to black, as an app opens. The scene after it is what the app shows: its screen, a recording, the first scene of the demonstration. apps = 4 to 10 icons of the kit's own, by name, in order: notes, photo, voice, paint, cube, chat, map, spark, film, clock, code, globe, compass, music, chart, heart, folder, palette, rocket, bolt, mail, calendar, pen, record, play, image, terminal; without it ten of them. A tall or square film shows the five or seven round the launched one. open = which of them is launched, from 0 (the middle one by default). image = the launched app's own icon: the user's logo or app icon, or an SVG you draw yourself and save in assets/ (a vector stays sharp as the picture goes into it). tile: \"glass\" (default) stands the picture in a tile of dark glass like the others, for a mark with no ground of its own; \"full\" fills the tile with it, for a finished app icon. pointer: false and nobody is seen: the icons grow by themselves. An intro above all: the film's first scene, or the one right after a device whose screen shows the dock (ipad3d, laptop3d), which is then the intro with it. For launching a product among the apps people know, for \"all your tools\", for the way into a demonstration. stands: where the dock stands, \"middle\" (default) or \"bottom\" of the frame; from there the launched icon comes into the middle. enter: how it begins. \"pour\" (default): the icons pour out and the bar opens. \"rise\": the whole dock comes up from under the frame. \"stood\": the dock stands already; it is so by itself after a device whose picture was gone into (ipad3d or laptop3d with exit \"into\"). land: the beat from the scene's start the clicked icon lands on (any number, such as a hit of the music; about two thirds in by default). Never the film's last scene. 3-6 beats; with enter \"stood\" 2-6.",
 "sample":{"type":"dock-launch","beats":4},
 // The icons of the frame and the one that is launched, among them: a narrow frame shows those around it.
 "row":function row(s,ratio){

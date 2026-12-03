@@ -7,6 +7,8 @@
 // Every answer is a pure function of what it is given, so it is tested in Node
 // (kit/tools/doc-open.test.mjs) and a scene draws the same frame at any moment asked.
 
+import {pointerWay} from './pointer.mjs';
+
 export const SHEET = {w: 600, h: 848, margin: 58, foot: 40};
 const clamp = (value, low = 0, high = 1) => Math.max(low, Math.min(high, value));
 const smooth = u => { const k = clamp(u); return k * k * (3 - 2 * k); };
@@ -86,14 +88,9 @@ export function windowAt(win, icon, g) {
  */
 export function pointerAt(l, {W, H, icon, win, times}) {
   const tip = {x: icon.x + icon.size * 0.56, y: icon.y + icon.size * 0.6};
-  const from = {x: tip.x - Math.min(W * 0.34, H * 0.6), y: tip.y + H * 0.3};
   const rest = {x: Math.min(win.sheet.x + win.sheet.w + (win.area.x + win.area.w - win.sheet.x - win.sheet.w) * 0.5, W * 0.97), y: win.area.y + win.area.h * 0.62};
-  // To the icon: across faster than up, so the way bends.
-  const come = clamp((l - 0.1) / Math.max(0.2, times.click - 0.22)), ax = inOut(come), ay = smooth(come ** 1.35);
-  const go = inOut((l - times.open - 0.12) / 0.75);
-  const x = from.x + (tip.x - from.x) * ax + (rest.x - tip.x) * go, y = from.y + (tip.y - from.y) * ay + (rest.y - tip.y) * go;
-  const press = Math.max(...[times.click, times.open].map(at => Math.sin(Math.PI * clamp((l - at + 0.06) / 0.13))));
-  return {x, y, press, opacity: smooth(come * 3) * (1 - smooth((l - times.leave) / 0.35))};
+  return pointerWay(l, {from: {x: tip.x - Math.min(W * 0.34, H * 0.6), y: tip.y + H * 0.3}, presses: [times.click, times.open], gone: times.leave,
+    legs: [{to: tip, start: 0.1, time: Math.max(0.2, times.click - 0.22)}, {to: rest, start: times.open + 0.12, time: 0.75}]});
 }
 
 /**

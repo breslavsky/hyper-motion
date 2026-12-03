@@ -1673,6 +1673,26 @@
       }
     },
     {
+      "type": "browser-open",
+      "file": "source/lib/components/scenes/browser-open.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "url",
+          "title",
+          "tab",
+          "placeholder",
+          "beside[*].name",
+          "app",
+          "clock"
+        ],
+        "reason": "The address is cut by the field's edge and scrolls with its caret while it is typed, as a browser's field does; a long tab name fades out at the tab's end; the drawn page's headline wraps in its column; the names beside, the app's name and the clock are short by their limits and stand on one line each."
+      }
+    },
+    {
       "type": "doc-open",
       "file": "source/lib/components/scenes/doc-open.mjs",
       "renderMode": "dom",

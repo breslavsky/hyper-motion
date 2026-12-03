@@ -983,6 +983,26 @@ its screen by itself (`desk`, the definitions' `deskPair`): the screen is 16:10 
 the frame, the bar and the dock stand by the screen and the files by the frame. It names
 no system and no viewer, and shows no mark of one. Ours from scratch.
 
+## A browser on a desktop
+
+`browser-open` (scenes/browser-open.mjs) is a web browser launched on a computer and an
+address typed into it: a pointer clicks the browser's icon in the dock, the icon hops, the
+window grows out of it, the pointer clicks the address bar and the camera comes to it while
+the address is typed, then the page loads and the camera goes back to the whole window. It
+stands on what `doc-open` stands on, and adds only its own: `browser.mjs`, the window as a
+model with no page in it (its two layouts, "safari" with one row and the address in its
+middle and "chrome" with a row of tabs over the address, where each part of the bar stands,
+the pointer's way and the camera's shots). The desktop is `desk.mjs` (`mountDesk` writes it
+into a scene, `deskApps` puts the browser's icon into the dock, `deskApp` says where an icon
+stands), the icon that hops is the dock's own tile drawn alone (`dock.mjs` `dockTile`, the
+dock's picture leaving its place empty, `hide`), the window grows by `document.mjs`
+`windowAt`, the pointer is `pointer.mjs` (its arrow and `pointerWay`, the way a hand takes it,
+which `doc-open` and `dock-launch` use too), the typing `typing.mjs` and the camera the shared
+one. The page is a screenshot of the site or drawn in the film's colours. Right after
+`laptop3d` with `exit: "into"` the laptop's screen shows the same desktop with the browser's
+icon in its dock (`deskPair`). It names no browser and shows no mark of one: a compass or a
+globe in the dock, signs drawn as lines. Ours from scratch.
+
 ## A profile on a phone
 
 `social-profile` (scenes/social-profile.mjs) is somebody's profile in a social network,

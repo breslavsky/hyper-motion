@@ -1,17 +1,13 @@
 import metadata from '../metadata.mjs';
 import {createCamera, lookAt, rectIn, smooth, clamp} from '../camera/camera.mjs';
-import {DESK_APPS, DESK_BESIDE, deskAddress, deskColours, deskLayout, deskScreen} from '../desk.mjs';
+import {DESK_APPS, DESK_BESIDE, DESK_THEMES, deskColours, mountDesk, windowShadow} from '../desk.mjs';
 import {SHEET, viewerWindow, pageTops, leafStops, leafEvents, scrollAt, pageAt, windowAt, pointerAt, shotsOf} from '../document.mjs';
+import {pointerNode} from '../pointer.mjs';
 
-// The viewer's own colours by theme; a sheet is white in both.
-const THEMES = {
-  dark: {bar: '#2c2d33', side: '#232429', area: '#3a3b42', ink: '#f2f2f5', dim: '#9d9fab', line: 'rgba(255,255,255,.08)', chip: 'rgba(255,255,255,.1)'},
-  light: {bar: '#f1f1f4', side: '#e6e6ea', area: '#d5d6dc', ink: '#1b1c22', dim: '#6d6f7b', line: 'rgba(0,0,0,.1)', chip: 'rgba(0,0,0,.07)'},
-};
+// The viewer's colours by theme are the desktop's windows' (DESK_THEMES); a sheet is white in both.
 const PAPER = {ink: '#15161c', text: '#2c2e38', dim: '#8b8e9b', line: '#d9dbe3', head: '#b9bcc8', figure: '#e9eaef'};
 // A marker's own yellow, whatever the film's colours: it must show on white under dark words.
 const MARKER = '#ffe14d';
-const DOTS = ['#ff5f57', '#febc2e', '#28c840'];
 // The same number for the same place, between 0 and 1: what looks like chance and is not.
 const seeded = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -28,7 +24,7 @@ export const factory = ({p, cam, accent, palette, K}) => {
   const {W, H, el, set, px} = K;
   const s = p.scene, def = metadata['doc-open'], len = p.ldur ?? p.dur, t = def.times(s, len, p.beatLen);
   const pages = def.items(s), n = pages.length, place = def.markPlace(s), read = def.focusPage(s);
-  const theme = THEMES[s.theme] ?? THEMES.dark, onAccent = K.textOn(accent);
+  const theme = DESK_THEMES[s.theme] ?? DESK_THEMES.dark, onAccent = K.textOn(accent);
   const world = el('div', '', cam);
   set(world, {position: 'absolute', left: '0', top: '0', width: px(W), height: px(H), transformOrigin: '0 0'});
   const put = (parent, x, y, w, h, style = {}) => {
@@ -44,36 +40,20 @@ export const factory = ({p, cam, accent, palette, K}) => {
     return img;
   };
 
-  // The desktop: its shapes are one picture, its words are written over it.
-  const size = s.enter === 'stood' ? deskScreen(W, H) : {width: W, height: H};
-  const screen = {x: (W - size.width) / 2, y: (H - size.height) / 2, w: size.width, h: size.height};
-  const given = {W, H, ...size, colours: deskColours({accent, palette}), file: s.file, beside: s.beside ?? DESK_BESIDE, apps: s.apps ?? DESK_APPS, clock: s.clock ?? '9:41'};
-  const desk = deskLayout({...given, screen}), u = desk.u, icon = desk.files.find(item => item.own);
-  const wallpaper = el('img', '', world);
-  wallpaper.alt = ''; wallpaper.src = deskAddress(given);
-  set(wallpaper, {position: 'absolute', left: px(screen.x), top: px(screen.y), width: px(screen.w), height: px(screen.h), display: 'block'});
-  K.defer(wallpaper.decode().catch(() => {}));
+  // The desktop: its shapes are one picture, its words are written over it (../desk.mjs).
+  const {desk, wallpaper, words, app, u} = mountDesk(K, world, {stood: s.enter === 'stood', colours: deskColours({accent, palette}), file: s.file, beside: s.beside ?? DESK_BESIDE, apps: s.apps ?? DESK_APPS, clock: s.clock ?? '9:41', app: s.app ?? 'Viewer'});
+  const icon = desk.files.find(item => item.own);
   // The file that is opened is selected at the first press: a plate under its icon and its name on the accent.
   const plate = put(world, icon.x - 9 * u, icon.y - 7 * u, icon.size + 18 * u, icon.size + 12 * u, {borderRadius: px(11 * u), background: 'rgba(255,255,255,.17)', opacity: '0'});
   world.insertBefore(plate, wallpaper.nextSibling);
-  let name = null, tag = null;
-  for (const label of desk.labels) {
-    const node = put(world, label.x, label.y, undefined, undefined, {transform: `translate(${label.align === 'center' ? '-50%' : '-100%'},-50%)`, fontSize: px(label.size), fontWeight: String(label.weight), lineHeight: '1', color: '#ffffff', whiteSpace: 'nowrap', textShadow: `0 ${px(u)} ${px(5 * u)} rgba(0,0,0,.55)`}), words = el('span', '', node, label.text);
-    words.setAttribute('dir', 'auto');
-    if (label.file) {
-      name = node;
-      tag = put(world, label.x - node.offsetWidth / 2 - 8 * u, label.y - 13 * u, node.offsetWidth + 16 * u, 26 * u, {borderRadius: px(7 * u), background: accent, opacity: '0'});
-      world.insertBefore(tag, node);
-    }
-  }
-  // The viewer's name in the bar, once it is open.
-  const app = put(world, desk.bar.x + 60 * u, desk.bar.y + desk.bar.h / 2, undefined, undefined, {transform: 'translateY(-50%)', fontSize: px(15 * u), fontWeight: '700', lineHeight: '1', color: '#ffffff', whiteSpace: 'nowrap', opacity: '0'});
-  el('span', '', app, s.app ?? 'Viewer').setAttribute('dir', 'auto');
+  const {node: name, label} = words.find(item => item.label.file);
+  const tag = put(world, label.x - name.offsetWidth / 2 - 8 * u, label.y - 13 * u, name.offsetWidth + 16 * u, 26 * u, {borderRadius: px(7 * u), background: accent, opacity: '0'});
+  world.insertBefore(tag, name);
 
   // The window: its title bar, the strip of small pages, and the room the document scrolls in.
   const win = viewerWindow(W, H), {sheet, area} = win, k = sheet.k, {tops} = pageTops(n, win);
   const frame = put(world, 0, 0, win.w, win.h, {transformOrigin: '0 0', borderRadius: px(win.radius), overflow: 'hidden', background: theme.area, visibility: 'hidden',
-    boxShadow: `0 ${px(26 * u)} ${px(70 * u)} rgba(0,0,0,.55), 0 0 0 ${px(Math.max(1, u))} rgba(255,255,255,.1)`});
+    boxShadow: windowShadow(u)});
   const room = put(frame, win.side, win.title, area.w, area.h, {overflow: 'hidden'}), column = put(room, 0, 0, area.w, undefined);
   const marks = [], drawn = [];
   let focus = null;
@@ -139,7 +119,7 @@ export const factory = ({p, cam, accent, palette, K}) => {
 
   // The title bar: three dots, the file's name, the page it is on and the size it is shown at.
   const bar = put(frame, 0, 0, win.w, win.title, {background: theme.bar, boxShadow: `inset 0 ${px(-Math.max(1, u))} 0 ${theme.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center'});
-  DOTS.forEach((colour, i) => put(bar, (18 + 21 * i) * u, win.title / 2 - 6.5 * u, 13 * u, 13 * u, {borderRadius: '50%', background: colour}));
+  set(K.design.windowControls(bar, {size: 13 * u}), {position: 'absolute', left: px(18 * u), top: px(win.title / 2 - 6.5 * u)});
   const title = el('div', '', bar, s.file);
   title.setAttribute('dir', 'auto');
   set(title, {fontSize: px(15 * u), fontWeight: '600', lineHeight: '1', color: theme.ink, whiteSpace: 'nowrap'});
@@ -169,11 +149,7 @@ export const factory = ({p, cam, accent, palette, K}) => {
   }
 
   // The pointer: a vector, its tip at the node's own corner.
-  let pointer = null;
-  if (s.pointer !== false) {
-    pointer = put(world, 0, 0, 26 * u, 39 * u, {transformOrigin: '0 0', opacity: '0', filter: `drop-shadow(0 ${px(2 * u)} ${px(3 * u)} rgba(0,0,0,.55))`});
-    pointer.innerHTML = '<svg viewBox="0 0 24 36" width="100%" height="100%" aria-hidden="true" style="display:block;overflow:visible"><path d="M1 1v25.500l6-5.700 4.300 10.200 5-2.100-4.300-10h8.500z" fill="#0c0c0e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
-  }
+  const pointer = s.pointer !== false ? pointerNode(K, world, 26 * u) : null;
 
   const view = {w: W, h: H};
   const camera = createCamera({view, duration: len, flash: 0, stops: shotsOf({W, H, win, focus: seen, times: t, part: !marks.length && Number.isFinite(s.focus?.w), rtl: /[\u0590-\u08FF\uFB1D-\uFEFC]/.test(s.mark ?? pages[read]?.title ?? pages[read]?.text ?? '')}).map(shot => ({at: shot.at, move: shot.move, pull: shot.pull, push: shot.push, pose: lookAt(shot.rect, view, {fill: shot.fill, most: 4})}))});

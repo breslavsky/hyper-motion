@@ -1145,6 +1145,16 @@
       "who is behind the product"
     ]
   },
+  "browser-open": {
+    "shows": "A computer's desktop: a mouse pointer clicks the browser in the dock, the icon hops, the window grows out of it, the camera comes to the address bar while an address is typed, and the site's page loads.",
+    "for": [
+      "a site or a web app opened",
+      "an address to remember",
+      "just go to the site",
+      "a product shown where people find it",
+      "a screenshot of a site brought in"
+    ]
+  },
   "doc-open": {
     "shows": "A computer's desktop with a few files: a mouse pointer double-clicks one, a viewer's window grows out of its icon, the document is leafed page by page, and the camera closes in on one line of it while a marker goes over the words.",
     "for": [

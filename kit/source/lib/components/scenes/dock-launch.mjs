@@ -1,6 +1,7 @@
 import metadata from '../metadata.mjs';
 import {DOCK_ICONS, dockIcon} from '../dock-icons.mjs';
 import {BAR, RISE, coloursOf, dockMeasures, tileGlass} from '../dock.mjs';
+import {pointerNode} from '../pointer.mjs';
 
 const inOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const soft = (x) => x * x * (3 - 2 * x);
@@ -73,9 +74,7 @@ export const factory = ({ p, cam, K }) => {
 	// The pointer that runs along the dock and clicks: a vector, its tip at the node's own corner.
 	let pointer = null, tip = base * 0.42;
 	if (s.pointer !== false) {
-		pointer = el("div", "", stage);
-		set(pointer, { position: "absolute", width: px(tip), height: px(tip * 1.5), zIndex: "60", opacity: "0", transformOrigin: "0 0", filter: `drop-shadow(0 ${px(tip * 0.06)} ${px(tip * 0.1)} rgba(0,0,0,.55))` });
-		pointer.innerHTML = '<svg viewBox="0 0 24 36" width="100%" height="100%" aria-hidden="true" style="display:block;overflow:visible"><path d="M1 1v25.500l6-5.700 4.300 10.200 5-2.100-4.300-10h8.500z" fill="#0c0c0e" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+		pointer = pointerNode(K, stage, tip, { zIndex: "60", filter: `drop-shadow(0 ${px(tip * 0.06)} ${px(tip * 0.1)} rgba(0,0,0,.55))` });
 	}
 	// Where every icon stands when the hover is at `at` (its index, or far away) with `lift` of its strength.
 	// It runs to the app from the end of the dock that is farther from it.

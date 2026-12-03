@@ -18,6 +18,7 @@ export const DOCK_COLOURS = {
   clock: ['#c6d4ff', '#4a6bff'],
   code: ['#a8fff0', '#17b8c9'],
   globe: ['#a9dcff', '#2a7bf0'],
+  compass: ['#9ff0ff', '#0a8fe0'],
   music: ['#ffb8cf', '#ff2d6f'],
   chart: ['#d2ff8f', '#5ec21a'],
   heart: ['#ffc0c8', '#ff3355'],

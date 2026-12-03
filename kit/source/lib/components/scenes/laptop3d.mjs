@@ -11,7 +11,7 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import metadata from '../metadata.mjs';
 import {coverOf, dockOnScreen, filmColours, goInto, groundUnder, inOut, modelAt, screenPlane, span, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
-import {DESK_APPS, DESK_BESIDE, deskCanvas, deskColours, deskScreen} from '../desk.mjs';
+import {DESK_BESIDE, deskApps, deskCanvas, deskColours, deskScreen} from '../desk.mjs';
 
 // The model's own measures: the node that is the lid, how far it opens
 // (the author's `open` pose), and the node that carries the screen.
@@ -89,11 +89,11 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
     const into = s.exit === 'into';
     const dock = s.dock ? dockOnScreen({K, s, W, H, aspect: SCREEN_ASPECT, bg, material: lit}) : null;
-    // A desktop with a file on it (`desk`): the very picture the scene that opens the file begins on (../desk.mjs),
+    // A desktop (`desk`): the very picture the scene that opens its file or its browser begins on (../desk.mjs),
     // as large as the frame will need it, its words in the film's own font.
     if (s.desk) {
-      const font = getComputedStyle(cam).fontFamily, names = [s.desk.file, ...(s.desk.beside ?? DESK_BESIDE).map(item => item.name), s.desk.clock ?? '9:41'].join(' ');
-      K.defer(document.fonts.load(`600 16px ${font}`, names).catch(() => {}).then(() => deskCanvas({W, H, ...deskScreen(W, H, SCREEN_ASPECT), colours: deskColours({accent, palette}), file: s.desk.file, beside: s.desk.beside ?? DESK_BESIDE, apps: s.desk.apps ?? DESK_APPS, clock: s.desk.clock ?? '9:41', font})).then(canvas => {
+      const font = getComputedStyle(cam).fontFamily, names = [s.desk.file, ...(s.desk.beside ?? DESK_BESIDE).map(item => item.name), s.desk.clock ?? '9:41'].filter(Boolean).join(' ');
+      K.defer(document.fonts.load(`600 16px ${font}`, names).catch(() => {}).then(() => deskCanvas({W, H, ...deskScreen(W, H, SCREEN_ASPECT), colours: deskColours({accent, palette}), file: s.desk.file, beside: s.desk.beside ?? DESK_BESIDE, apps: deskApps(s.desk.apps, s.desk.browser).apps, clock: s.desk.clock ?? '9:41', font})).then(canvas => {
         lit.map = new THREE.CanvasTexture(canvas);
         lit.map.colorSpace = THREE.SRGBColorSpace;
         lit.map.flipY = false;
