@@ -11,6 +11,7 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import metadata from '../metadata.mjs';
 import {coverOf, dockOnScreen, filmColours, goInto, groundUnder, inOut, modelAt, screenPlane, span, wallpaper} from './device-screen.mjs';
 import {renderer3d, output3d, lights3d, imageTexture} from './three.mjs';
+import {DESK_APPS, DESK_BESIDE, deskCanvas, deskColours, deskScreen} from '../desk.mjs';
 
 // The model's own measures: the node that is the lid, how far it opens
 // (the author's `open` pose), and the node that carries the screen.
@@ -82,12 +83,24 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
 
     let lid = null, face = null, pane = null;
     const picture = s.image && !s.dock ? K.images[s.image] : null;
-    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw || s.dock ? null : wallpaper(filmColours({accent, palette, bg, fg}), bg, 1280, 800);
+    const texture = picture ? imageTexture(K, picture, SCREEN_ASPECT) : s.video || s.draw || s.dock || s.desk ? null : wallpaper(filmColours({accent, palette, bg, fg}), bg, 1280, 800);
     // The screen's own coordinates run from its top, as a picture's rows do.
     if (texture) texture.flipY = false;
     const lit = new THREE.MeshBasicMaterial({map: texture, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2});
     const into = s.exit === 'into';
     const dock = s.dock ? dockOnScreen({K, s, W, H, aspect: SCREEN_ASPECT, bg, material: lit}) : null;
+    // A desktop with a file on it (`desk`): the very picture the scene that opens the file begins on (../desk.mjs),
+    // as large as the frame will need it, its words in the film's own font.
+    if (s.desk) {
+      const font = getComputedStyle(cam).fontFamily, names = [s.desk.file, ...(s.desk.beside ?? DESK_BESIDE).map(item => item.name), s.desk.clock ?? '9:41'].join(' ');
+      K.defer(document.fonts.load(`600 16px ${font}`, names).catch(() => {}).then(() => deskCanvas({W, H, ...deskScreen(W, H, SCREEN_ASPECT), colours: deskColours({accent, palette}), file: s.desk.file, beside: s.desk.beside ?? DESK_BESIDE, apps: s.desk.apps ?? DESK_APPS, clock: s.desk.clock ?? '9:41', font})).then(canvas => {
+        lit.map = new THREE.CanvasTexture(canvas);
+        lit.map.colorSpace = THREE.SRGBColorSpace;
+        lit.map.flipY = false;
+        lit.map.anisotropy = 8;
+        lit.needsUpdate = true;
+      }));
+    }
     // A video that fills the frame in the end is taken as large as the frame.
     const grown = into ? Math.max(1, coverOf(W, H, SCREEN_ASPECT).width / 1280) : 1;
     if (s.video) K.defer(K.videoSource(0, Math.round(1280 * grown), Math.round(800 * grown)).then(video => {
@@ -168,7 +181,7 @@ export function laptop3d({p, cam, fg, accent, palette, bg, K}) {
     }));
 
     const stage = K.el('div', '', cam);
-    stage.dataset.laptop3d = s.dock ? 'dock' : s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
+    stage.dataset.laptop3d = s.desk ? 'desk' : s.dock ? 'dock' : s.draw ? 'draw' : s.video ? 'video' : s.image ? 'image' : 'wallpaper';
     if (hand) stage.dataset.laptop3dHand = hand.file;
     // The laptop stands on a dark ground of its own, whatever the film's look:
     // the hand was cut out for it and the lit screen needs the dark around it.

@@ -129,6 +129,31 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleStill', name: 'Two pictures, a still camera', args: {beats: 8, camera: 'still', like: false, posts: [
       {name: 'Juniper Studio', handle: 'juniperstudio', time: '1d', text: 'Before and after. Same room, one weekend.', images: ['assets/glass-bahamas.webp', 'assets/glass-bahamas.webp'], replies: '14', reposts: '63', likes: '880', views: '41K'}]}},
   ],
+  // A document opened on a desktop: what its pages are, where the camera goes, and how it begins.
+  'doc-open': [
+    {exportName: 'ExampleContract', name: 'A contract, one clause marked', args: {beats: 20, file: 'Agreement.pdf', mark: 'either party may cancel within 30 days', beside: [{name: 'Clients', kind: 'folder'}, {name: 'Invoice 114', kind: 'doc'}], pages: [
+      {title: 'Service agreement', text: 'This agreement is made between Nook Studio and the client named on the order form.\nIt sets out what is delivered, when, and what either side may expect of the other.'},
+      {title: '1. Scope of work', list: ['Design of the booking flow', 'Build and hand-over of the web app', 'Two rounds of changes']},
+      {},
+      {title: '4. Term and cancellation', text: 'The agreement runs for twelve months from the start date. During that time either party may cancel within 30 days by writing to the other.\nFees already paid for work not yet done are returned in full.'}]}},
+    {exportName: 'ExampleLight', name: 'A light viewer, a list marked', args: {beats: 16, theme: 'light', file: 'Launch plan.pdf', mark: 'Ship to everyone at noon', pages: [
+      {title: 'Launch plan', text: 'What happens on the day, hour by hour.'},
+      {title: 'Friday', list: ['Changelog video goes live at nine', 'Help center clips are swapped in', 'Ship to everyone at noon', 'Watch export times until six']}]}},
+    {exportName: 'ExamplePicture', name: 'Pages that are pictures, a part looked at', args: {beats: 16, file: 'Scan 0412.pdf', focus: {page: 2, x: 0.1, y: 0.3, w: 0.8, h: 0.3}, pages: [
+      {image: 'https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp'}, {image: 'https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp'}]}},
+    {exportName: 'ExampleFigure', name: 'A figure with its caption', args: {beats: 16, file: 'Field notes.pdf', mark: 'the water is clearest in March', pages: [
+      {title: 'Field notes', text: 'Three weeks on the islands, written up for the team.'},
+      {title: 'The lagoon', figure: 'https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp', caption: 'The east shore at low tide', text: 'Of all the months we measured, the water is clearest in March, before the rains.'}]}},
+    {exportName: 'ExampleDrawn', name: 'A page drawn by a module', args: {beats: 14, file: 'Dashboard.pdf', focus: {page: 1, x: 0, y: 0, w: 1, h: 0.45}, pages: [{draw: 'assets/drawn-screen.mjs'}]}},
+    {exportName: 'ExampleOnePage', name: 'One page, nobody seen', args: {beats: 12, pointer: false, file: 'Note.pdf', mark: 'Thank you', pages: [{title: 'Thank you', text: 'For a year of patient answers and late deploys.'}]}},
+    {exportName: 'ExampleStood', name: 'As a laptop\'s screen left it', args: {enter: 'stood'}},
+    {exportName: 'ExampleRussian', name: 'In Russian', args: {beats: 16, file: 'Отчёт.pdf', app: 'Просмотр', mark: 'выросла на 38%', beside: [{name: 'Проекты', kind: 'folder'}, {name: 'Обложка.png', kind: 'image'}], pages: [
+      {title: 'Годовой отчёт', text: 'Итоги года для совета и команды.'},
+      {title: 'Выручка', text: 'Регулярная выручка за год выросла на 38%, это лучший рост с запуска.'}]}},
+    {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 16, file: 'تقرير.pdf', app: 'عارض', mark: 'ارتفعت بنسبة 38٪', pages: [
+      {title: 'التقرير السنوي', text: 'ملخص العام لمجلس الإدارة والفريق.'},
+      {title: 'الإيرادات', text: 'الإيرادات المتكررة ارتفعت بنسبة 38٪ هذا العام، وهو أقوى نمو منذ الإطلاق.'}]}},
+  ],
   'dock-launch': [
     {exportName: 'ExampleOwnIcon', name: 'An icon of its own', args: {beats: 4, image: 'assets/app-icon.svg'}},
     {exportName: 'ExampleStood', name: 'Standing already', args: {beats: 3, enter: 'stood'}},

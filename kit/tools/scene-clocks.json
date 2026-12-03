@@ -649,6 +649,12 @@
   "moments": 13,
   "onBeats": 13
  },
+ "doc-open": {
+  "clock": "beats",
+  "moments": 7,
+  "onBeats": 5,
+  "led": 2
+ },
  "dock-launch": {
   "clock": "beats",
   "moments": 3,

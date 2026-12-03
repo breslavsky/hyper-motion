@@ -1673,6 +1673,27 @@
       }
     },
     {
+      "type": "doc-open",
+      "file": "source/lib/components/scenes/doc-open.mjs",
+      "renderMode": "dom",
+      "policy": "preserved",
+      "singleLine": [],
+      "inherits": [],
+      "preserved": {
+        "fields": [
+          "file",
+          "pages[*].title",
+          "pages[*].text",
+          "pages[*].list[*]",
+          "pages[*].caption",
+          "beside[*].name",
+          "app",
+          "clock"
+        ],
+        "reason": "A page's words wrap inside the sheet's column and what does not fit a sheet is cut by its edge, as a page cuts; the file's name, the names beside it, the viewer's name and the clock are short by their limits and stand on one line each."
+      }
+    },
+    {
       "type": "social-post",
       "file": "source/lib/components/scenes/social-post.mjs",
       "renderMode": "dom",

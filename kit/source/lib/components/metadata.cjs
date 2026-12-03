@@ -31,6 +31,8 @@ function screenProblems(s){
 // A dock of apps and the launched one's own icon: of dock-launch, and of a device whose screen shows it.
 const DOCK_APPS=["notes","photo","voice","paint","cube","chat","map","spark","film","clock","code","globe","music","chart","heart","folder","palette","rocket","bolt","mail","calendar","pen","record","play","image","terminal"];
 const DOCK_PLACES=['middle','bottom'];
+// What may lie on a desktop beside the file that is opened (desk.mjs).
+const DESK_KINDS=['folder','image','doc'];
 // The kit's drawn faces (avatars.mjs): long hair, and short hair, some with a beard.
 const CHAT_FACES=[...Array.from({length:12},(_,i)=>`w${i+1}`),...Array.from({length:12},(_,i)=>`m${i+1}`)];
 const DOCK_FIELDS={
@@ -91,6 +93,13 @@ function devicePair(s,next){
   if(s.exit!=='into'||next?.type!=='dock-launch'||s.video||s.draw||(s.image&&!s.dock))return null;
   const shared=Object.fromEntries(DOCK_SHARED.map(field=>[field,s[field]??next[field]]).filter(([,value])=>value!==undefined));
   return [{...s,dock:true,...shared},{...next,...shared,enter:'stood',in:'cut',stands:s.comesTo??'middle'}];
+}
+// A laptop the picture goes into and the document opened after it are one desktop: the laptop's screen shows
+// what the second scene begins on. [this scene, the next] as they are played.
+const DESK_SHARED=['file','beside','apps','clock'];
+function deskPair(s,next){
+  if(s.exit!=='into'||next?.type!=='doc-open'||s.video||s.draw||s.image||s.dock)return null;
+  return [{...s,desk:Object.fromEntries(DESK_SHARED.map(field=>[field,next[field]]).filter(([,value])=>value!==undefined))},{...next,enter:'stood',in:'cut'}];
 }
 const deviceNote=(s,next)=>s.dock&&s.exit==='into'&&next?.type!=='dock-launch'?'its screen shows a dock and the picture goes into it: make the next scene dock-launch, which launches it':'';
 const DEVICE_GUIDE='"into": the picture goes into the screen until the screen is the whole frame, and the next scene begins there: the same picture or video as footage, or what the app does next. When the next scene is dock-launch, the screen shows its dock by itself, at the foot of the screen, and it has come to the middle when the frame is full: nothing to repeat, the two scenes share apps, open, image and tile. dock: true without such a scene: the screen just shows a dock. stands: where the dock stands on the screen, "bottom" (default) or "middle"; comesTo: where it is in the full frame, "middle" (default) or "bottom". full, with "into": the beat from the scene\'s start the screen is the whole frame on (any number; by default as the scene ends).';
@@ -2037,9 +2046,14 @@ validate(s){
   "video":{"kind":"string","min":1,"max":300,"optional":true},
   "draw":{"kind":"string","min":5,"max":300,"optional":true},
   "hand":{"kind":"bool","optional":true},
+  "desk":{"kind":"object","optional":true,"fields":{
+    "file":{"kind":"string","min":1,"max":22},
+    "beside":{"kind":"array","min":0,"max":3,"optional":true,"of":{"kind":"object","fields":{"name":{"kind":"string","min":1,"max":16},"kind":{"kind":"enum","values":DESK_KINDS}}}},
+    "apps":{"kind":"array","min":3,"max":9,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
+    "clock":{"kind":"string","min":3,"max":5,"optional":true}}},
   ...deviceFields(["hold","into"])
 },
-"guide":"laptop3d {image?, video?, draw?, hand?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. exit: how it ends. \"hold\" (default): the camera drifts by the open laptop. "+DEVICE_GUIDE+" No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
+"guide":"laptop3d {image?, video?, draw?, desk?, hand?, exit?, dock?, apps?, open?, tile?, stands?, comesTo?, full?}: a real 3D laptop (a space-grey MacBook) lies closed, seen from above; a real hand reaches in, takes the lid by its front edge and lifts it, the screen under it already on, and the camera pulls back and down to show the screen and the keyboard, then drifts. image or video (one of them): what the screen shows, cropped to the screen's 16:10; a video plays on the screen by the film's clock. draw in their place: a module of yours that draws the screen, 1280 x 800 (see `draw`). Without any of them the screen shows a soft wallpaper in the look's colours. hand: false and the lid rises by itself; the hand is in 16:9 films only, in other formats the lid always rises by itself. exit: how it ends. \"hold\" (default): the camera drifts by the open laptop. "+DEVICE_GUIDE+" When the next scene is doc-open (and the laptop has no image, video or draw), the screen shows that scene's desktop by itself and the picture goes into it, for the file to be opened there. desk: {file} without such a scene: the screen just shows a desktop with that file on it. No words: put the line before or after it. Use to show a site, a web app, a dashboard or a recording of the product at work on a laptop. 6-12 beats.",
 "sample":{"type":"laptop3d","beats":8},
 // The model and the hand's clips at their public address, as every file a
 // component needs beyond its code.
@@ -2077,8 +2091,8 @@ validate(s){
     },
 // Where it strikes (compiler/strike.cjs), measured on its frames.
 "strike":function strike(s){return s.exit==='into'?{by:'full',edge:'end',at:(scene,len,beat)=>this.times(scene,len,1,beat).full}:null;},
-"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s),...deviceProblems(s)];},
-"pair":devicePair,
+"validate":function validate(s){return [...this.validateMedia(s),...screenProblems(s),...deviceProblems(s),...(s.desk&&(s.image||s.video||s.draw||s.dock)?['desk: the screen shows a desktop; give no image, video, draw or dock']:[])];},
+"pair":function pair(s,next){return deskPair(s,next)??devicePair(s,next);},
 "note":deviceNote,
 "groundOf":deviceGround,
 "still":deviceStill,
@@ -2932,6 +2946,127 @@ validate(s){
       if(t.mark!==undefined)cue(t.mark,'tick',.4);
       if(t.press!==undefined)cue(t.press,'click',.6);
       [...t.pops.highlights,...t.pops.tiles].forEach((at,i)=>{if(i%2===0)cue(at,'tick',.28);});
+    }}
+,"doc-open":{
+"signature":true,
+"section":"UI",
+// A file opened from a computer's desktop and read: the pointer double-clicks it, a viewer's window grows
+// out of its icon, the document is leafed through, and the camera closes in on a place of a page, where
+// a marker goes over the words (scenes/doc-open.mjs; the desktop is desk.mjs, the window, the leafing,
+// the pointer and the camera's shots document.mjs). Ours from scratch; it names no system and no viewer.
+"copyFields":["file","pages","mark"],
+"previewVariants":["theme"],
+"fields":{
+  "file":{"kind":"string","min":1,"max":22},
+  "pages":{"kind":"array","min":1,"max":8,"of":{"kind":"object","fields":{
+    "title":{"kind":"string","min":1,"max":60,"optional":true},
+    "text":{"kind":"string","min":1,"max":700,"optional":true},
+    "list":{"kind":"array","min":1,"max":6,"optional":true,"of":{"kind":"string","min":1,"max":90}},
+    "figure":{"kind":"string","min":1,"max":300,"optional":true},
+    "caption":{"kind":"string","min":1,"max":80,"optional":true},
+    "image":{"kind":"string","min":1,"max":300,"optional":true},
+    "draw":{"kind":"string","min":5,"max":300,"optional":true}}}},
+  "mark":{"kind":"string","min":2,"max":120,"optional":true},
+  "focus":{"kind":"object","optional":true,"fields":{
+    "page":{"kind":"number","min":1,"max":8},
+    "x":{"kind":"number","min":0,"max":1,"optional":true},
+    "y":{"kind":"number","min":0,"max":1,"optional":true},
+    "w":{"kind":"number","min":0.1,"max":1,"optional":true},
+    "h":{"kind":"number","min":0.05,"max":1,"optional":true}}},
+  "beside":{"kind":"array","min":0,"max":3,"optional":true,"of":{"kind":"object","fields":{
+    "name":{"kind":"string","min":1,"max":16},
+    "kind":{"kind":"enum","values":DESK_KINDS}}}},
+  "apps":{"kind":"array","min":3,"max":9,"optional":true,"of":{"kind":"enum","values":DOCK_APPS}},
+  "app":{"kind":"string","min":1,"max":14,"optional":true},
+  "theme":{"kind":"enum","values":["dark","light"],"optional":true},
+  "clock":{"kind":"string","min":3,"max":5,"optional":true},
+  "pointer":{"kind":"bool","optional":true},
+  "enter":{"kind":"enum","values":["show","stood"],"optional":true}
+},
+"guide":"doc-open {file, pages[1-8 {title?, text?, list?, figure?, caption?, image?, draw?}], mark?, focus?, beside?, apps?, app?, theme?, clock?, pointer?, enter?}: a document opened on a computer and read. A desktop stands: a wallpaper in the film's colours, a bar along the top, a dock, a few files. A mouse pointer comes to one file and double-clicks it, a viewer's window grows out of its icon, the document is leafed page by page down to the place that matters, and the camera closes in on it while a marker goes over the words. file = the file's name as it is written under its icon and in the window's title, up to 22 characters (Report.pdf). pages = the document, in order. A written page: title (up to 60 characters), text (up to 700; a new line starts a paragraph), list (up to 6 lines of 90), figure (a picture of the project inside the page) with its caption; what is left of the sheet is filled with grey lines, as text one does not read, and a page given as {} is all such lines. image in their place: the whole page as one picture (a page of the user's own PDF, a scan, a screenshot of a document), cropped to the sheet. draw in their place: a module of yours that draws the page, 1240 x 1754 (see `draw`). mark = the words the camera comes to and the marker goes over: write them exactly as they stand in a page's title, text, list or caption, a phrase of two to twelve words; the document is leafed to their page, so put them on a later page for more leafing. Without mark, focus says where the camera goes: {page} counted from 1, and for a page that is a picture the part of it to read, x, y, w, h as shares of the sheet (0 to 1). Without both it goes to the first lines of the last written page. beside = up to three other files on the desktop, {name, kind: folder, image or doc}; apps = the dock's icons by name, as in dock-launch. app = the viewer's name in the bar (default Viewer; write it in the film's language). theme: the viewer's, dark (default) or light; the pages are white in both. clock = the time in the bar (default 9:41). pointer: false and nobody is seen: the file opens by itself. Right after laptop3d with exit \"into\" (and no image, video or draw) the laptop's screen shows this very desktop and the picture goes into it: the two scenes are one, nothing to repeat. Only what the user's document says: never invent the numbers, names or clauses of a real document. For a contract, a report, a brief, a résumé, a research paper, an invoice, terms nobody reads: a document found, opened and one line of it shown. 12-28 beats: about ten for the opening and the reading, and one for every page leafed.",
+"sample":{"type":"doc-open","beats":16,"file":"Report.pdf","mark":"up 38% on last year","pages":[
+  {"title":"Annual report","text":"A summary of the year for the board and the team.\nPrepared by the finance group."},
+  {},
+  {"title":"Revenue","text":"Recurring revenue closed the year up 38% on last year, the strongest growth since launch.","list":["New customers in 14 countries","Churn under two percent"]}]},
+"items":function items(s){return Array.isArray(s.pages)?s.pages:[];},
+// The scene has a camera of its own: the look's (a drift, a punch on a cut, a kick on the beat) stays off it.
+"still":function still(){return true;},
+// What a page is: a picture of a whole page, a module that draws it, or written (or left to grey lines).
+"kindOf":function kindOf(page){return page?.image!==undefined?'image':page?.draw!==undefined?'draw':'written';},
+// Where the marked words stand: the first place, in order, that holds them as they are written.
+"markPlace":function markPlace(s){
+      if(typeof s.mark!=='string')return null;
+      const pages=this.items(s);
+      for(let page=0;page<pages.length;page++){
+        const item=pages[page]??{};
+        if(this.kindOf(item)!=='written')continue;
+        const places=[['title',item.title],...String(item.text??'').split('\n').map((line,i)=>[`text.${i}`,item.text===undefined?undefined:line]),...(Array.isArray(item.list)?item.list.map((line,i)=>[`list.${i}`,line]):[]),['caption',item.caption]];
+        for(const [field,value] of places){const from=typeof value==='string'?value.indexOf(s.mark):-1;if(from>=0)return {page,field,from};}
+      }
+      return null;
+    },
+// The page the document is leafed to, from 0: the marked words', the one focus names, else the last written one.
+"focusPage":function focusPage(s){
+      const pages=this.items(s),place=this.markPlace(s);
+      if(place)return place.page;
+      if(Number.isFinite(s.focus?.page))return Math.max(0,Math.min(pages.length-1,Math.round(s.focus.page)-1));
+      const written=pages.findLastIndex(page=>this.kindOf(page)==='written'&&page&&['title','text','list','figure'].some(field=>page[field]!==undefined));
+      return written>=0?written:Math.max(0,pages.length-1);
+    },
+"validateMedia":function(s){
+      // A picture may also be one of ours on the public CDN, as the examples' are.
+      const own=path=>/^https:\/\/motion-fab-share\.b-cdn\.net\/components\/(?:[\w-]+\/)+[\w-]+\.(?:jpe?g|png|webp|avif)$/.test(path);
+      return this.items(s).flatMap((page,i)=>[['figure','figure path'],['image','image path'],['draw','draw path']].flatMap(([field,said])=>page?.[field]===undefined||(field!=='draw'&&own(page[field]))?[]:projectPathProblems(page[field],`pages[${i}].${said}`)));
+    },
+"validate":function validate(s){
+      const errors=[...this.validateMedia(s)],pages=this.items(s);
+      pages.forEach((page,i)=>{
+        const whole=['image','draw'].filter(field=>page?.[field]!==undefined),written=['title','text','list','figure','caption'].filter(field=>page?.[field]!==undefined);
+        if(whole.length>1)errors.push(`pages[${i}]: a page is one picture (image) or drawn by one module (draw), not both`);
+        if(whole.length&&written.length)errors.push(`pages[${i}]: ${whole[0]} is the whole page; give no ${written.join(', ')} with it`);
+        if(page?.caption!==undefined&&page.figure===undefined)errors.push(`pages[${i}].caption: the words under a figure; give figure`);
+        for(const [field,pattern,kinds] of [['figure',/\.(jpe?g|png|webp|avif|gif|svg)$/i,'a picture (jpg, png, webp, avif, gif, svg)'],['image',/\.(jpe?g|png|webp|avif|gif|svg)$/i,'a picture (jpg, png, webp, avif, gif, svg)'],['draw',/\.mjs$/i,'a module (.mjs) that exports draw']])
+          if(typeof page?.[field]==='string'&&!pattern.test(page[field].split(/[?#]/,1)[0]))errors.push(`pages[${i}].${field} must be ${kinds}`);
+      });
+      if(typeof s.mark==='string'){
+        if(!this.markPlace(s))errors.push(`mark: "${s.mark}" stands in no page's title, text, list or caption; write the words exactly as they are there, in one paragraph`);
+        else if(s.mark.trim().split(/\s+/u).length>12)errors.push('mark: twelve words at most; a marker goes over a phrase, not a paragraph');
+        if(s.focus!==undefined)errors.push('focus: the camera goes to the marked words; give mark or focus');
+      }
+      if(s.focus!==undefined){
+        const page=pages[Math.round(s.focus.page)-1];
+        if(Number.isFinite(s.focus.page)&&(!Number.isInteger(s.focus.page)||!page))errors.push(`focus.page: ${s.focus.page}; the document has ${pages.length} page${pages.length===1?'':'s'}, counted from 1`);
+        const part=['x','y','w','h'].filter(field=>s.focus[field]!==undefined);
+        if(part.length&&part.length<4)errors.push('focus: the part of the page is x, y, w and h together');
+        if(part.length===4&&(s.focus.x+s.focus.w>1+1e-9||s.focus.y+s.focus.h>1+1e-9))errors.push('focus: x + w and y + h are within the sheet, 1 at most');
+      }
+      if(Array.isArray(s.apps)&&new Set(s.apps).size!==s.apps.length)errors.push('apps: every icon once');
+      if(Number.isFinite(s.beats)&&(s.beats<12||s.beats>28))errors.push('beats: 12 to 28');
+      const leafs=this.focusPage(s);
+      if(Number.isFinite(s.beats)&&s.beats>=12&&leafs>s.beats-10)errors.push(`pages: the document is leafed ${leafs} pages down to what is read; in ${s.beats} beats at most ${s.beats-10}. Give more beats or put it on an earlier page`);
+      return errors;
+    },
+// The second press of the double click, the moves of the document and the camera's arrival stand on the half
+// beats; the camera's way ends on its beat and begins its own length before. A scene too short for its
+// pages leafs them faster rather than read nothing.
+"times":function times(s,len,beat){
+      const b=Number.isFinite(beat)&&beat>0?beat:len/16,half=b/2,up=x=>Math.ceil(x/half-1e-6)*half;
+      const open=up(s.enter==='stood'?1:1.2),click=open-.17,opened=open+.5,leafs=this.focusPage(s),moves=Math.max(1,leafs);
+      const way=.9,after=1.3,first=up(opened+.7),latest=Math.max(first+.5+way,len-after);
+      // A page every two beats when the scene has the time and what is read is still held long, else every beat, else every half.
+      const fits=(step,hold)=>first+(moves-1)*step+.5+way<=len-hold;
+      const every=moves<2?b:fits(2*b,2.6)?2*b:fits(b,2)?b:fits(half,after)?half:Math.max(.2,(latest-way-.5-first)/(moves-1));
+      const scrolls=Array.from({length:moves},(_,i)=>first+i*every),step=Math.min(.5,Math.max(.2,every*.85));
+      const arrive=Math.min(up(scrolls[moves-1]+step+way),Math.max(latest,scrolls[moves-1]+step+.4)),words=typeof s.mark==='string'?s.mark.trim().split(/\s+/u).length:0;
+      return {click,open,opened,leafs,scrolls,step,every,leave:arrive-way,arrive,marked:arrive+Math.min(.9,.28+.09*words)};
+    },
+"sounds":function sounds(s,len,cue,beat){
+      const t=this.times(s,len,beat);
+      if(s.pointer!==false)cue(t.click,'click',.4);
+      cue(t.open,'click',.6);cue(t.open,'whoosh',.4);
+      for(let i=0;i<t.leafs;i++)cue(t.scrolls[i],'tick',.4);
+      cue(t.leave,'whoosh',.3);
+      if(typeof s.mark==='string')cue(t.arrive,'pop',.45);
     }}
 ,"dock-launch":{
 "opener":true,

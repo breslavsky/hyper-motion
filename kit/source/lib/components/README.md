@@ -966,6 +966,23 @@ icons under a post are ours; the networks' marks are simple-icons'
 `NETWORKS` and `THEMES` and its mark. Because it looks like a real screenshot, its guide
 tells a film's writer never to make up a post of a real person or company.
 
+## A document on a desktop
+
+`doc-open` (scenes/doc-open.mjs) is a file opened on a computer and read: a pointer
+double-clicks it, a viewer's window grows out of its icon, the document is leafed down to
+what matters and the camera closes in on it while a marker goes over the words. Three
+files make it, each of use by itself: `desk.mjs`, a desktop at rest (a wallpaper in the
+film's colours, a bar, a column of files and the kit's dock at a desktop's size) as one
+SVG and a list of words, so a scene writes the words as elements and a texture has them
+painted (`deskCanvas`); `document.mjs`, the window, the leafing, the pointer and the
+camera's shots as a model with no page in it; and the shared camera (`../camera`). The
+pages are live text on white sheets, so a close-up of three times stays sharp; a page may
+also be one picture or be drawn by a module (`drawn-screen.mjs`). A laptop whose picture
+is gone into right before it (`laptop3d` with `exit: "into"`) shows the same desktop on
+its screen by itself (`desk`, the definitions' `deskPair`): the screen is 16:10 and holds
+the frame, the bar and the dock stand by the screen and the files by the frame. It names
+no system and no viewer, and shows no mark of one. Ours from scratch.
+
 ## A profile on a phone
 
 `social-profile` (scenes/social-profile.mjs) is somebody's profile in a social network,

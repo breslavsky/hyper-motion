@@ -1145,6 +1145,16 @@
       "who is behind the product"
     ]
   },
+  "doc-open": {
+    "shows": "A computer's desktop with a few files: a mouse pointer double-clicks one, a viewer's window grows out of its icon, the document is leafed page by page, and the camera closes in on one line of it while a marker goes over the words.",
+    "for": [
+      "a contract, a report or a brief opened and one line of it shown",
+      "the small print nobody reads",
+      "a document found on a computer",
+      "a quote from a paper or a PDF",
+      "paperwork a product does for you"
+    ]
+  },
   "dock-launch": {
     "shows": "A dock of vector app icons opens, a mouse pointer runs along it growing each, clicks one that hops, the dock closes behind it and the picture goes into its icon, as an app opens.",
     "for": [
