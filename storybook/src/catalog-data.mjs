@@ -137,7 +137,7 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleOpen', name: 'Open already, the address only', args: {beats: 7, launch: false, url: 'nook.app', title: 'Book a table in two taps'}},
     {exportName: 'ExampleAlone', name: 'Nobody seen', args: {beats: 11, pointer: false, url: 'nook.app'}},
     {exportName: 'ExampleStood', name: 'As a laptop\'s screen left it', args: {enter: 'stood'}},
-    {exportName: 'ExampleRussian', name: 'In Russian', args: {beats: 12, browser: 'chrome', url: 'nook.ru', title: 'Столик за два касания', tab: 'Новая вкладка', placeholder: 'Поиск или адрес сайта', app: 'Браузер', beside: [{name: 'Проекты', kind: 'folder'}, {name: 'Обложка.png', kind: 'image'}]}},
+    {exportName: 'ExampleGerman', name: 'In German', args: {beats: 12, browser: 'chrome', url: 'nook.de', title: 'Ein Tisch mit zwei Fingertipps', tab: 'Neuer Tab', placeholder: 'Suchen oder Adresse eingeben', app: 'Browser', beside: [{name: 'Projekte', kind: 'folder'}, {name: 'Titelbild.png', kind: 'image'}]}},
     {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 12, url: 'nook.app', title: 'احجز طاولة بلمستين', placeholder: 'ابحث أو اكتب عنوانًا', app: 'المتصفح'}},
   ],
   // A document opened on a desktop: what its pages are, where the camera goes, and how it begins.
@@ -158,9 +158,9 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleDrawn', name: 'A page drawn by a module', args: {beats: 14, file: 'Dashboard.pdf', focus: {page: 1, x: 0, y: 0, w: 1, h: 0.45}, pages: [{draw: 'assets/drawn-screen.mjs'}]}},
     {exportName: 'ExampleOnePage', name: 'One page, nobody seen', args: {beats: 12, pointer: false, file: 'Note.pdf', mark: 'Thank you', pages: [{title: 'Thank you', text: 'For a year of patient answers and late deploys.'}]}},
     {exportName: 'ExampleStood', name: 'As a laptop\'s screen left it', args: {enter: 'stood'}},
-    {exportName: 'ExampleRussian', name: 'In Russian', args: {beats: 16, file: 'Отчёт.pdf', app: 'Просмотр', mark: 'выросла на 38%', beside: [{name: 'Проекты', kind: 'folder'}, {name: 'Обложка.png', kind: 'image'}], pages: [
-      {title: 'Годовой отчёт', text: 'Итоги года для совета и команды.'},
-      {title: 'Выручка', text: 'Регулярная выручка за год выросла на 38%, это лучший рост с запуска.'}]}},
+    {exportName: 'ExampleGerman', name: 'In German', args: {beats: 16, file: 'Bericht.pdf', app: 'Vorschau', mark: 'um 38 % gewachsen', beside: [{name: 'Projekte', kind: 'folder'}, {name: 'Titelbild.png', kind: 'image'}], pages: [
+      {title: 'Jahresbericht', text: 'Das Jahr im Überblick für Vorstand und Team.'},
+      {title: 'Umsatz', text: 'Der wiederkehrende Umsatz ist in diesem Jahr um 38 % gewachsen, das stärkste Wachstum seit dem Start.'}]}},
     {exportName: 'ExampleArabic', name: 'In Arabic', args: {beats: 16, file: 'تقرير.pdf', app: 'عارض', mark: 'ارتفعت بنسبة 38٪', pages: [
       {title: 'التقرير السنوي', text: 'ملخص العام لمجلس الإدارة والفريق.'},
       {title: 'الإيرادات', text: 'الإيرادات المتكررة ارتفعت بنسبة 38٪ هذا العام، وهو أقوى نمو منذ الإطلاق.'}]}},

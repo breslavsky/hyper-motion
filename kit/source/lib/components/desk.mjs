@@ -53,8 +53,9 @@ export function deskLayout({W, H, screen = {x: 0, y: 0, w: W, h: H}, file, besid
   const others = beside.slice(0, 3), order = [others[0], file === undefined ? null : {name: file, kind: 'doc', own: true}, ...others.slice(1)].filter(Boolean);
   const files = order.map((item, i) => ({...item, own: Boolean(item.own), x: column - size / 2, y: top + i * cell, size}));
   const base = 60 * u, tall = base + 2 * base * PAD * 0.72;
-  // The dock stands at the foot of the screen, and never under the frame's own foot: gone into, a laptop's screen is taller than the frame.
-  const dock = {base, x: screen.x + screen.w / 2, y: Math.min(screen.y + screen.h, H) - 16 * u - tall / 2, h: tall};
+  // The dock stands at the foot of the screen, and never under the frame's own foot: gone into, a laptop's screen is taller
+  // than the frame. It stands off that foot by a tenth of the frame's height, clear of the controls a video player lays there.
+  const dock = {base, x: screen.x + screen.w / 2, y: Math.min(screen.y + screen.h, H) - Math.max(16 * u, H * 0.1) - tall / 2, h: tall};
   const labels = [
     ...files.map(item => ({x: item.x + size / 2, y: item.y + size + 20 * u, text: item.name, size: 16 * u, weight: 600, align: 'center', file: item.own})),
     {x: bar.x + bar.w - 34 * u, y: bar.y + bar.h / 2, text: clock, size: 15 * u, weight: 600, align: 'right'},

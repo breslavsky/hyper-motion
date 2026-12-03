@@ -7,6 +7,7 @@
 // Every answer is a pure function of what it is given, so it is tested in Node
 // (kit/tools/doc-open.test.mjs) and a scene draws the same frame at any moment asked.
 
+import {deskLayout} from './desk.mjs';
 import {pointerWay} from './pointer.mjs';
 
 export const SHEET = {w: 600, h: 848, margin: 58, foot: 40};
@@ -24,7 +25,8 @@ export const land = u => smooth(1 - (1 - clamp(u)) ** 2);
  */
 export function viewerWindow(W, H) {
   const u = Math.min(W, H) / 1080, wide = W >= H * 1.2;
-  const top = 64 * u, foot = H - 126 * u;
+  // Under the desktop's bar and over its dock (../desk.mjs), wherever the dock stands.
+  const {dock} = deskLayout({W, H}), top = 64 * u, foot = dock.y - dock.h / 2 - 18 * u;
   const h = wide ? foot - top : Math.min((foot - top) * 0.86, W * 0.92 * 1.3), w = wide ? Math.min(W * 0.72, h * 1.5) : W * 0.92;
   const x = (W - w) / 2, y = wide ? top : top + (foot - top - h) * 0.42;
   const title = 46 * u, side = wide ? 132 * u : 0;
