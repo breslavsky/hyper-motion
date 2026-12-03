@@ -130,7 +130,8 @@ def pitch(x: np.ndarray, semitones: float) -> np.ndarray:
         return x
     ratio = 2 ** (semitones / 12)
     n = max(1, int(round(x.shape[-1] / ratio)))
-    return signal.resample(x, n, axis=-1).astype(np.float32)
+    out = signal.resample(x, n, axis=-1).astype(np.float32)
+    return out.view(Effect) if isinstance(x, Effect) else out  # an effect repitched is still one
 
 
 @lru_cache(maxsize=1)
@@ -219,7 +220,13 @@ def sounds(category: str | None = None, tag: str | None = None) -> list[dict]:
     return [s for s in _catalog()["sounds"] if (not category or s["category"] == category) and (not tag or tag in s["tags"])]
 
 
-class Sound(np.ndarray):
+class Effect(np.ndarray):
+    """One sound of the picture (a library sound, a synthesized hit, whoosh or tone), as against a
+    recording `load()` reads (a track, a voice): what `Track.mix` never brings up when nothing else
+    is in the track."""
+
+
+class Sound(Effect):
     """A library sound: stereo audio that knows the point of it to land on an event, `cue`, in
     seconds (the catalogue's `sync` at `syncSeconds`: the onset of a hit, the peak of a whoosh,
     where a riser breaks off), which `Track.add(..., sync="cue")` uses."""
@@ -475,6 +482,7 @@ class Track:
         self.n = int(round(self.seconds * SR))
         self.buses: dict[str, Bus] = {}
         self._ducks: list[tuple[str, str, float, float, float]] = []
+        self._effects_only = True  # until a recording (a track, a voice: what load() reads) is placed
 
     def bus(self, name: str) -> Bus:
         if name not in self.buses:
@@ -489,6 +497,7 @@ class Track:
         "end" (a riser or reverse cymbal into the hit), "cue" (the point the library gives a
         `sound()`: what `harness sounds` prints as `sync`) or seconds into the sound. Audio before 0
         or past the end is cut."""
+        self._effects_only = self._effects_only and isinstance(audio, Effect)
         start = int(round(at * SR)) if at is not None else self.grid.sample(beat or 0, bar)
         start -= int(round(sync_point(audio, sync) * SR))
         x = _stereo(audio) * np.float32(_db(gain_db))
@@ -511,6 +520,7 @@ class Track:
         cells = [c for c in steps if c not in " |"]
         if not cells:
             return self
+        self._effects_only = self._effects_only and isinstance(audio, Effect)
         rng = np.random.default_rng(seed)
         per_bar = self.grid.beats_per_bar
         total = int(round(bars * per_bar / step))
@@ -532,7 +542,12 @@ class Track:
     def mix(self, path: str | Path | None = None, *, lufs: float | None = -14.0, true_peak: float = -1.0,
             fade_in: float = 0.0, fade_out: float = 0.0, quiet: bool = False) -> np.ndarray:
         """Render the buses, apply ducking, sum, normalize to `lufs` (None keeps the level), limit to
-        `true_peak` dBTP, fade, and write `path` (.wav 24-bit, or .m4a AAC 192k through ffmpeg)."""
+        `true_peak` dBTP, fade, and write `path` (.wav 24-bit, or .m4a AAC 192k through ffmpeg).
+
+        Effects alone (only `sound()` and `synth`, on any bus, laid by `add` or `pattern`; nothing
+        `load()` read, no track and no voice in the track) are never brought up to `lufs`, only
+        down: each was placed at the level it should have, often under a voice that is in another
+        file, and raised together they all come out as loud as that voice (HISTORY 453)."""
         rendered = {name: b.render() for name, b in self.buses.items()}
         doubled = [] if quiet else doubled_beats(rendered)
         for bus, by, depth, attack, release in self._ducks:
@@ -546,7 +561,7 @@ class Track:
         for _ in range(2):  # the limiter takes some loudness away: correct once
             if lufs is not None and np.any(raw):
                 current = meter.integrated_loudness(out.T.astype(np.float64))
-                if np.isfinite(current) and abs(lufs - current) > 0.3:
+                if np.isfinite(current) and abs(lufs - current) > 0.3 and not (self._effects_only and lufs > current):
                     raw = raw * np.float32(_db(lufs - current))
             out = _limit(raw, _db(true_peak - 0.3))
         if fade_in:
@@ -560,7 +575,9 @@ class Track:
         if not quiet:
             info = measure(out)
             print(f"soundtrack: {info['seconds']}s, {info['lufs']} LUFS, true peak {info['truePeakDb']} dBTP"
-                  + (f" -> {path}" if path else ""), file=sys.stderr)
+                  + (f" -> {path}" if path else "")
+                  + (" (effects alone: kept at the levels they were placed at)" if self._effects_only and lufs is not None else ""),
+                  file=sys.stderr)
             for d in doubled:
                 a, b = d["parts"]
                 print(f"soundtrack: warning: the beat is doubled: buses {a!r} and {b!r} hit the low end "
@@ -685,7 +702,7 @@ class synth:
             d = int(0.0004 * SR * width) + 1  # tiny Haas offset for width
             st[1] = np.concatenate([np.zeros(d, np.float32), st[1, :-d]])
         p = np.max(np.abs(st)) or 1.0
-        return st / np.float32(p) * np.float32(0.89)
+        return (st / np.float32(p) * np.float32(0.89)).view(Effect)
 
     @staticmethod
     def thump(tone: float = 48, *, punch: float = 1.0, decay: float = 0.6, click: float = 0.4, drive: float = 0.3) -> np.ndarray:
