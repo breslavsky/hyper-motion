@@ -755,7 +755,7 @@ const notes = (film) => {
 	if (signature.length > 3) out.push(`Too many signature moments (${signature.join(", ")}): keep the strongest two or three.`);
 	if (!signature.length && scenes.length >= 6) out.push("There is no signature moment: give the film one scene a viewer remembers (pullback, dot, knockout, hive, orb, between, drag, flip, assemble).");
 	const typeOnly = types.filter((t) => TYPE_ONLY.has(t)).length;
-	if (scenes.length >= 6 && typeOnly / scenes.length > 0.6) out.push(`${typeOnly} of ${scenes.length} scenes are only type on a colour, so it reads as slides: swap some for scenes with an object or a product view (between, drag, hive, arc, phones, laptop3d, callouts).`);
+	if (scenes.length >= 6 && typeOnly / scenes.length > 0.6) out.push(`${typeOnly} of ${scenes.length} scenes are only type on a colour, so it reads as slides: swap some for scenes with an object or a product view (between, drag, hive, arc, laptop3d, phone3d, callouts).`);
 	scenes.forEach((scene, i) => {
 		if (TYPE_ONLY.has(scene.type) && scene.beats > 8) out.push(`Scene ${i + 1} (${scene.type}) holds type for ${scene.beats} beats: type scenes are 2-6 beats.`);
 		for (const text of wordsOf(scene)) {

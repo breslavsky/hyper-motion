@@ -44,7 +44,7 @@ export function buildProject(destination, spec={}) {
       fs.copyFileSync(path.join(HERE,'vendor',name),path.join(out,'assets/orbs/vendor',name));
     }
   }
-  fs.copyFileSync(path.join(HERE,'../pure-kinetic/vendor/gsap-3.14.2.min.js'), path.join(out,'assets/gsap.min.js'));
+  fs.copyFileSync(path.join(REPO,'kit/source/lib/vendor/gsap/gsap.min.js'), path.join(out,'assets/gsap.min.js'));
   fs.copyFileSync(path.join(REPO,'kit/source/lib/fonts/Geist-Variable.woff2'), path.join(out,'assets/fonts/Geist.woff2'));
   fs.copyFileSync(path.join(HERE,'licenses/Geist-OFL.txt'),path.join(out,'assets/fonts/Geist-OFL.txt'));
   const digest = filename => crypto.createHash('sha256').update(fs.readFileSync(path.join(out,filename))).digest('hex');

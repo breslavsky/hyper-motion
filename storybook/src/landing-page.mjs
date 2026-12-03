@@ -23,7 +23,7 @@ const KINDS = [
   {id: 'glass', name: 'Apple Glass', shows: 'glass-search', film: {},
     says: 'Thick optical glass that bends the picture behind it: search, prompts, messages, calls, ratings, steps. Over your own footage too.'},
   {id: '3d', name: '3D', shows: 'synth3d', film: {},
-    says: 'Real objects under a real camera: a laptop a hand opens, a machine two hands play, phones, cards, a wall of pictures under a lens.'},
+    says: 'Real objects under a real camera: a laptop a hand opens, a machine two hands play, a phone a hand takes from a table, a wall of pictures under a lens.'},
   {id: 'flat', name: 'Flat Motion', shows: 'ride', clip: 'flat-2', film: {},
     says: 'Kinetic type, charts, interface mock-ups and transitions in forty-three looks: the scenes a launch film is cut from.'},
   // Glass scenes laid over footage that plays on a track of its own: a talking head, b-roll.

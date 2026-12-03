@@ -1920,7 +1920,7 @@ validate(s){
 "sounds":function(s,len,cue,beat){const t=this.times(s,len,beat);cue(t.expand,'whoosh',.6);cue(t.ready,'pop',.7);}}
 ,"ride":{
 // One ball rides through a row of real controls under one camera, never a cut.
-// Grown from components/ui-world (switch, jump, slider):
+// Grown from our proof ui-world, since removed (switch, jump, slider):
 // here the stops are a list, the hops and the camera are worked out from it.
 "signature":true,
 "copyFields":["title"],

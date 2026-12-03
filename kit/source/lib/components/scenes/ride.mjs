@@ -1,6 +1,6 @@
 // One ball rides through a row of controls under one camera, never a cut.
 // The way between two poses is the shared camera's (../camera/camera.mjs), which was taken out of this scene.
-// Grown from components/ui-world (one switch, one jump, one slider,
+// Grown from our proof ui-world, since removed (one switch, one jump, one slider,
 // camera poses set by hand per format): here the stops are a list, and the layout, the
 // hops and the camera are worked out from it. The world is laid out at the closing view
 // (zoom 1, every control inside the safe area, type at its own size); a close-up is that

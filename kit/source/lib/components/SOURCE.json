@@ -93,7 +93,7 @@
       "license": "Public reference; no media or code copied",
       "taken": "followed",
       "date": "2026-11-23",
-      "note": "The ride scene (scenes/ride.mjs): one ball that becomes the thumb of each control in turn under one camera. Grown from our own proof components/ui-world, which followed this recipe for a switch, a jump and a slider; here the stops are a list of five kinds and the layout, hops and camera are computed."
+      "note": "The ride scene (scenes/ride.mjs): one ball that becomes the thumb of each control in turn under one camera. Grown from our own proof ui-world (removed since), which followed this recipe for a switch, a jump and a slider; here the stops are a list of five kinds and the layout, hops and camera are computed."
     },
     {
       "name": "Comic Glitch Text (Pixel UI)",

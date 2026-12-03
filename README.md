@@ -43,7 +43,7 @@ its own.
 | Kind | What it is |
 | --- | --- |
 | **Apple Glass** | Thick optical glass that bends the picture behind it: search, prompts, messages, calls, ratings, steps, and rides that pass from one to the next on one drop of glass. |
-| **3D** | Real objects under a real camera: a laptop a hand opens, a machine two hands play, phones, cards, a wall of pictures under a lens. |
+| **3D** | Real objects under a real camera: a laptop a hand opens, a machine two hands play, a phone a hand takes from a table, a wall of pictures under a lens. |
 | **Flat Motion** | Kinetic type, charts, interface mock-ups and transitions in forty-three looks: the scenes a launch film is cut from. |
 | **B-Rolls** | The same glass laid over your own footage, a talking head or b-roll, bending the video under it. |
 
@@ -63,7 +63,7 @@ change.
 | `kit/AGENTS.md` | The writing guide for an agent that fills in `film.json`: every scene type with its fields and limits. |
 | `kit/source/lib/GUIDE.md`, `USAGE.md` | What an agent reads in a project of its own, where only the kit's folder was copied: how to build a whole film from `film.json`, the same writing guide without Motion Fab's commands, and how to put one scene into a film made by other means. |
 | `kit/tools` | The kit's tests, acceptances and generators. |
-| `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `page-turn` (a page that turns as soft paper does, for albums and books), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`, `ui-world`, and five scenes of the kit as plain HyperFrames factories (`pure-kinetic`). |
+| `components/` | Standalone components: `lens-wall` (an endless wall of your photos and videos under a lens), `page-turn` (a page that turns as soft paper does, for albums and books), `spatial-type` (extruded 3D type), `thinking-orbs`, `metal`. |
 | `skills/music-sync/` | A skill for agents: cuts a film to a music track by code. Measures the track, lays the shots on its hits, checks the rendered film. Runs locally, with no keys. |
 | `skills/video-sync/` | A skill for agents: makes a film after a reference video by code. Measures the video's cuts, changes, flashes, shakes and camera moves, lays the shots on them, draws it by those places, checks the rendered film against it and for render faults. Runs locally, with no keys; a fal.ai key adds a model's description of every place. |
 | `music/` | The music library: 48 instrumental tracks by genre and use, each with its map measured already (`catalog.json`, `maps/`). The files are on the public CDN; `music.py tracks` lists them and `music.py take <id>` brings one into a project, cut on its beat. |

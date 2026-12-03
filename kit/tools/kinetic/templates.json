@@ -183,15 +183,6 @@
     "in": "iris"
    },
    {
-    "type": "phones",
-    "images": [
-     "shot1",
-     "shot2"
-    ],
-    "caption": "And in your pocket",
-    "beats": 5
-   },
-   {
     "type": "logo3d",
     "beats": 4,
     "in": "iris"
@@ -1228,15 +1219,6 @@
     "beats": 2
    },
    {
-    "type": "phones",
-    "images": [
-     "shot1",
-     "shot2"
-    ],
-    "caption": "Made for every feed",
-    "beats": 4
-   },
-   {
     "type": "marquee",
     "words": [
      "AVAILABLE",
@@ -1393,15 +1375,6 @@
      "HOUSE"
     ],
     "beats": 3
-   },
-   {
-    "type": "phones",
-    "images": [
-     "shot1",
-     "shot2"
-    ],
-    "caption": "Share your mix",
-    "beats": 4
    },
    {
     "type": "endcard",
@@ -1834,15 +1807,6 @@
     "beats": 6
    },
    {
-    "type": "phones",
-    "images": [
-     "shot1",
-     "shot2"
-    ],
-    "caption": "In millions of pockets",
-    "beats": 4
-   },
-   {
     "type": "title",
     "text": "Still *{name}*.",
     "beats": 3
@@ -2015,16 +1979,6 @@
     "beats": 5
    },
    {
-    "type": "phones",
-    "images": [
-     "shot1",
-     "shot2",
-     "shot3"
-    ],
-    "caption": "Ads that look like posts",
-    "beats": 4
-   },
-   {
     "type": "marquee",
     "words": [
      "JOIN",
@@ -2080,15 +2034,6 @@
     "typeText": "Turn this into a demo",
     "click": true,
     "beats": 5
-   },
-   {
-    "type": "phones",
-    "images": [
-     "shot1",
-     "shot2"
-    ],
-    "caption": "Interactive in one click",
-    "beats": 4
    },
    {
     "type": "endcard",

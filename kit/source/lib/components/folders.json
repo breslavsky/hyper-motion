@@ -45,7 +45,6 @@
   "screens": [
    "ui-macro",
    "ui-float",
-   "phones",
    "code",
    "notify",
    "chaos",

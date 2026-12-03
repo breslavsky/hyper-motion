@@ -64,10 +64,6 @@ export const catalog={
     "family": "words",
     "renderMode": "dom"
   },
-  "phones": {
-    "family": "screens",
-    "renderMode": "dom"
-  },
   "caption": {
     "family": "sentences",
     "renderMode": "dom"

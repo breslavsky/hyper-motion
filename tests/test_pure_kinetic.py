@@ -155,8 +155,8 @@ def test_what_the_engine_here_has_not_got_is_no_scene(tmp_path):
     # The model's own HTML, a screen recording and the 3D models (never on Kinetic's site: a
     # scene that asked for one left the whole film blank) are cut out of the engine, not refused.
     # `cards3d` and `field` were scenes of the kit and were taken out of it, and so were Kinetic's
-    # seven scenes the kit has a better one for.
-    for kind in ("freestyle", "clip", "props3d", "cards3d", "field", "browser", "chat", "dock", "laptop", "checklist", "prompt", "toggle"):
+    # seven scenes the kit has a better one for, and `phones` (phone3d with a list of pictures).
+    for kind in ("freestyle", "clip", "props3d", "cards3d", "field", "browser", "chat", "dock", "laptop", "checklist", "prompt", "toggle", "phones"):
         def change(film, kind=kind):
             film["scenes"][1] = {"type": kind, "beats": 4}
 

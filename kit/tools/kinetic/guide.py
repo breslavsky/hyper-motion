@@ -20,8 +20,8 @@ TEMPLATE = HERE.parents[1]
 # Scenes of Kinetic's library that are not in the engine here (extract.py leaves their fields out).
 # `cards3d` and `field` were in it and were taken out of the kit; seven were Kinetic's and are gone for
 # scenes of the kit that do it better: browser-open, chat-thread, dock-launch, laptop3d, glass-checklist,
-# glass-send-prompt, glass-controls.
-LEFT_OUT = ("freestyle", "clip", "props3d", "cards3d", "field", "browser", "chat", "dock", "laptop", "checklist", "prompt", "toggle")
+# glass-send-prompt, glass-controls; and `phones`, whose fan of phones phone3d draws with a list of pictures.
+LEFT_OUT = ("freestyle", "clip", "props3d", "cards3d", "field", "browser", "chat", "dock", "laptop", "checklist", "prompt", "toggle", "phones")
 
 def font_library() -> str:
     """The font library's families as the guide names them: each with what it is for."""
@@ -341,7 +341,7 @@ A recording of the user's own voice is written into its scene the same way.
   no chance, clock, timer, import, loading, page, or variable kept between
   calls (refused). Only words and figures the user gave.
 - `app`: the product's own screen, for the scenes that draw one (`laptop3d`,
-  `browser-open`, `phones`, `ui-float`, `callouts` and the like, when there is
+  `browser-open`, `ui-float`, `callouts` and the like, when there is
   no screenshot): `{ "nav": ["Classes", "Waitlist"], "title": "This week",
   "stats": [["Booked", "92%"]], "rows": [["Yoga, Tue 18:30", "12 of 12
   booked"]], "status": ["Full", "Open"], "cta": "New class" }`, every part

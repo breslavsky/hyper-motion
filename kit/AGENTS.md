@@ -310,7 +310,7 @@ A recording of the user's own voice is written into its scene the same way.
   no chance, clock, timer, import, loading, page, or variable kept between
   calls (refused). Only words and figures the user gave.
 - `app`: the product's own screen, for the scenes that draw one (`laptop3d`,
-  `browser-open`, `phones`, `ui-float`, `callouts` and the like, when there is
+  `browser-open`, `ui-float`, `callouts` and the like, when there is
   no screenshot): `{ "nav": ["Classes", "Waitlist"], "title": "This week",
   "stats": [["Booked", "92%"]], "rows": [["Yoga, Tue 18:30", "12 of 12
   booked"]], "status": ["Full", "Open"], "cta": "New class" }`, every part
@@ -692,7 +692,6 @@ them (`compare`: `beforeLabel`, `afterLabel`; `drag`: `label`, `button`;
 - steps {title?, steps[2-4]}: a progress ring filling as numbered steps land. "How it works". 5-7 beats.
 - ticket {title, rows[[label, value] x1-4], stamp}: a ticket card types its rows, then a stamp (1-2 words: SHIPPED, APPROVED, LIVE) presses down. 4-5 beats.
 - marquee {words[2-8]}: three ticker bands of big type sliding across the frame. A call to action or a list of what it does. 3-4 beats.
-- phones {images?[], caption?}: three phones fanning out showing screens. For mobile apps or "on every feed". 4 beats.
 - stat {value, prefix?, suffix?, label, trend?}: rolling digits with a trend line drawing under them. ONLY a real number from the brief. 3-4 beats.
 - chart {kind, values[2-12], labels?, title?, unit?}: kind line|bar|pie|ring drawing in. ONLY real numbers. 4 beats.
 - timeline {title?, items[2-6]}: a roadmap line with milestones landing in turn. 4-5 beats.

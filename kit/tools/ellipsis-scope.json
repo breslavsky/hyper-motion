@@ -12,7 +12,6 @@
       "callers": [
         "ui-macro",
         "ui-float",
-        "phones",
         "callouts",
         "between",
         "knockout"
@@ -297,25 +296,6 @@
           "bands[*].text moving ribbons"
         ],
         "reason": "Continuous scrolling text is intentional artwork."
-      }
-    },
-    {
-      "type": "phones",
-      "file": "source/lib/components/scenes/screens/phones.mjs",
-      "renderMode": "dom",
-      "policy": "inherited",
-      "singleLine": [
-        "mockUI labels when no screenshot"
-      ],
-      "inherits": [
-        "mockUI"
-      ],
-      "preserved": {
-        "fields": [
-          "caption animated headline",
-          "device/logo artwork"
-        ],
-        "reason": "Inherits shared drawn UI metadata only."
       }
     },
     {

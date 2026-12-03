@@ -288,22 +288,6 @@ module.exports = {
       "max": 8
     }
   },
-  "phones": {
-    "images": {
-      "kind": "array",
-      "of": {
-        "kind": "string"
-      },
-      "max": 3,
-      "optional": true
-    },
-    "caption": {
-      "kind": "string",
-      "min": 1,
-      "max": 36,
-      "optional": true
-    }
-  },
   "caption": {
     "text": {
       "kind": "string",

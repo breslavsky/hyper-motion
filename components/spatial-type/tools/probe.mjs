@@ -73,7 +73,7 @@ function build(job) {
   fs.cpSync(KIT, path.join(project, prefix), {recursive: true,
     filter: source => !source.includes(`${path.sep}tools${path.sep}`) && !source.endsWith('.test.mjs')});
   fs.mkdirSync(path.join(project, 'assets'), {recursive: true});
-  fs.copyFileSync(path.join(REPO, 'components/pure-kinetic/vendor/gsap-3.14.2.min.js'), path.join(project, 'assets/gsap.min.js'));
+  fs.copyFileSync(path.join(REPO, 'kit/source/lib/vendor/gsap/gsap.min.js'), path.join(project, 'assets/gsap.min.js'));
   const duration = Math.max(...job.instances.map(i => i.start + i.config.duration));
   const hosts = job.instances.map((i, index) => {
     const style = job.instances.length === 1 ? 'position:absolute;inset:0' :
