@@ -107,7 +107,7 @@ test('the edit: whole phone first and last, cuts before arrivals, a glide to the
   const shots = shotsOf({rows, scroll, times, phone});
   assert.ok(shots[0].whole && shots[0].at === 0 && !shots[0].cut);
   assert.ok(shots.at(-1).whole && shots.at(-1).cut && shots.at(-1).at === times.out);
-  assert.ok(shots.every((shot, i) => !i || (shot.cut ? shot.at : shot.at - shot.move) - shots[i - 1].at >= 0.9 - 1e-9), 'no shot shorter than it can be read');
+  assert.ok(shots.every((shot, i) => !i || (shot.cut ? shot.at : shot.at - shot.move) - (shots[i - 1].move && !shot.cut ? shots[i - 1].at - shots[i - 1].move : shots[i - 1].at) >= 0.9 - 1e-9), 'no shot shorter than it can be read');
   const glide = shots.find(shot => shot.move);
   assert.ok(glide && glide.pull === 0 && glide.rect.w > 300, 'the reply is glided to, and both messages are in the shot');
   const field = shots.find(shot => shot.cut && shot.rect.y > COMPOSER.y - 100 && !shot.whole);
@@ -134,6 +134,28 @@ test('the edit: whole phone first and last, cuts before arrivals, a glide to the
       for (const row of landed) assert.ok(row.x >= centre - side - 1e-6 && row.x + row.w <= centre + side + 1e-6, `the shot at ${shot.at} cuts a message by its side`);
     }
   }
+  // A close-up is closer than the whole phone, in every frame; a tall frame, which the phone fills, has none:
+  // a message as wide as the thread cannot be shown larger there, and its "close-up" would stand further back.
+  for (const [w, h] of [[1920, 1080], [1080, 1080], [1080, 1350], [1080, 1920]]) {
+    const k = Math.min((h * 0.9) / 883, (w * 0.9) / 424), frame = {w: w / k, h: h / k};
+    const made = shotsOf({rows, scroll, times, phone, view: frame, most: 7.2 / k});
+    const zoom = shot => Math.min((frame.w * shot.fill) / shot.rect.w, (frame.h * shot.fill) / shot.rect.h, shot.whole ? Infinity : 7.2 / k);
+    assert.ok(Math.abs(zoom(made[0]) - 1) < 1e-9, 'the whole phone is the measure');
+    for (const shot of made.filter(item => !item.whole)) assert.ok(zoom(shot) >= 1.3 - 1e-9, `${w}x${h}: a close-up at ${zoom(shot).toFixed(2)} of the whole phone`);
+    assert.ok(made.some(item => !item.whole), `${w}x${h}: there are close-ups`);
+    // Two shots of nearly one size whose pictures overlap are never cut between: that reads as a jolt.
+    made.forEach((shot, i) => {
+      const before = made[i - 1];
+      if (!shot.cut || shot.whole || !before || before.whole) return;
+      const apart = Math.abs(shot.rect.y + shot.rect.h / 2 - before.rect.y - before.rect.h / 2);
+      assert.ok(Math.abs(zoom(shot) / zoom(before) - 1) >= 0.15 || apart >= 0.6 * frame.h / zoom(shot), `${w}x${h}: a jolt at ${shot.at}`);
+    });
+    // The camera is on the field while the reply is typed, in every frame.
+    const typing = made.filter(item => (item.cut ? item.at : item.at - item.move) <= times.typeFrom).at(-1), half = frame.h / zoom(typing) / 2, middle = typing.rect.y + typing.rect.h / 2;
+    assert.ok(typing.whole || (774 >= middle - half && 812 <= middle + half), `${w}x${h}: the field is in the shot while the reply is typed`);
+  }
+  // A frame so narrow that even the thread's width is no nearer than the whole phone has no close-ups at all.
+  assert.deepEqual(shotsOf({rows, scroll, times, phone, view: {w: 424 / 0.9, h: 2000}, most: 7}).map(item => [item.whole, item.push]), [[true, 0.02]]);
   // A reaction has room over the last message, and a message with no dots is never cut to alone.
   assert.equal(layoutThread(sized([{}, {me: true}]), {react: true}).rows[1].y - layoutThread(sized([{}, {me: true}])).rows[1].y, THREAD.lift);
   const noDots = shotsOf({rows, scroll, times: {...times, dots: times.dots.map(() => undefined), typed: false}, phone});

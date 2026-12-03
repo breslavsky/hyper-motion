@@ -97,11 +97,13 @@ const union = (a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); 
  *   a glide, not a cut, to the message right under the one in the shot;
  *   the field while the reply is typed, then up with it as it is sent;
  *   the reply with its reaction.
+ * A shot that is not at least `closer` times nearer than the whole phone is left out, so in a
+ * tall frame, which the phone fills, the camera stands on the whole phone and only closes in.
  * A shot shorter than `least` seconds is left out: the camera stays where it was, and it
  * does not leave a message sooner than `rest` seconds after the message landed. With
  * `still`, or a thread too quick for close-ups, the whole phone holds, closing in a little.
  */
-export function shotsOf({rows, scroll, times, phone, view, still = false, least = 0.9, reach = 150, rest = 1, most = Infinity}) {
+export function shotsOf({rows, scroll, times, phone, view, still = false, least = 0.9, reach = 150, rest = 1, most = Infinity, closer = 1.3}) {
   const whole = at => ({at, rect: phone, fill: 0.9, cut: at > 0, whole: true});
   const shots = [{...whole(0), push: 0.02}];
   if (still || times.every < least) return shots;
@@ -126,11 +128,29 @@ export function shotsOf({rows, scroll, times, phone, view, still = false, least 
   };
   // A cut waits until what the shot before it shows has been looked at (`rest` seconds from when it
   // landed), as long as it still comes before what it is a cut to (`by`).
+  // A close-up is closer: a shot that would show its thing no larger than `closer` times the whole phone is
+  // left out, and the camera stays. In a tall frame the phone already fills the frame, a message as wide as
+  // the thread cannot be shown larger, and a "close-up" of it would stand further back than the whole.
+  const zoomOf = (rect, fill) => Math.min((view.w * fill) / rect.w, (view.h * fill) / rect.h);
+  const nearEnough = view ? zoomOf(phone, 0.9) * closer : 0;
   const add = (shot, by = shot.at) => {
     const last = shots.at(-1);
+    if (view && !shot.whole) {
+      // Where the thread's width, not the thing, is what limits a shot, it may stand right up to the frame's sides.
+      if (Math.min(zoomOf(shot.rect, shot.fill), most) < nearEnough * 1.15) shot.fill = Math.max(shot.fill, 0.94);
+      const zoom = Math.min(zoomOf(shot.rect, shot.fill), most);
+      if (zoom < nearEnough) return false;
+      // A cut between two shots of nearly one size whose pictures overlap reads as a jolt, not as a cut:
+      // the camera glides there instead, arriving just after what it goes to has landed.
+      if (shot.cut && !last.whole) {
+        const before = Math.min(zoomOf(last.rect, last.fill), most), apart = Math.abs(shot.rect.y + shot.rect.h / 2 - last.rect.y - last.rect.h / 2);
+        if (Math.abs(zoom / before - 1) < 0.15 && apart < 0.6 * view.h / zoom) Object.assign(shot, {cut: false, move: 0.65, pull: 0, at: shot.shows === undefined ? by : shot.shows + 0.5});
+      }
+    }
     if (shot.cut && last.shows !== undefined) shot.at = Math.max(shot.at, Math.min(last.shows + rest, by));
-    const from = shot.cut ? shot.at : shot.at - (shot.move ?? 0);
-    if (from - last.at < least || shot.whole && last.whole) return false;
+    // How long the shot before has been looked at: a glide shows its thing from the moment it sets out.
+    const from = shot.cut ? shot.at : shot.at - (shot.move ?? 0), since = last.move && !shot.cut ? last.at - last.move : last.at;
+    if (from - since < least || from < last.at || shot.whole && last.whole) return false;
     shots.push(shot);
     return true;
   };
