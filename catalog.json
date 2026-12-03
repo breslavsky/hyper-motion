@@ -934,7 +934,7 @@
         "components/scenes/shapes/polar.mjs": "971f30960cd29e13b4cf975ca9795e48a3c8e7eb135b9d8beaa89e70b4f06697",
         "components/scenes/shapes/thinking-orb.mjs": "d00b86b88b8a1bf252c127355365f35b1ad2c52f65ec839e9ad2f6f8ffe0035f",
         "components/scenes/social-post.mjs": "8435a6c9b9ccdd2d54e80f856f47b7b0b349e4d768055e078f73f25db9109e8d",
-        "components/scenes/social-profile.mjs": "0649bba4c56608a4e12aff2295f19c4e6973874f4620d27bb47ef86fac733846",
+        "components/scenes/social-profile.mjs": "1d8bf48e1132021c56893eedf89dfe4310fabc4536f79f18577f7f7536287641",
         "components/scenes/synth3d.mjs": "26fcbaacd2167ceb6ee3bf5ed025dc7bf70f7ad3a60bde59c3d20c24cb86f82a",
         "components/scenes/text.mjs": "ed2ae9503cf2bcd7f93151e13d521416588e0753282e43cc486af84c2ae4434f",
         "components/scenes/three.mjs": "475ebcd96c80a3e1590768c99a77c0d21aecc179037d9d9ca7e885f8e2a67d68",

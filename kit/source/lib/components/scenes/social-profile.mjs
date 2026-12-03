@@ -106,7 +106,7 @@ export const factory = ({p, cam, accent, K}) => {
     for (const [run, on] of runs) {
       if (!run) continue;
       const host = on ? el('span', '', parent) : parent;
-      if (on) { marker = host; set(host, {backgroundImage: `linear-gradient(color-mix(in srgb, ${accent} 42%, transparent), color-mix(in srgb, ${accent} 42%, transparent))`, backgroundRepeat: 'no-repeat', backgroundPosition: `${RTL.test(run) ? '100%' : '0'} 92%`, backgroundSize: '0% 44%', boxDecorationBreak: 'clone', webkitBoxDecorationBreak: 'clone'}); }
+      if (on) marker = host;
       for (const piece of pieces(run)) { const span = el('span', '', host, piece.text); if (piece.tag) span.style.color = theme.tag; }
     }
     return marker;
@@ -123,6 +123,34 @@ export const factory = ({p, cam, accent, K}) => {
     bio.setAttribute('dir', 'auto');
     type(bio, text.size, 400, theme.ink, text.line, {whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', letterSpacing: '-0.005em'});
     marker = write(bio, String(s.bio), s.highlight);
+  }
+  // The marker over the words that matter: a soft plate behind each line of them, as tall as the words, measured
+  // where the words really stand, so it goes over them line after line and stops at their last letter.
+  let marks = [];
+  if (marker) {
+    const frame = bio.getBoundingClientRect(), by = frame.width / bio.offsetWidth || 1, back = RTL.test(marker.textContent);
+    // Word by word, so a line's plate ends at its last letter and not at the space the line was broken on.
+    const lines = [], walk = document.createTreeWalker(marker, NodeFilter.SHOW_TEXT), range = document.createRange();
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) for (const word of node.data.matchAll(/\S+/g)) {
+      range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
+      for (const rect of range.getClientRects()) {
+        if (rect.width < 0.5) continue;
+        const box = {x: (rect.left - frame.left) / by, y: (rect.top - frame.top) / by, w: rect.width / by, h: rect.height / by}, line = lines.find(other => Math.abs(other.y - box.y) < box.h / 2);
+        if (!line) { lines.push(box); continue; }
+        const right = Math.max(line.x + line.w, box.x + box.w);
+        line.x = Math.min(line.x, box.x); line.w = right - line.x;
+      }
+    }
+    lines.sort((a, b) => a.y - b.y);
+    const whole = lines.reduce((sum, line) => sum + line.w, 0);
+    let before = 0;
+    bio.style.isolation = 'isolate';
+    marks = lines.map(line => {
+      const node = put(bio, line.x - 2.5, line.y + 0.5, line.w + 5, line.h - 1, {borderRadius: pt(3.5), background: `color-mix(in srgb, ${accent} 46%, transparent)`, zIndex: '-1', transformOrigin: back ? '100% 50%' : '0 50%'});
+      const mark = {node, from: before / whole, share: line.w / whole};
+      before += line.w;
+      return mark;
+    });
   }
   // Each app shows what it has: kept stories are instagram's, an introduction and a cover facebook's.
   const shown = Array.isArray(s.photos) ? s.photos : [], lights = !fb && Array.isArray(s.highlights) ? s.highlights : [], notes = fb && Array.isArray(s.details) ? s.details : [];
@@ -281,7 +309,10 @@ export const factory = ({p, cam, accent, K}) => {
     if (rises && l < t.riseTo) count = l <= t.riseFrom ? String(s.rise) : countText(low + (high - low) * smooth((l - t.riseFrom) / (t.riseTo - t.riseFrom)), settled);
     if (followers.textContent !== count) followers.textContent = count;
     set(followers, {transform: `scale(${(bump(l - (t.riseTo ?? Infinity), 0.34, 0.14) * bump(l - (t.press ?? Infinity), 0.3, exact ? 0.14 : 0)).toFixed(4)})`});
-    if (marker) marker.style.backgroundSize = `${(100 * smooth((l - t.mark) / 0.5)).toFixed(2)}% 44%`;
+    if (marks.length) {
+      const gone = smooth((l - t.mark) / (0.35 + 0.15 * marks.length));
+      for (const mark of marks) mark.node.style.transform = `scaleX(${clamp((gone - mark.from) / mark.share).toFixed(4)})`;
+    }
     if (pressed) {
       // The button dips under the finger, turns quiet, and a ring goes out from it.
       const since = l - t.press, gone = smooth(since / 0.5);
