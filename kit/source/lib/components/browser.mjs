@@ -95,3 +95,58 @@ export function shotsOf({W, H, win, times, launch = true}) {
 export function scrollAt(l, {times, most, len}) {
   return most > 0 ? most * inOut((l - times.arrive - 0.2) / Math.max(0.6, len - times.arrive - 0.5)) : 0;
 }
+
+// On a phone. The browser is drawn in the points of a phone's screen (../thread.mjs SCREEN, 393 x 852),
+// as the flat phone of ../phone-frame.mjs holds it, and the address is typed on ../keyboard.mjs.
+
+/** Which a scene is played on: a phone in a tall frame, a computer in any other, unless it says; a desktop a laptop left is a computer's. */
+export const deviceOf = (s, W, H) => (s.enter === 'stood' ? 'computer' : s.device ?? (H > W * 1.2 ? 'phone' : 'computer'));
+
+/**
+ * A browser on a phone, in the screen's points: where its bar and its address field stand at rest and
+ * while the address is typed (`field`, `editing`), the bar's own strip (`bar`), the room the page is in,
+ * and the keyboard's top. "safari" floats its address at the foot, over the page, and takes it up over the
+ * keyboard while it is typed; "chrome" has its address at the top and a row of buttons at the foot.
+ */
+export function phoneBrowser({kind = 'safari', screen = {w: 393, h: 852}, keyboard = 291} = {}) {
+  const {w, h} = screen, keys = h - keyboard, status = 54;
+  if (kind === 'chrome') {
+    const field = {x: 16, y: status + 6, w: w - 32, h: 44, radius: 22, size: 17};
+    return {kind, keys, status, field, editing: {...field, w: w - 32 - 70}, bar: {x: 0, y: 0, w, h: field.y + field.h + 8},
+      tools: {x: 0, y: h - 84, w, h: 84}, page: {x: 0, y: field.y + field.h + 8, w, h: h - 84 - (field.y + field.h + 8)}};
+  }
+  const field = {x: 66, y: h - 34 - 54, w: w - 132, h: 50, radius: 25, size: 17};
+  return {kind, keys, status, field, editing: {x: 12, y: keys - 8 - 50, w: w - 24, h: 50, radius: 25, size: 17},
+    bar: {x: 0, y: h - 34 - 54 - 12, w, h: 34 + 54 + 12}, buttons: [{x: 10, y: field.y, size: 50}, {x: w - 60, y: field.y, size: 50}],
+    page: {x: 0, y: status, w, h: h - status}};
+}
+
+/** Where the address field stands at a moment: at rest, going up to the keyboard as it rises, and back after the Enter. */
+export function fieldAt(l, {mobile, times}) {
+  const up = inOut((l - times.focus) / 0.32) * (1 - inOut((l - times.enter) / 0.32)), {field: a, editing: b} = mobile;
+  return {up, x: a.x + (b.x - a.x) * up, y: a.y + (b.y - a.y) * up, w: a.w + (b.w - a.w) * up, h: a.h + (b.h - a.h) * up, radius: a.radius};
+}
+
+/** How far the keyboard is up, 0 to 1: it rises with the touch on the address and goes down after the Enter. */
+export const keyboardAt = (l, times) => inOut((l - times.focus) / 0.32) * (1 - inOut((l - times.enter - 0.05) / 0.32));
+
+/**
+ * The camera's shots on a phone, in the screen's points (`phone`: the whole phone with its rims, `view`: the
+ * frame): the whole phone, the address while it is typed (a frame as wide as the screen, with the keys where
+ * they can be seen pressed), and the whole phone again with its page.
+ */
+export function phoneShotsOf({mobile, phone, view, times, launch = true}) {
+  const inset = phone.inset ?? 0, screen = phone.w - 2 * inset, foot = phone.h - 2 * inset;
+  // The whole phone stands high in the frame, with room under it for the controls a video player lays at its foot.
+  const whole = {...phone, h: phone.h * 1.12};
+  // In the frame's shape, as wide as the screen where the frame is tall: from the screen's top for an address there
+  // (the first keys under it where the frame is tall enough), or up from its foot for one typed over the keyboard,
+  // with the keys. A wide frame takes the address and what must be seen with it whole, and the phone's sides beside.
+  const e = mobile.editing, chrome = mobile.kind === 'chrome', must = chrome ? e.y + e.h + 24 : foot + 4 - (e.y - 24);
+  const h = Math.min(foot, Math.max(must, screen * view.h / view.w)), w = h * view.w / view.h;
+  const close = {x: (screen - w) / 2, y: chrome ? -4 : foot + 4 - h, w, h};
+  const start = launch ? times.opened : 0;
+  return [{at: 0, rect: whole, fill: 0.9, push: 0.015},
+    {at: times.focus + 0.32, rect: close, fill: 1, move: Math.min(0.7, Math.max(0.3, times.focus + 0.32 - start - 0.05)), pull: 0.02},
+    {at: times.arrive, rect: whole, fill: 0.9, move: times.arrive - times.leave, pull: 0, push: 0.03}];
+}

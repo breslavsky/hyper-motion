@@ -1,14 +1,24 @@
 import metadata from '../metadata.mjs';
 import {createCamera, lookAt, smooth, clamp} from '../camera/camera.mjs';
-import {DESK_BESIDE, DESK_THEMES, deskApp, deskApps, deskColours, mountDesk, windowShadow} from '../desk.mjs';
+import {DESK_BESIDE, DESK_BROWSERS, DESK_THEMES, deskApp, deskApps, deskColours, mountDesk, windowShadow} from '../desk.mjs';
 import {dockTile} from '../dock.mjs';
 import {windowAt} from '../document.mjs';
-import {browserWindow, hopAt, hostOf, pointerAt, scrollAt, shotsOf} from '../browser.mjs';
+import {browserWindow, deviceOf, fieldAt, hopAt, hostOf, keyboardAt, phoneBrowser, phoneShotsOf, pointerAt, scrollAt, shotsOf} from '../browser.mjs';
+import {KEYBOARD, keyOf, mountKeyboard} from '../keyboard.mjs';
+import {phoneFrame, phoneIsland, phoneStatus, BEZEL} from '../phone-frame.mjs';
+import {POINTS, heroOf, menuOf, phoneMenu} from '../phone-menu.mjs';
+import {SCREEN} from '../thread.mjs';
+import {groundUnder} from '../device-ground.mjs';
 import {pointerNode} from '../pointer.mjs';
 import {createTyping} from '../typing.mjs';
 
 // What a page is before it loads, by the window's theme.
 const BLANK = {light: '#fbfbfd', dark: '#202126'};
+// A phone's browser by its theme: the screen, its bars (seen through), the field, the words and the lines.
+const PHONE = {
+  light: {screen: '#FFFFFF', bar: 'rgba(246,246,248,.94)', chip: '#E9E9EE', ink: '#000000', dim: '#8A8A8E', line: '#D5D5DA', touch: 'rgba(0,0,0,.16)'},
+  dark: {screen: '#1C1C1E', bar: 'rgba(30,30,32,.94)', chip: '#333336', ink: '#FFFFFF', dim: '#98989D', line: '#3A3A3D', touch: 'rgba(255,255,255,.22)'},
+};
 // The browser's own small signs, drawn as lines on a board of 24.
 const SIGNS = {
   back: 'M15 5l-7 7 7 7', forward: 'M9 5l7 7-7 7', reload: 'M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4',
@@ -26,7 +36,9 @@ const SIGNS = {
  * the shots are a model (../browser.mjs), the camera the shared one (../camera). Every frame
  * comes from the scene's time alone.
  */
-export const factory = ({p, cam, accent, palette, K}) => {
+export const factory = args => (deviceOf(args.p.scene, args.K.W, args.K.H) === 'phone' ? onPhone(args) : onComputer(args));
+
+function onComputer({p, cam, accent, palette, K}) {
   const {W, H, el, set, px} = K;
   const s = p.scene, def = metadata['browser-open'], len = p.ldur ?? p.dur, t = def.times(s, len, p.beatLen);
   const kind = s.browser ?? 'safari', chrome = kind === 'chrome', launch = s.launch !== false, pointing = s.pointer !== false;
@@ -187,4 +199,187 @@ export const factory = ({p, cam, accent, palette, K}) => {
       set(pointer, {transform: `translate(${px(hand.x)},${px(hand.y)}) scale(${(1 - 0.14 * hand.press).toFixed(4)})`, opacity: hand.opacity.toFixed(3)});
     }
   };
-};
+}
+
+/**
+ * The same on a phone, in a tall frame: a home screen (../phone-menu.mjs) whose browser is
+ * touched and opens over the whole screen, the address touched, a keyboard (../keyboard.mjs)
+ * rising and the address typed on it key by key, the Enter, and the page. The phone is the flat
+ * one of ../phone-frame.mjs and everything on its screen is laid out in its points.
+ */
+function onPhone({p, cam, accent, palette, K}) {
+  const {W, H, el, set, px} = K;
+  const s = p.scene, def = metadata['browser-open'], len = p.ldur ?? p.dur, t = def.times(s, len, p.beatLen);
+  const kind = s.browser ?? 'safari', chrome = kind === 'chrome', launch = s.launch !== false, touching = s.pointer !== false;
+  const dark = s.theme === 'dark', theme = PHONE[dark ? 'dark' : 'light'], blank = BLANK[dark ? 'dark' : 'light'];
+  const host = hostOf(s.url), site = host.split('.')[0].replace(/^./u, letter => letter.toLocaleUpperCase()), title = s.title ?? site;
+  const mobile = phoneBrowser({kind, screen: SCREEN, keyboard: KEYBOARD.h});
+  const pt = value => `${+(+value).toFixed(3)}px`;
+  groundUnder(K, cam);
+  const world = el('div', '', cam);
+  set(world, {position: 'absolute', left: '0', top: '0', width: px(W), height: px(H), transformOrigin: '0 0'});
+  const k = Math.min((H * 0.9) / (SCREEN.h + 2 * BEZEL), (W * 0.9) / (SCREEN.w + 2 * BEZEL));
+  const x0 = (W - SCREEN.w * k) / 2, y0 = (H - SCREEN.h * k) / 2;
+  const phone = phoneFrame(K, world, {x: x0, y: y0, k, finish: s.finish, ground: blank});
+  const put = (parent, x, y, w, h, style = {}) => {
+    const node = el('div', '', parent);
+    set(node, {position: 'absolute', left: pt(x), top: pt(y), ...(w === undefined ? {} : {width: pt(w)}), ...(h === undefined ? {} : {height: pt(h)}), ...style});
+    return node;
+  };
+  const sign = (parent, name, size, colour, style = {}) => {
+    const node = el('div', '', parent);
+    set(node, {width: pt(size), height: pt(size), flex: 'none', ...style});
+    node.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" style="display:block"><path d="${SIGNS[name]}" fill="none" stroke="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    return node;
+  };
+  const words = (parent, text, style) => { const node = el('div', '', parent, text); node.setAttribute('dir', 'auto'); set(node, {whiteSpace: 'nowrap', lineHeight: '1', ...style}); return node; };
+
+  // The home screen under everything, drawn on a canvas until the browser has opened over it.
+  const icon = DESK_BROWSERS[kind], scale = SCREEN.w / POINTS;
+  const canvas = launch ? el('canvas', '', phone.screen) : null;
+  let home = null, splash = null;
+  if (canvas) {
+    const sharp = 2 * (K.previewScale ?? 1);
+    canvas.width = Math.round(SCREEN.w * k * sharp); canvas.height = Math.round(SCREEN.h * k * sharp);
+    set(canvas, {position: 'absolute', left: '0', top: '0', width: px(SCREEN.w * k), height: px(SCREEN.h * k)});
+    // What the app shows while it opens: its empty page.
+    splash = cam.ownerDocument.createElement('canvas');
+    splash.width = 8; splash.height = 16;
+    const g = splash.getContext('2d'); g.fillStyle = blank; g.fillRect(0, 0, 8, 16);
+    K.defer(phoneMenu({doc: cam.ownerDocument, aspect: SCREEN.w / SCREEN.h, ...menuOf({apps: s.apps, icon}), colours: deskColours({accent, palette}), font: K.fontFamily}).then(made => { home = made; }));
+  }
+  const hero = heroOf(POINTS * SCREEN.h / SCREEN.w);
+
+  // The browser: a layer over the home screen that is there once the app has opened.
+  const layer = el('div', '', phone.screen);
+  set(layer, {position: 'absolute', left: '0', top: '0', width: px(SCREEN.w * k), height: px(SCREEN.h * k), opacity: launch ? '0' : '1'});
+  const page = el('div', '', layer);
+  set(page, {position: 'absolute', left: '0', top: '0', width: pt(SCREEN.w), height: pt(SCREEN.h), transformOrigin: '0 0', transform: `scale(${k.toFixed(5)})`, background: blank, overflow: 'hidden'});
+  const room = put(page, mobile.page.x, mobile.page.y, mobile.page.w, mobile.page.h, {overflow: 'hidden', background: blank});
+  const sheet = put(room, 0, 0, mobile.page.w, undefined, {opacity: '0', background: '#ffffff'});
+  let picture = null;
+  if (s.image) {
+    picture = el('img', '', sheet);
+    picture.alt = ''; picture.src = K.images?.[s.image]?.src ?? s.image;
+    set(picture, {width: '100%', height: 'auto', display: 'block'});
+    K.defer(picture.decode().catch(() => { throw new Error(`browser-open: ${s.image}: the picture did not load`); }));
+  } else {
+    // A site as a phone shows it: one column, its name and a menu, the headline, a button, a picture in its colours.
+    const ink = '#15161c', grey = '#e4e5ea', pad = 20, rtl = /[֐-ࣿיִ-ﻼ]/.test(title);
+    set(sheet, {height: pt(mobile.page.h)});
+    const nav = put(sheet, pad, 14, mobile.page.w - 2 * pad, 32, {display: 'flex', alignItems: 'center', gap: pt(10)});
+    set(el('div', '', nav), {width: pt(22), height: pt(22), borderRadius: pt(7), background: accent, flex: 'none'});
+    words(nav, site, {fontSize: pt(18), fontWeight: '800', color: ink, marginRight: 'auto'});
+    sign(nav, 'menu', 22, ink, {transform: 'rotate(90deg)'});
+    const lead = put(sheet, pad, 74, mobile.page.w - 2 * pad, undefined, rtl ? {direction: 'rtl'} : {});
+    const headline = el('div', '', lead, title);
+    headline.setAttribute('dir', 'auto');
+    set(headline, {fontSize: pt(34), fontWeight: '800', lineHeight: '1.06', letterSpacing: '-0.025em', color: ink, overflowWrap: 'anywhere'});
+    for (const w of [0.94, 0.72]) set(el('div', '', lead), {width: `${w * 100}%`, height: pt(10), borderRadius: pt(5), background: grey, marginTop: pt(14)});
+    set(el('div', '', lead), {width: pt(150), height: pt(46), borderRadius: pt(23), background: accent, marginTop: pt(24)});
+    const colours = deskColours({accent, palette});
+    put(sheet, pad, Math.max(lead.offsetTop + lead.offsetHeight + 34, 330), mobile.page.w - 2 * pad, mobile.page.h, {borderRadius: pt(20),
+      background: `radial-gradient(120% 90% at 18% 12%, ${colours[1] ?? accent}, transparent 60%), radial-gradient(110% 90% at 88% 30%, ${colours[2] ?? accent}, transparent 62%), ${accent}`});
+  }
+  // Over the page: the strip the clock stands in, and the browser's bars.
+  put(page, 0, 0, SCREEN.w, mobile.status, {background: theme.screen});
+  let cancel = null, buttons = [];
+  if (chrome) {
+    put(page, mobile.bar.x, mobile.bar.y, mobile.bar.w, mobile.bar.h, {background: theme.screen, boxShadow: `0 ${pt(0.5)} 0 ${theme.line}`});
+    cancel = words(page, 'Cancel', {position: 'absolute', right: pt(18), top: pt(mobile.field.y + mobile.field.h / 2 - 8.5), fontSize: pt(17), color: accent, opacity: '0'});
+    const tools = put(page, mobile.tools.x, mobile.tools.y, mobile.tools.w, mobile.tools.h, {background: theme.bar, boxShadow: `0 ${pt(-0.5)} 0 ${theme.line}`,
+      display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', paddingTop: pt(14), boxSizing: 'border-box'});
+    for (const name of ['back', 'forward', 'plus', 'tabs', 'menu']) sign(tools, name, 24, name === 'forward' ? theme.line : theme.ink);
+  } else {
+    put(page, mobile.bar.x, mobile.bar.y, mobile.bar.w, mobile.bar.h, {background: `linear-gradient(${dark ? 'rgba(28,28,30,0)' : 'rgba(255,255,255,0)'}, ${theme.bar} 30%)`});
+    buttons = mobile.buttons.map((button, i) => {
+      const node = put(page, button.x, button.y, button.size, button.size, {borderRadius: '50%', background: theme.bar, boxShadow: `0 ${pt(2)} ${pt(10)} rgba(0,0,0,.12)`, display: 'flex', alignItems: 'center', justifyContent: 'center'});
+      sign(node, i ? 'menu' : 'back', 22, theme.ink, i ? {transform: 'rotate(90deg)'} : {});
+      return node;
+    });
+  }
+  // The address field: its words at rest, the typed address with its caret, and once the page is in the site's name behind a lock.
+  const field = put(page, mobile.field.x, mobile.field.y, mobile.field.w, mobile.field.h, {borderRadius: pt(mobile.field.radius), background: chrome ? theme.chip : theme.bar,
+    boxShadow: chrome ? 'none' : `0 ${pt(2)} ${pt(12)} rgba(0,0,0,.14)`, overflow: 'hidden', outlineStyle: 'solid', outlineColor: accent, outlineWidth: '0', outlineOffset: pt(-2)});
+  const size = mobile.field.size, inset = 16, left = inset + 17 + 8;
+  const lead = sign(field, 'search', 17, theme.dim, {position: 'absolute', left: pt(inset), top: '50%', marginTop: pt(-8.5)});
+  const hint = words(field, s.placeholder ?? 'Search or type a URL', {position: 'absolute', left: pt(left), right: pt(inset), top: '50%', marginTop: pt(-size / 2), fontSize: pt(size), color: theme.dim, overflow: 'hidden', textOverflow: 'clip'});
+  const lane = put(field, left, 0, mobile.editing.w - left - inset, undefined, {top: '0', bottom: '0', height: 'auto', overflow: 'hidden'});
+  const flow = put(lane, 0, 0, undefined, size * 1.24, {top: '50%', marginTop: pt(-size * 0.62), width: 'max-content', whiteSpace: 'pre', fontSize: pt(size), lineHeight: pt(size * 1.24), color: theme.ink});
+  const caret = el('span', '', flow);
+  set(caret, {width: pt(2), height: pt(size * 1.2), borderRadius: pt(1), background: accent});
+  const typing = createTyping(K, flow, {text: s.url, caret, unit: 'codepoint', id: 'browser-open-url'});
+  typing.measure();
+  const shown = put(field, 0, 0, undefined, undefined, {right: '0', bottom: '0', display: 'flex', alignItems: 'center', justifyContent: chrome ? 'flex-start' : 'center', gap: pt(6), paddingLeft: pt(chrome ? inset : 0), opacity: '0'});
+  sign(shown, 'lock', 14, theme.dim);
+  words(shown, host, {fontSize: pt(size), fontWeight: '500', color: theme.ink});
+  const progress = chrome
+    ? put(page, 0, mobile.bar.y + mobile.bar.h - 2.5, SCREEN.w, 2.5, {background: accent, transformOrigin: '0 0', opacity: '0'})
+    : put(field, 0, undefined, undefined, 2.5, {left: '0', right: '0', bottom: '0', background: accent, transformOrigin: '0 0', opacity: '0'});
+  // A finger's touch on the address, where it stands at rest.
+  const spot = put(page, mobile.field.x + mobile.field.w * 0.5 - 22, mobile.field.y + mobile.field.h / 2 - 22, 44, 44, {borderRadius: '50%', background: `radial-gradient(${theme.touch}, ${theme.touch} 55%, transparent 72%)`, opacity: '0'});
+  // The keyboard, under the screen's foot until it rises.
+  const keys = mountKeyboard(K, page, {y: mobile.keys, w: SCREEN.w, theme: dark ? 'dark' : 'light', go: 'go', accent});
+  phoneStatus(K, layer, {k, clock: s.clock ?? '9:41', ink: theme.ink, line: theme.dim, island: false});
+  phoneIsland(K, phone.screen, k);
+
+  // The camera, over the phone in the screen's points.
+  const view = {w: W, h: H}, toPx = rect => ({x: x0 + rect.x * k, y: y0 + rect.y * k, w: rect.w * k, h: rect.h * k});
+  const whole = {x: -BEZEL, y: -BEZEL, w: SCREEN.w + 2 * BEZEL, h: SCREEN.h + 2 * BEZEL, inset: BEZEL};
+  const camera = createCamera({view, duration: len, flash: 0, stops: phoneShotsOf({mobile, phone: whole, view: {w: W / k, h: H / k}, times: t, launch}).map(shot => ({at: shot.at, move: shot.move, pull: shot.pull, push: shot.push, pose: lookAt(toPx(shot.rect), view, {fill: shot.fill, most: 4})}))});
+  const chars = [...String(s.url)], count = typing.length, span = t.typeTo - t.typeFrom;
+  let most = null;
+
+  return l => {
+    const state = camera.at(l);
+    set(world, {transform: camera.css(state), filter: state.blur > 0.4 ? `blur(${Math.min(state.blur, 12).toFixed(2)}px)` : 'none'});
+    const up = smooth(l / 0.6);
+    set(phone.body, {transform: `translateY(${px((1 - up) * 20 * k)}) scale(${(0.97 + 0.03 * up).toFixed(4)})`});
+    if (canvas) {
+      // The browser's icon touched and pressed, then opening over the whole screen with its empty page.
+      const opening = clamp((l - t.open) / (t.opened - t.open)), tap = touching ? Math.sin(Math.PI * clamp((l - t.click + 0.12) / 0.36)) : 0;
+      const gone = l > t.opened + 0.3;
+      canvas.style.visibility = gone ? 'hidden' : 'visible';
+      if (home && !gone) {
+        const g = canvas.getContext('2d'), f = canvas.width / POINTS;
+        g.setTransform(f, 0, 0, f, 0, 0);
+        home(g, {touch: tap, press: Math.max(tap, 0), opened: opening, content: splash});
+      }
+      layer.style.opacity = smooth((l - t.opened + 0.1) / 0.2).toFixed(3);
+    }
+    // The address: touched, taken up over the keyboard, typed key by key, sent, and down again with the site's name.
+    const at = fieldAt(l, {mobile, times: t}), lift = keyboardAt(l, t), editing = l >= t.focus && l < t.enter, loaded = smooth((l - t.enter) / 0.18);
+    set(field, {left: pt(at.x), top: pt(at.y), width: pt(at.w), height: pt(at.h), outlineWidth: !chrome && editing ? pt(2) : '0',
+      background: editing ? (chrome ? theme.chip : dark ? '#2C2C2E' : '#FFFFFF') : chrome ? theme.chip : theme.bar});
+    set(keys.board, {transform: `translateY(${pt((1 - lift) * (KEYBOARD.h + 4))})`});
+    for (const button of buttons) button.style.opacity = (1 - at.up).toFixed(3);
+    if (cancel) cancel.style.opacity = at.up.toFixed(3);
+    const tap = touching ? Math.sin(Math.PI * clamp((l - t.focus + 0.1) / 0.3)) : 0;
+    set(spot, {opacity: (0.9 * tap).toFixed(3), transform: `scale(${(1.3 - 0.3 * tap).toFixed(4)})`});
+    const typed = l < t.typeFrom ? 0 : Math.min(count, Math.floor(count * (l - t.typeFrom) / span) + 1);
+    typing.reveal(typed);
+    caret.style.visibility = editing && (l >= t.typeFrom && l < t.typeTo || Math.floor((l - t.focus) / 0.5) % 2 === 0) ? 'visible' : 'hidden';
+    const end = typing.caretAt(typed).x + caret.offsetWidth, roomNow = at.w - left - inset;
+    set(lane, {width: pt(roomNow)});
+    set(flow, {transform: `translateX(${pt(-Math.max(0, end - roomNow))})`});
+    set(hint, {opacity: typed || loaded > 0 ? '0' : '1', textAlign: chrome || at.up > 0.5 ? 'start' : 'center', left: pt(chrome || at.up > 0.5 ? left : 0), right: pt(chrome || at.up > 0.5 ? inset : 0)});
+    lane.style.opacity = (1 - loaded).toFixed(3);
+    lead.style.opacity = (chrome || at.up > 0.5 ? 1 - loaded : 0).toFixed(3);
+    shown.style.opacity = loaded.toFixed(3);
+    // The keys: each letter pressed as it is typed, its bubble over it for a moment, and the key that goes at the Enter.
+    const pressed = {};
+    chars.forEach((ch, i) => {
+      const id = keyOf(ch), since = l - (t.typeFrom + span * i / count);
+      if (id && since >= -0.02 && since < 0.16) pressed[id] = Math.max(pressed[id] ?? 0, 1 - smooth(since / 0.16));
+    });
+    const sent = l - t.enter;
+    if (sent >= -0.04 && sent < 0.2) pressed.go = 1 - smooth(sent / 0.2);
+    keys.press(pressed);
+    const load = clamp((l - t.enter) / (t.shown - t.enter + 0.25));
+    set(progress, {transform: `scaleX(${(1 - (1 - load) ** 2.2).toFixed(4)})`, opacity: (l > t.enter ? 1 - smooth((l - t.shown - 0.2) / 0.2) : 0).toFixed(3)});
+    // The page comes in once it has loaded, and a page taller than the screen is read down slowly.
+    const come = smooth((l - t.shown) / 0.45);
+    if (most === null && (!picture || picture.naturalWidth)) most = picture ? Math.min(Math.max(0, mobile.page.w * picture.naturalHeight / picture.naturalWidth - mobile.page.h), mobile.page.h * 0.8) : 0;
+    set(sheet, {opacity: come.toFixed(3), transform: `translateY(${pt((1 - come) * 14 - scrollAt(l, {times: t, most: most ?? 0, len}))})`});
+  };
+}

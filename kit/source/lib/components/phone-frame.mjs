@@ -60,6 +60,13 @@ export function phoneStatus(K, screen, {k, clock = '9:41', ink = '#000000', line
     + [[0, 4.1], [6.2, 8.2], [10.2, 12.3]].map(([a, b]) => { const at = (r, deg) => `${(317.25 + r * Math.sin(deg * Math.PI / 180)).toFixed(2)} ${(35.6 - r * Math.cos(deg * Math.PI / 180)).toFixed(2)}`; return `<path d="M${at(a, -40)}L${at(b, -40)}A${b} ${b} 0 0 1 ${at(b, 40)}L${at(a, 40)}${a ? `A${a} ${a} 0 0 0 ${at(a, -40)}` : ''}Z" fill="${ink}"/>`; }).join('')
     + `<rect x="334.6" y="23.6" width="22.6" height="11.8" rx="3.6" fill="none" stroke="${line}"/><rect x="336.6" y="25.6" width="18.6" height="7.8" rx="1.9" fill="${ink}"/><path d="M358.6 27.6V31.4" ${stroke(line, 1.4)}/>`;
   put(0, 0, SCREEN.w, 50).innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SCREEN.w} 50" width="100%" height="100%" style="display:block;overflow:visible">${signs}</svg>`;
-  if (island) put(135.5, 12.6, 122, 36.6, {borderRadius: px(18.3 * k), background: '#000000'});
+  if (island) phoneIsland(K, screen, k);
   put((SCREEN.w - 134) / 2, 839, 134, 5, {borderRadius: px(2.5 * k), background: ink});
+}
+
+/** The island at the top of a phone's screen, alone: for a screen whose clock and battery something else draws (../phone-menu.mjs). */
+export function phoneIsland(K, screen, k) {
+  const {el, set, px} = K, node = el('div', '', screen);
+  set(node, {position: 'absolute', left: px(135.5 * k), top: px(12.6 * k), width: px(122 * k), height: px(36.6 * k), borderRadius: px(18.3 * k), background: '#000000'});
+  return node;
 }

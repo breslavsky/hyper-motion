@@ -1,8 +1,10 @@
-// browser-open: a browser launched on a computer's desktop and an address typed into it.
+// browser-open: a browser launched on a computer's desktop or a phone's home screen and an address typed into it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {browserWindow, hopAt, hostOf, inFrame, pointerAt, scrollAt, shotsOf} from '../source/lib/components/browser.mjs';
+import {browserWindow, deviceOf, fieldAt, hopAt, hostOf, inFrame, keyboardAt, phoneBrowser, phoneShotsOf, pointerAt, scrollAt, shotsOf} from '../source/lib/components/browser.mjs';
+import {KEYBOARD, keyboardKeys, keyOf} from '../source/lib/components/keyboard.mjs';
+import {SCREEN} from '../source/lib/components/thread.mjs';
 import {DESK_APPS, DESK_BROWSERS, deskApp, deskApps, deskLayout, deskPicture} from '../source/lib/components/desk.mjs';
 import {dockPicture, dockTile} from '../source/lib/components/dock.mjs';
 
@@ -18,6 +20,8 @@ test('the sample is a film, in the UI section; both layouts, a screenshot, a win
   assert.equal(scene.section, 'UI');
   assert.deepEqual(problems({browser: 'chrome', theme: 'dark', pointer: false, enter: 'stood', image: 'assets/site.png'}), []);
   assert.deepEqual(problems({launch: false, beats: 7}), []);
+  assert.deepEqual(problems({device: 'phone', browser: 'chrome', theme: 'dark'}), []);
+  assert.deepEqual(problems({device: 'computer'}), []);
   assert.deepEqual(problems({url: 'https://www.nook.app/pricing', tab: 'Новая вкладка', placeholder: 'Поиск или адрес', app: 'Браузер', title: 'Столик за два касания'}), []);
   assert.deepEqual(problems({image: 'https://motion-fab-share.b-cdn.net/components/glass/bahamas.webp'}), []);
 });
@@ -144,4 +148,56 @@ test('a laptop the picture goes into and the browser opened after it are one des
   assert.deepEqual(definitions.laptop3d.validate({...laptop, desk: {browser: 'safari'}}), []);
   // A window open already launches nothing: the laptop's desktop has no browser to show.
   assert.deepEqual(playedScenes([laptop, {...browser, launch: false}])[0].desk, {clock: '18:05'});
+});
+
+test('a tall frame plays it on a phone and any other on a computer, unless it says; a laptop\'s desktop is a computer\'s', () => {
+  assert.equal(deviceOf({}, 1080, 1920), 'phone');
+  assert.equal(deviceOf({}, 1080, 1350), 'phone');
+  assert.equal(deviceOf({}, 1080, 1080), 'computer');
+  assert.equal(deviceOf({}, 1920, 1080), 'computer');
+  assert.equal(deviceOf({device: 'computer'}, 1080, 1920), 'computer');
+  assert.equal(deviceOf({device: 'phone'}, 1920, 1080), 'phone');
+  assert.equal(deviceOf({device: 'phone', enter: 'stood'}, 1080, 1920), 'computer');
+});
+
+test('the keyboard: every key inside the screen and on its own, the keys of an address there to be pressed', () => {
+  const keys = keyboardKeys(SCREEN.w);
+  for (const key of keys) assert.ok(key.x >= 0 && key.x + key.w <= SCREEN.w + 1e-9 && key.y + key.h <= KEYBOARD.h, key.id);
+  for (const a of keys) for (const b of keys) if (a !== b) assert.ok(a.x + a.w <= b.x + 1e-9 || b.x + b.w <= a.x + 1e-9 || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.id} on ${b.id}`);
+  const ids = new Set(keys.map(key => key.id));
+  for (const ch of 'help.nook.app/articles/move-a-booking') if (keyOf(ch)) assert.ok(ids.has(keyOf(ch)), ch);
+  assert.equal(keyOf('N'), 'n');
+  assert.equal(keyOf('-'), null);
+  assert.ok(ids.has('go') && ids.has('.com'));
+});
+
+test('on a phone the address stands at rest, goes over the keyboard while it is typed, and comes back', () => {
+  for (const kind of ['safari', 'chrome']) {
+    const mobile = phoneBrowser({kind, screen: SCREEN, keyboard: KEYBOARD.h}), times = scene.times({...scene.sample, browser: kind}, 6, 0.5);
+    for (const box of [mobile.field, mobile.editing]) assert.ok(box.x >= 0 && box.x + box.w <= SCREEN.w && box.y >= mobile.status && box.y + box.h <= SCREEN.h, kind);
+    assert.ok(mobile.editing.y + mobile.editing.h <= mobile.keys, `${kind}: the address over the keyboard`);
+    assert.equal(mobile.keys, SCREEN.h - KEYBOARD.h);
+    assert.deepEqual(fieldAt(times.focus - 0.1, {mobile, times}).y, mobile.field.y);
+    assert.ok(Math.abs(fieldAt((times.typeFrom + times.typeTo) / 2, {mobile, times}).y - mobile.editing.y) < 1e-6);
+    assert.ok(Math.abs(fieldAt(times.shown, {mobile, times}).y - mobile.field.y) < 1e-6);
+    assert.equal(keyboardAt(times.focus, times), 0);
+    assert.ok(keyboardAt(times.typeFrom + 0.2, times) > 0.99);
+    assert.ok(keyboardAt(times.shown, times) < 0.01);
+  }
+});
+
+test('the camera on a phone: the whole phone with room under it, the address as wide as the screen, the whole phone again', () => {
+  const inset = 15.5, phone = {x: -inset, y: -inset, w: SCREEN.w + 2 * inset, h: SCREEN.h + 2 * inset, inset};
+  for (const kind of ['safari', 'chrome']) for (const [W, H] of [[1080, 1920], [1080, 1350], [1920, 1080], [1080, 1080]]) {
+    const mobile = phoneBrowser({kind, screen: SCREEN, keyboard: KEYBOARD.h}), times = scene.times(scene.sample, 6, 0.5);
+    const view = {w: W, h: H}, shots = phoneShotsOf({mobile, phone, view, times});
+    assert.equal(shots.length, 3);
+    assert.ok(shots[0].rect.h > phone.h, 'room under the phone');
+    const close = shots[1].rect;
+    assert.ok(Math.abs(close.h / close.w - H / W) < 1e-9, 'in the frame\'s shape');
+    if (H > W) assert.ok(Math.abs(close.w - SCREEN.w) < 1e-9, 'as wide as the screen in a tall frame');
+    assert.ok(close.y <= mobile.editing.y && close.y + close.h >= mobile.editing.y + mobile.editing.h, `${kind} ${W}x${H}: the address in the close shot`);
+    assert.ok(close.y >= -inset && close.y + close.h <= SCREEN.h + inset, 'no ground round the phone');
+    assert.ok(shots[1].at > times.focus && shots[2].at === times.arrive);
+  }
 });

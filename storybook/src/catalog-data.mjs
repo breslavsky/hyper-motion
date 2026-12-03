@@ -135,6 +135,8 @@ export const MEDIA_EXAMPLES = {
     {exportName: 'ExampleDark', name: 'A dark window', args: {beats: 12, theme: 'dark', url: 'juniper.studio', title: 'Rooms that feel like you'}},
     {exportName: 'ExampleLong', name: 'A long address', args: {beats: 14, browser: 'chrome', url: 'help.nook.app/articles/move-a-booking', title: 'Move a booking'}},
     {exportName: 'ExampleOpen', name: 'Open already, the address only', args: {beats: 7, launch: false, url: 'nook.app', title: 'Book a table in two taps'}},
+    {exportName: 'ExamplePhone', name: 'On a phone', args: {beats: 12, device: 'phone', url: 'nook.app', title: 'Book a table in two taps'}},
+    {exportName: 'ExamplePhoneChrome', name: 'On a phone, the address at the top', args: {beats: 12, device: 'phone', browser: 'chrome', theme: 'dark', url: 'nook.app/pricing', title: 'Plans for every table'}},
     {exportName: 'ExampleAlone', name: 'Nobody seen', args: {beats: 11, pointer: false, url: 'nook.app'}},
     {exportName: 'ExampleStood', name: 'As a laptop\'s screen left it', args: {enter: 'stood'}},
     {exportName: 'ExampleGerman', name: 'In German', args: {beats: 12, browser: 'chrome', url: 'nook.de', title: 'Ein Tisch mit zwei Fingertipps', tab: 'Neuer Tab', placeholder: 'Suchen oder Adresse eingeben', app: 'Browser', beside: [{name: 'Projekte', kind: 'folder'}, {name: 'Titelbild.png', kind: 'image'}]}},
