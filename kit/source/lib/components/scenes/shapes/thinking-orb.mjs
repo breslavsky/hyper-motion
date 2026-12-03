@@ -35,7 +35,12 @@ export const sceneFactories = {
     set(holder,{left:px(safe.x+(availableW-size)/2),top:px(wide?safe.y+(safe.h-size)/2:top)});
     set(textGroup,{top:px(wide?safe.y+(safe.h-copyHeight)/2:top+size+(copy?gap:0))});
     const color=s.tint===undefined?accent:(palette[s.tint]??s.tint);
-    const orb=createOrb(canvas,{state:s.state,size,presetSize:64,pixelRatio:1,speed:s.orbSpeed??1,dark:K.lum(bg)<.4,color});
+    const dark=K.lum(bg)<.4;
+    // On a dark ground the dots are light (orb.mjs `glow`): the looks' grounds are coloured light, on
+    // which the engine's half-black, half-clear dots read as grey dust. A far dot turns to the look's
+    // deeper second colour, so the orb shades in the look's own colours.
+    const pair=[palette.lilac,palette.electric,palette.coral].find(c=>/^#[\da-f]{6}$/i.test(c??'')&&c.toLowerCase()!==String(color).toLowerCase());
+    const orb=createOrb(canvas,{state:s.state,size,presetSize:64,pixelRatio:1,speed:s.orbSpeed??1,dark,color,...(dark?{glow:true,...(pair?{far:pair}:{})}:{})});
     canvas.dataset.thinkingOrb=s.state;
     for(const [key,value] of Object.entries(orb.options))canvas.dataset[key]=String(value);
     canvas.orbInstance=orb;

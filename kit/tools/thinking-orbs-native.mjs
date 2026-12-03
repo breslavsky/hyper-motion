@@ -30,7 +30,8 @@ async function snapshot(page,id,dark){
     const instance=window.__pkScenes[id],scene=instance.ps.scene;
     const canvas=instance.sceneRoot.querySelector('canvas[data-thinking-orb]');
     if(!canvas)throw new Error('Missing native orb Canvas');
-    const {MODE_FRAMES,resolvePreset,paintFrame}=await import('./lib/components/thinking-orbs/vendor/engine.es.js');
+    const {MODE_FRAMES,resolvePreset}=await import('./lib/components/thinking-orbs/vendor/engine.es.js');
+    const {paintOrbFrame}=await import('./lib/components/thinking-orbs/orb.mjs');
     const preset=resolvePreset(scene.state,64),seconds=Math.max(0,(instance.time-instance.ps.start)*(instance.ps.speed??1));
     const frame=MODE_FRAMES[preset.mode](64,seconds*preset.speed*(scene.orbSpeed??1),preset.opts);
     const expected=document.createElement('canvas');expected.width=canvas.width;expected.height=canvas.height;
@@ -39,7 +40,9 @@ async function snapshot(page,id,dark){
     let color=scene.tint===undefined?instance.ps.accent:(instance.plan.palette[scene.tint]??scene.tint);
     if(/^#[\da-f]{3}$/i.test(color))color='#'+color.slice(1).replace(/./g,c=>c+c);
     const rgb=Number.parseInt(color.slice(1),16);
-    paintFrame(ctx,frame,dark,{r:rgb>>16&255,g:rgb>>8&255,b:rgb&255});
+    const far=canvas.dataset.far?Number.parseInt(canvas.dataset.far.slice(1),16):null;
+    paintOrbFrame(ctx,frame,{dark,glow:dark,tint:{r:rgb>>16&255,g:rgb>>8&255,b:rgb&255},
+      ...(far===null?{}:{far:{r:far>>16&255,g:far>>8&255,b:far&255}})});
     const actual=canvas.toDataURL(),empty=document.createElement('canvas');empty.width=canvas.width;empty.height=canvas.height;
     const box=canvas.getBoundingClientRect();
     return {state:scene.state,seconds,pixels:actual,parity:actual===expected.toDataURL(),

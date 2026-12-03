@@ -5,7 +5,7 @@ export const ORB_STATES = Object.freeze(Object.keys(STATE_TO_MODE));
 export const PRESET_SIZES = Object.freeze([20, 32, 64]);
 
 const activeCanvases = new WeakMap();
-const optionKeys = new Set(['state', 'size', 'presetSize', 'pixelRatio', 'speed', 'dark', 'color']);
+const optionKeys = new Set(['state', 'size', 'presetSize', 'pixelRatio', 'speed', 'dark', 'color', 'glow', 'far']);
 
 function numberIn(name, value, minimum, maximum) {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
@@ -53,6 +53,8 @@ function prepare(input = {}) {
     speed: input.speed === undefined ? 1 : input.speed,
     dark: input.dark === undefined ? true : input.dark,
     ...(input.color === undefined ? {} : { color: input.color }),
+    glow: input.glow === undefined ? false : input.glow,
+    ...(input.far === undefined ? {} : { far: input.far }),
   };
   if (!ORB_STATES.includes(options.state)) throw new RangeError(`state must be one of ${ORB_STATES.join(', ')}`);
   numberIn('size', options.size, 1, 4096);
@@ -60,9 +62,13 @@ function prepare(input = {}) {
   numberIn('speed', options.speed, 0, 16);
   if (!PRESET_SIZES.includes(options.presetSize)) throw new RangeError('presetSize must be 20, 32, or 64');
   if (typeof options.dark !== 'boolean') throw new TypeError('dark must be a boolean');
+  if (typeof options.glow !== 'boolean') throw new TypeError('glow must be a boolean');
+  if (options.glow && !options.dark) throw new TypeError('glow is for a dark ground');
+  if (options.far !== undefined && !options.glow) throw new TypeError('far is a colour of glow');
   const backingSize = Math.round(options.size * options.pixelRatio);
   if (backingSize < 1 || backingSize > 8192) throw new RangeError('size × pixelRatio must round to 1–8192 pixels');
   const tint = tintFrom(options.color);
+  const far = tintFrom(options.far);
   const preset = resolvePreset(options.state, options.presetSize);
   // The upstream resolver caches its presets. Keep one private immutable copy.
   const modeOptions = Object.freeze({ ...preset.opts });
@@ -72,7 +78,41 @@ function prepare(input = {}) {
     if (!Number.isFinite(effectiveTime)) throw new RangeError('effective orb time must be finite');
     return frameFn(options.presetSize, effectiveTime, modeOptions);
   };
-  return { options: Object.freeze(options), backingSize, tint, frame };
+  return { options: Object.freeze(options), backingSize, tint, far, frame };
+}
+
+/**
+ * Paint one frame. As the engine paints it, unless `glow`. On a dark ground the engine fades a far
+ * dot toward black and leaves most dots half clear, which suits a black ground and reads as grey dust
+ * on a lit, coloured one. With glow the dots are light: a near dot is the colour at full strength
+ * with a hot, whiter core, a far one turns to `far` (the colour itself unless given) and sinks into
+ * the ground by its transparency. The engine's own geometry and order are kept.
+ */
+export function paintOrbFrame(ctx, frame, { dark, tint, far, glow = false }) {
+  if (!glow) return paintFrame(ctx, frame, dark, tint);
+  const near = tint ?? { r: 255, g: 255, b: 255 }, deep = far ?? near;
+  const ink = (item) => {
+    const k = 1 - Math.min(1, Math.max(0, item.white)), hot = Math.max(0, k - 0.6) * 0.75;
+    const [r, g, b] = ['r', 'g', 'b'].map((c) => {
+      const v = deep[c] + (near[c] - deep[c]) * k;
+      return Math.round(v + (255 - v) * hot);
+    });
+    return `rgba(${r},${g},${b},${(Math.min(1, (item.a ?? 1) * 1.7) * (0.3 + 0.7 * k)).toFixed(4)})`;
+  };
+  for (const l of frame.lines) {
+    ctx.strokeStyle = ink(l);
+    ctx.lineWidth = l.w;
+    ctx.beginPath();
+    ctx.moveTo(l.x1, l.y1);
+    ctx.lineTo(l.x2, l.y2);
+    ctx.stroke();
+  }
+  for (const d of frame.dots) {
+    ctx.fillStyle = ink(d);
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 /**
@@ -95,7 +135,7 @@ export function createOrb(canvas, input = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('a Canvas 2D context is required');
   const original = { width: canvas.width, height: canvas.height, cssWidth: canvas.style?.width, cssHeight: canvas.style?.height };
-  const { options, backingSize, tint } = prepared;
+  const { options, backingSize, tint, far } = prepared;
   canvas.width = backingSize;
   canvas.height = backingSize;
   if (canvas.style) {
@@ -120,7 +160,7 @@ export function createOrb(canvas, input = {}) {
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         ctx.clearRect(0, 0, options.presetSize, options.presetSize);
-        paintFrame(ctx, frame, options.dark, tint);
+        paintOrbFrame(ctx, frame, { dark: options.dark, tint, far, glow: options.glow });
       } finally {
         ctx.restore();
       }
