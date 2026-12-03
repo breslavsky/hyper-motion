@@ -88,6 +88,10 @@ export const factory = ({p, cam, accent, K}) => {
   };
   // Where a picture was not given: the film's accent, a little of it, a little different each time.
   const tint = i => `color-mix(in srgb, ${accent} ${[22, 38, 14, 30, 46, 18, 34, 26, 42][i % 9]}%, ${theme.media})`;
+  // What has not loaded yet is a bone of a skeleton, as the app shows it: a grey shape a soft light runs across.
+  // One light crosses the whole page, so every bone says where it stands on the screen (`x`).
+  const bones = [], [grey, shine] = s.theme === 'dark' ? ['#1F1F22', '#303034'] : ['#E2E2E6', '#F3F3F5'];
+  const bone = (parent, x, y, w, h, radius, at = x) => { const node = put(parent, x, y, w, h, {borderRadius: radius, background: grey}); bones.push({node, x: at}); return node; };
   // Their face in a circle: their picture, one of the kit's faces, or the face their name picks.
   const face = (parent, cx, cy, r) => {
     const node = put(parent, cx - r, cy - r, 2 * r, 2 * r, {borderRadius: '50%', overflow: 'hidden', background: theme.media, transformOrigin: '50% 50%'});
@@ -206,11 +210,13 @@ export const factory = ({p, cam, accent, K}) => {
   const kept = lights.map((item, i) => {
     const box = L.highlights[i];
     put(sheet, box.x, box.y, box.w, box.h, {borderRadius: '50%', boxShadow: `inset 0 0 0 ${pt(1)} ${theme.line}`});
+    // Until the story lands: a grey disc and a bar where its word will be.
+    const wait = [bone(sheet, box.x + 4, box.y + 4, box.w - 8, box.h - 8, '50%'), bone(sheet, box.x + 13, box.y + box.h + 9, box.w - 26, 7, pt(3.5))];
     const disc = put(sheet, box.x + 4, box.y + 4, box.w - 8, box.h - 8, {borderRadius: '50%', overflow: 'hidden', background: tint(i + 3), transformOrigin: '50% 50%'});
     if (item.image !== undefined) picture(disc, item.image);
     const word = put(sheet, box.x - 5, box.y + box.h + 5, box.w + 10, 15, {display: 'flex', justifyContent: 'center'});
     fit(type(el('div', '', word, item.title), 11.5, 400, theme.ink, 15, {flex: 'none'}), 11.5, box.w + 10).setAttribute('dir', 'auto');
-    return {disc, word};
+    return {disc, word, wait};
   });
 
   // The tabs over the pictures: three signs on instagram, words in pills on facebook.
@@ -229,8 +235,9 @@ export const factory = ({p, cam, accent, K}) => {
   }
   // Their pictures. One that was given lands in its tile; without any, the tiles are the film's own colour.
   const tiles = L.tiles.map((box, i) => {
-    const tile = put(sheet, box.x, box.y, box.w, box.h, {overflow: 'hidden', borderRadius: fb ? pt(6) : '0', background: shown.length ? theme.media : tint(i)});
+    const tile = put(sheet, box.x, box.y, box.w, box.h, {overflow: 'hidden', borderRadius: fb ? pt(6) : '0', background: shown.length ? grey : tint(i)});
     if (shown[i] === undefined) return null;
+    bones.push({node: tile, x: box.x});
     const inner = put(tile, 0, 0, box.w, box.h, {transformOrigin: '50% 50%'});
     picture(inner, shown[i]);
     return inner;
@@ -283,8 +290,12 @@ export const factory = ({p, cam, accent, K}) => {
       pressed.style.opacity = clamp(since / 0.12).toFixed(3);
       set(wave, {visibility: since >= 0 && gone < 1 ? 'visible' : 'hidden', opacity: (0.7 * (1 - gone)).toFixed(3), transform: `scale(${(1 + 0.1 * gone).toFixed(4)},${(1 + 0.5 * gone).toFixed(4)})`});
     }
+    // The light of the skeleton crosses the page again and again, speeding up and slowing down on its way.
+    const light = -90 + (SCREEN.w + 180) * smooth((l % 1.5) / 1.5);
+    for (const {node, x} of bones) node.style.background = `linear-gradient(90deg, ${grey} ${pt(light - x - 90)}, ${shine} ${pt(light - x)}, ${grey} ${pt(light - x + 90)})`;
     kept.forEach((item, i) => {
       const since = l - t.pops.highlights[i];
+      for (const node of item.wait) node.style.opacity = (1 - clamp(since / 0.2)).toFixed(3);
       set(item.disc, {opacity: clamp(since / 0.12).toFixed(3), transform: `scale(${(0.5 + 0.5 * land(since / 0.34)).toFixed(4)})`});
       item.word.style.opacity = clamp(since / 0.2).toFixed(3);
     });
