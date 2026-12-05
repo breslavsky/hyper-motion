@@ -63,5 +63,6 @@ test('scenes that cannot be that long are said so, in scenes and not in beats', 
   const few = {...film(60), scenes: film(60).scenes.slice(0, 4)};
   assert.match(F.problems(few)[0], /"seconds" asks for 60 and these 4 scenes run [\d.]+ to [\d.]+ s at their usual lengths: add about \d+ scenes?\. Leave the beats as they are/);
   const many = film(12);
-  assert.match(F.problems(many)[0], /"seconds" asks for 12 and these 15 scenes run .* take out about \d+ scenes?\./);
+  // How many to take out is counted, and which ones are named with the shortest each can be.
+  assert.match(F.problems(many)[0], /"seconds" asks for 12 and these 15 scenes run .* take out \d+ scenes? such as scene \d+ \([a-z0-9-]+\).* \(the shortest each can be, in seconds: 1 [a-z0-9-]+ [\d.]+, /);
 });

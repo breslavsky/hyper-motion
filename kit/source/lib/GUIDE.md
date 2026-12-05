@@ -89,7 +89,7 @@ duration with repeated end cards, restated slogans or invented claims.
   Omit roles not requested. This keeps one background and exact accents.
   `brand.colors` plus `palette:"brand"` instead adapts a look's palette;
   it preserves the look's changing backgrounds and creates related tints.
-- Exact duration: `seconds`, at `pace:"normal"`. Give every scene the beats
+- Exact duration: `seconds`, at any pace. Give every scene the beats
   it usually takes and stop there: `fit` shares the film's beats out among
   the scenes to make it that long, inside each scene's usual length, and
   says what it set. Never work beat counts out yourself and write no script
@@ -252,7 +252,7 @@ duration with repeated end cards, restated slogans or invented claims.
 - `scenes`: as many as the requested story needs. A beat is 60/bpm seconds
   (half a second at 120). At normal pace, 30 scene beats plus the half-beat
   tail run 15.25 seconds. `chill` expands and rounds each scene's beats by
-  1.2; `hyper` multiplies by 0.75. Use normal pace for precise beat timing.
+  1.2; `hyper` multiplies by 0.75. `fit` counts that when it shares a length out.
 - Each scene may have `sound`: `{ "gain": 0.7, "kit": "soft" }` changes
   only that scene's effects; gain is from 0 to 2. `{ "mute": true }` silences
   its effects while the music continues. `mapping` changes an effect or

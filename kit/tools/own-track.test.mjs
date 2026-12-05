@@ -134,8 +134,13 @@ test('a laid film stays within two beats of the length asked for, and a scene ke
   // Never past a scene's usual length unless it was written so, and never more than two beats from what was written.
   const lay = F.layOf(asked);
   for (const change of lay.changed) assert.ok(Math.abs(change.to - change.from) <= 2, JSON.stringify(change));
-  // A slower pace stretches beats: such a film is not laid, its tempo is no longer the track's grid.
-  assert.equal(F.layOf({...asked, pace: 'chill'}), null);
+  // At another pace a scene plays its written beats stretched and rounded: the kit lays those, and the film's
+  // scenes still begin on the track's beats, within two beats of the length asked for.
+  const chill = {...asked, pace: 'chill'};
+  assert.deepEqual(F.problems(chill), []);
+  assert.ok(F.layOf(chill));
+  assert.ok(Math.abs(F.planOf(chill).duration - asked.seconds) <= 2 * plain.beat + 0.001);
+  for (const scene of F.planOf(chill).scenes) assert.ok(Math.abs(scene.start / plain.beat - Math.round(scene.start / plain.beat)) < 1e-6, String(scene.start));
   assert.match(F.problems({...asked, music: {...asked.music, lay: 'yes'}})[0], /"music\.lay" is true or false/);
 });
 

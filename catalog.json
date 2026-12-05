@@ -743,7 +743,7 @@
       "guide": "USAGE.md",
       "note": "A kit, not one composition: run the returned command with --list to see the scenes, then with a recipe to write a scene's composition; it prints the host element, two style sheets for <head> and the scene's sound cues. Give the film's own colours in the recipe's brand.tokens. All files are local; no npm install is needed.",
       "files": {
-        "GUIDE.md": "04dbd8686df7c7b8baff8cdec42c10e161afee9ee2fc6c9663401681f78a0747",
+        "GUIDE.md": "e3098c35efaf7eef47f2929abb48fb78270bfe1be699e3a59432ee07dd64f063",
         "SOURCE.json": "572950e9e840e532f93ea9478308afce2944e23ff2774470dc45c8912c2ae1a7",
         "USAGE.md": "f5e29ad76f8d25ff3c8c0481cae685cba3a2aef69af4a9368bd42831c4afac62",
         "beats.json": "18db3ba9c0a75a327220c081f5d3bee9793040f8ae40e7ca530cd23ac9448bd2",
@@ -1030,7 +1030,7 @@
         "components/upstream/simple-icons/icons/youtube.svg": "5038808acbbc4e6edda16cbeb1cc6dec80e4e4ee4e227e039c41229fa222aa8c",
         "components/upstream/simple-icons/icons.mjs": "81951a349b5ff8cf7348e3e2df7d391b52b3c34287c7d335589226a6089c53f8",
         "emoji.json.gz": "a674f39a78b68ee929a410e8c341746ee3a70990be84a54a9d13d7a2c8a9529c",
-        "film.cjs": "63df3a09c530542a8756de6ae7d6a1e870eb3d393a56133ae26471f5643362e4",
+        "film.cjs": "e241462d2dd3f6ec0f66f2078b32d9abe93adb4045ecb34e4e962169de9bcfb3",
         "fonts/Archivo-Variable.woff2": "84a4b5315da059d24d1580569992302ceb15e714c080686364decc486efad9e3",
         "fonts/Geist-Variable.woff2": "2ffebe993e969069a9789d15164b7715d42491b5835516c5e3b935d5f81b05f1",
         "fonts/GeistMono-Variable.woff2": "afaacc4c5fbba89d2ebf7a02dc4070208540874592a5504d57175782fe893101",

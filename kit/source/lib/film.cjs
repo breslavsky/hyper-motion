@@ -252,19 +252,24 @@ const voiceNeed = (run, final) => VOICE_LEAD + run.voice.seconds + (final ? VOIC
  * - Every beat a scene is moved from what was written costs a little, so the lengths written stand
  *   wherever they can.
  *
- * Scenes with a timing of their own are left alone; a film at another pace, or with `"lay": false`,
- * is left as written. Returns {beats, wish, said, asked}; with `beats: null` and {low, high, target,
+ * At any pace: a scene's beats are the ones written, stretched by the pace (`chill` 1.2, `hyper` 0.75)
+ * and rounded, so the sharing counts what each written length really plays; where no lengths add up
+ * to the exact count (a single scene at `chill`), the film ends a beat off it.
+ *
+ * Scenes with a timing of their own are left alone; a film with `"lay": false` is left as written. Returns {beats, wish, said, asked}; with `beats: null` and {low, high, target,
  * beat, tail} when the scenes cannot be that long; null when nothing is settled.
  */
 const laid = (film, track) => {
-	if (film.music?.lay === false || (film.pace ?? "normal") !== "normal" || !Array.isArray(film.scenes) || !film.scenes.length) return null;
+	if (film.music?.lay === false || !Array.isArray(film.scenes) || !film.scenes.length) return null;
+	// What a written length plays at the film's pace, in beats.
+	const stretch = (paces[film.pace ?? "normal"] ?? paces.normal).beats, played = (beats) => Math.max(1, Math.round(beats * stretch));
 	const asked = typeof film.seconds === "number" && film.seconds >= 5 && film.seconds <= 120 ? film.seconds : null;
 	const map = track?.map?.grid && track.bpm ? track.map : null;
 	const runs = voiceRuns(voicesOf(film));
 	if (!map && asked === null && !runs.length) return null;
 	const scenes = [...film.scenes], wish = scenes.map((scene) => scene.beats);
 	if (!wish.every((beats) => Number.isInteger(beats) && beats >= 1)) return null;
-	const total = wish.reduce((sum, beats) => sum + beats, 0);
+	const total = wish.reduce((sum, beats) => sum + played(beats), 0);
 	// The film's beat, and what it runs past its scenes' beats, as the recipe compiler has them.
 	let beat, tail;
 	try {
@@ -288,14 +293,21 @@ const laid = (film, track) => {
 		// before the end): only the lengths it takes are chosen from. The one written always stands.
 		return Array.from({ length: high - low + 1 }, (_, n) => low + n).filter((beats) => beats === wish[i] || takes(film, i, beats, runOf[i] >= 0));
 	});
-	const least = options.reduce((sum, choices) => sum + choices[0], 0), span = options.reduce((sum, choices) => sum + choices.at(-1), 0);
+	const least = options.reduce((sum, choices) => sum + played(choices[0]), 0), span = options.reduce((sum, choices) => sum + played(choices.at(-1)), 0);
 	// The fewest beats the voice-over leaves the film: a length asked for under it cannot be met by sharing.
-	const voiced = runs.length ? options.reduce((sum, choices, i) => sum + (runOf[i] < 0 ? choices[0] : 0), 0)
-		+ runs.reduce((sum, run, r) => sum + Math.max(needs[r], options.slice(run.first, run.last + 1).reduce((s, choices) => s + choices[0], 0)), 0) : least;
+	const voiced = runs.length ? options.reduce((sum, choices, i) => sum + (runOf[i] < 0 ? played(choices[0]) : 0), 0)
+		+ runs.reduce((sum, run, r) => sum + Math.max(needs[r], options.slice(run.first, run.last + 1).reduce((s, choices) => s + played(choices[0]), 0)), 0) : least;
 	// What each line needs and the most its scenes can give it, in beats: a line no lengths can hold is the writer's to split.
-	const room = runs.map((run, r) => ({ need: needs[r], most: options.slice(run.first, run.last + 1).reduce((sum, choices) => sum + choices.at(-1), 0) }));
-	if (target !== null && runs.length && voiced > target + (map ? LAY_SLACK : 0)) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room, voice: Number((voiced * beat + tail).toFixed(1)) };
-	if (target !== null && (target < least || target > span)) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room };
+	const room = runs.map((run, r) => ({ need: needs[r], most: options.slice(run.first, run.last + 1).reduce((sum, choices) => sum + played(choices.at(-1)), 0) }));
+	// The shortest and the longest each scene plays, in beats: what a writer needs to know which scenes to take out.
+	const each = options.map((choices) => [played(choices[0]), played(choices.at(-1))]);
+	if (target !== null && runs.length && voiced > target + (map ? LAY_SLACK : 0)) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room, each, voice: Number((voiced * beat + tail).toFixed(1)) };
+	// As long as asked; on a track a beat or two off it, when that is what lets a scene begin where a part of the
+	// music does: a film a second longer that cuts on the drums' entry follows its music, one of the exact length
+	// that cuts beside it does not. At a pace that stretches the beats, a beat off where no lengths add up exactly.
+	const slack = target === null ? 0 : map ? LAY_SLACK : stretch !== 1 ? 1 : 0;
+	const reach = stretch !== 1 ? slack : 0;
+	if (target !== null && (target < least - reach || target > span + reach)) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room, each };
 	// What each beat of the film is worth as the place a scene begins, and why: the strongest thing the track does there.
 	const worth = new Array(span + 1).fill(0), why = new Array(span + 1).fill(null);
 	const put = (t, value, label, after = false) => {
@@ -320,8 +332,8 @@ const laid = (film, track) => {
 		for (const state of best.values()) {
 			if (opens && r > 0 && state.since < needs[r - 1]) continue;
 			for (const length of choices) {
-				const end = state.at + length, last = i === scenes.length - 1;
-				const since = r < 0 ? 0 : Math.min(needs[r], (opens ? 0 : state.since) + length);
+				const end = state.at + played(length), last = i === scenes.length - 1;
+				const since = r < 0 ? 0 : Math.min(needs[r], (opens ? 0 : state.since) + played(length));
 				if (last && r >= 0 && since < needs[r]) continue;
 				const score = state.score - LAY_COST * Math.abs(length - wish[i]) + (last ? 0 : worth[end]);
 				const key = `${end}|${since}`;
@@ -330,21 +342,17 @@ const laid = (film, track) => {
 		}
 		best = next;
 	});
-	// As long as asked; on a track a beat or two off it, when that is what lets a scene begin where a part of the
-	// music does: a film a second longer that cuts on the drums' entry follows its music, one of the exact length
-	// that cuts beside it does not.
-	const slack = target !== null && map ? LAY_SLACK : 0;
 	const ends = [...best.values()].map((state) => [state.at, state]).filter(([end]) => target === null || Math.abs(end - target) <= slack)
 		.map(([end, state]) => [end, { ...state, score: state.score - (target === null ? 0 : LAY_OFF * Math.abs(end - target)) }]);
-	if (!ends.length) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room };
+	if (!ends.length) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room, each };
 	const [, found] = ends.reduce((a, b) => (b[1].score > a[1].score ? b : a));
 	const said = [];
 	let at = 0;
 	found.picks.forEach((beats, i) => {
 		if (i && why[at]) said.push({ scene: i + 1, type: scenes[i].type, at: Number((track.from + at * beat).toFixed(2)), why: why[at] });
-		at += beats;
+		at += played(beats);
 	});
-	return { beats: found.picks, wish, said, asked, room };
+	return { beats: found.picks, wish, said, asked, room, slack };
 };
 const compile = (film) => {
 	const track = trackOf(film), lay = laid(film, track);
@@ -640,17 +648,28 @@ const problems = (film, { held = null } = {}) => {
 				if (heard.length) return [...out, ...heard];
 			}
 			if (lay && !lay.beats) {
-				const few = lay.target < lay.low, by = Math.max(1, Math.round(Math.abs(lay.target - (few ? lay.low : lay.high)) / 5));
-				out.push(`"seconds" asks for ${film.seconds} and these ${film.scenes.length} scenes run ${(lay.low * lay.beat + lay.tail).toFixed(1)} to ${(lay.high * lay.beat + lay.tail).toFixed(1)} s at their usual lengths: ${few ? `take out about ${by} scene${by > 1 ? "s" : ""}` : `add about ${by} scene${by > 1 ? "s" : ""}`}. Leave the beats as they are: the kit shares them out.`);
+				const few = lay.target < lay.low, sec = (beats) => (beats * lay.beat).toFixed(1);
+				// How many scenes to take out: the longest of the middle ones first (the first and the last open and
+				// close the film), as many as it takes for the shortest film to fit. How many to add: at some five beats each.
+				let by = Math.max(1, Math.round(Math.abs(lay.target - lay.high) / 5)), picks = [];
+				if (few) {
+					const middle = lay.each.map(([low], i) => ({ low, i })).filter(({ i }) => i > 0 && i < lay.each.length - 1).sort((a, b) => b.low - a.low);
+					let low = lay.low;
+					by = 0;
+					for (const { low: one, i } of middle) { if (low <= lay.target) break; low -= one; by++; picks.push(i); }
+					by = Math.max(1, by);
+				}
+				const shortest = lay.each.map(([low], i) => `${i + 1} ${film.scenes[i].type} ${sec(low)}`).join(", ");
+				out.push(`"seconds" asks for ${film.seconds} and these ${film.scenes.length} scenes run ${(lay.low * lay.beat + lay.tail).toFixed(1)} to ${(lay.high * lay.beat + lay.tail).toFixed(1)} s at their usual lengths${film.pace && film.pace !== "normal" ? ` at ${film.pace} pace` : ""}: ${few ? `take out ${by} scene${by > 1 ? "s" : ""}${picks.length === by ? ` such as ${picks.map((i) => `scene ${i + 1} (${film.scenes[i].type})`).join(" and ")}` : ""} (the shortest each can be, in seconds: ${shortest})` : `add about ${by} scene${by > 1 ? "s" : ""}`}. Leave the beats as they are: the kit shares them out.`);
 				return out;
 			}
 			const plan = compile(film);
 			const off = film.seconds - plan.duration;
 			// A film laid on its own track may end a beat or two from the length asked for, to stand on the track.
-			const room = lay?.beats && trackOf(film)?.map ? LAY_SLACK + 0.5 : 0.5;
+			const room = lay?.beats ? lay.slack + 0.5 : 0.5;
 			if (Math.abs(off) > plan.beat * room + 0.001) {
 				const beats = Math.max(1, Math.round(Math.abs(off) / plan.beat));
-				out.push(`the film runs ${plan.duration.toFixed(2)} s and "seconds" asks for ${film.seconds}: ${off > 0 ? "add" : "remove"} about ${beats} actual beats across the requested actions, within each scene's limits; a beat is ${plan.beat.toFixed(3)} s at ${plan.bpm} BPM. Use normal pace for exact beat counts. Add a scene only for a new meaningful action; never repeat the ending to fill time.`);
+				out.push(`the film runs ${plan.duration.toFixed(2)} s and "seconds" asks for ${film.seconds}: ${off > 0 ? "add" : "remove"} about ${beats} actual beats across the requested actions, within each scene's limits; a beat is ${plan.beat.toFixed(3)} s at ${plan.bpm} BPM${film.music?.lay === false ? ', or take out "music.lay": false and let the kit share the beats out' : ""}. Add a scene only for a new meaningful action; never repeat the ending to fill time.`);
 			}
 		}
 	}
@@ -683,7 +702,7 @@ const voiceFit = (film) => {
 		const what = `scenes[${run.first}].voice is ${run.voice.seconds.toFixed(1)} s and would be heard over ${final ? "the end of the film" : `the line of scene ${runs[r + 1].first + 1}`}: with the pause after it the line needs ${need.toFixed(1)} s`;
 		if (lay === null) {
 			const more = Math.ceil((need - span) / plan.beat - 1e-6);
-			out.push(`${what}, and ${which} last ${span.toFixed(1)} s. Give ${which} about ${more} more beat${more > 1 ? "s" : ""} (the kit keeps the lengths written${film.music?.lay === false ? ' with "music.lay": false' : " at this pace"}).`);
+			out.push(`${what}, and ${which} last ${span.toFixed(1)} s. Give ${which} about ${more} more beat${more > 1 ? "s" : ""} (the kit keeps the lengths written with "music.lay": false).`);
 			return;
 		}
 		// The kit sets the lengths: what the writer can change is the scenes the line runs over, or the line.
@@ -1189,7 +1208,8 @@ if (require.main === module) {
 		const errors = problems(film);
 		const result = { errors, notes: [], pictures: [], videos: [] };
 		if (!errors.length) {
-			const plan = compile(film);
+			// The plan fit builds: scenes that fill themselves in (a hand take, a wall's examples) are marked filled.
+			const plan = wallExamples(compile(film));
 			Object.assign(result, { emoji: Object.keys(emojiOf(film).emoji), notes: notes(film), pictures: pictures(film), videos: videos(film), sound: soundMark(film, plan), duration: Number(plan.duration.toFixed(3)), width: plan.width, height: plan.height, scenes: plan.scenes.length, nativeClips: nativeClips(plan), buildMark: buildMark(film,plan) });
 		}
 		process.stdout.write(JSON.stringify(result));

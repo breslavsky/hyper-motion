@@ -647,7 +647,7 @@ def test_a_length_asked_for_is_shared_out_by_the_kit_and_a_film_too_far_from_it_
     assert len(out["held"]) == 1 and "11 beats is too long" in out["held"][0] and "5-7" in out["held"][0] and "at most 9" in out["held"][0]
     assert len(out["short"]) == 1 and '"seconds" asks for 30' in out["short"][0] and "add about 8 scenes" in out["short"][0] and "Leave the beats as they are" in out["short"][0]
     assert out["fits"] == []
-    assert len(out["long"]) == 1 and "take out about 1 scene" in out["long"][0]
+    assert len(out["long"]) == 1 and "take out 1 scene such as scene" in out["long"][0] and "the shortest each can be" in out["long"][0]
     assert any('"seconds" must be a number' in e for e in out["wrong"])
 
 
@@ -671,9 +671,15 @@ def test_a_panels_change_sets_only_what_a_panel_offers():
     assert out["look"]["film"]["scenes"] == film["scenes"] and isinstance(out["look"]["film"]["music"]["bpm"], (int, float))
     made = out["all"]["film"]
     assert (made["style"], made["sparks"], made["music"]["kit"], made["aspect"]) == ("collage", True, "play", "1:1")
-    # Another pace is another length: with a length asked for it is the agent's work (scenes to
-    # add or take out), and the panel sends it there when this refuses.
-    assert '"seconds" asks for 8' in out["pace"]["error"]
+    # Another pace stretches every scene's beats: the kit shares them out again, so the film stays as long as asked.
+    assert out["pace"]["film"]["pace"] == "chill" and out["pace"]["said"] == "chill pace"
+    # Where these scenes cannot be that long at the new pace it is the agent's work (scenes to add or take out),
+    # and the panel sends it there when this refuses.
+    longer = json.loads(_node(
+        "const F=require(process.argv[1]);process.stdout.write(JSON.stringify(F.changed(JSON.parse(process.argv[2]),{pace:'hyper'})))",
+        str(SOURCE / "lib" / "film.cjs"), json.dumps({**film, "seconds": 16}),
+    ))
+    assert '"seconds" asks for 16' in longer["error"] and "add about" in longer["error"]
     assert out["brand"]["film"]["palette"] == "brand" and out["brand"]["film"]["brand"]["colors"] == ["#ff6a3d"]
     assert "brand.colors" in out["nobrand"]["error"]
     assert out["nolook"]["error"] == 'there is no look "nope"'
