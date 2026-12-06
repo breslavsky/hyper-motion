@@ -2,6 +2,7 @@
 /** Digits in a string roll like an odometer; everything else stays put. */
 const rollingNumber = (K, parent, text, size) => {
 	const { el, set } = K;
+	K.cssText(parent.ownerDocument);
 	const box = el("span", "", parent);
 	box.setAttribute("data-roll", "");
 	set(box, { display: "inline-flex", overflow: "hidden", height: "1lh", verticalAlign: "bottom", fontVariantNumeric: "tabular-nums", whiteSpace: "pre" });
@@ -10,7 +11,8 @@ const rollingNumber = (K, parent, text, size) => {
 		if (/\d/.test(ch)) {
 			const col = el("span", "", box);
 			set(col, { display: "inline-flex", flexDirection: "column", lineHeight: "inherit" });
-			for (let d = 0; d <= 9; d++) el("span", "", col, String(d));
+			// Drawn by CSS from the attribute (moves.mjs cssText): the page's text holds only what a viewer reads.
+			for (let d = 0; d <= 9; d++) el("span", "", col).setAttribute("data-digit", String(d));
 			cols.push({ col, digit: Number(ch) });
 		} else el("span", "", box, ch);
 	}

@@ -61,8 +61,35 @@ test('what was written stands wherever it can', () => {
 
 test('scenes that cannot be that long are said so, in scenes and not in beats', () => {
   const few = {...film(60), scenes: film(60).scenes.slice(0, 4)};
-  assert.match(F.problems(few)[0], /"seconds" asks for 60 and these 4 scenes run [\d.]+ to [\d.]+ s at their usual lengths: add about \d+ scenes?\. Leave the beats as they are/);
+  assert.match(F.problems(few)[0], /"seconds" asks for 60 and these 4 scenes run [\d.]+ to [\d.]+ s at their usual lengths: add about \d+ scenes? \(the longest each scene can be, in seconds: scenes\[0\] [a-z0-9-]+ [\d.]+, .*\)\. Leave the beats as they are/);
   const many = film(12);
   // How many to take out is counted, and which ones are named with the shortest each can be.
-  assert.match(F.problems(many)[0], /"seconds" asks for 12 and these 15 scenes run .* take out \d+ scenes? such as scene \d+ \([a-z0-9-]+\).* \(the shortest each can be, in seconds: 1 [a-z0-9-]+ [\d.]+, /);
+  assert.match(F.problems(many)[0], /"seconds" asks for 12 and these 15 scenes run .* take out \d+ scenes? such as scenes\[\d+\] \([a-z0-9-]+\).* \(the shortest each can be, in seconds: scenes\[0\] [a-z0-9-]+ [\d.]+, /);
+});
+
+test('a film too short is said so together with its other faults, not after them', () => {
+  const few = {...film(60), scenes: film(60).scenes.slice(0, 4)};
+  few.scenes[0] = {...few.scenes[0], text: 'A line far too long to be typed out on one screen of a phone, written on and on past every room it has.'};
+  const said = F.problems(few);
+  assert.ok(said.some(message => /scenes\[0\] \(typewriter\)\.text is \d+ characters, at most \d+ fit: shorten it \(the room ends at the bar: ".*\|.*"; the whole words that fit: ".*", or other words\)/.test(message)), said.join('\n'));
+  assert.ok(said.some(message => /add about \d+ scenes/.test(message)), said.join('\n'));
+  // An unknown type cannot be counted: then only the faults are said.
+  const unknown = {...few, scenes: [...few.scenes.slice(1), {type: 'no-such-scene'}]};
+  assert.ok(!F.problems(unknown).some(message => /add about/.test(message)));
+});
+
+test('at a calm pace a scene holds longer, so a quiet film needs fewer scenes', () => {
+  const quiet = extra => ({...base, ...extra, seconds: 20, scenes: [
+    {type: 'typewriter', beats: 4, text: 'Plants forget nothing.'}, {type: 'sentence', beats: 4, text: 'Moss reminds you when to water.'},
+    {type: 'typewriter', beats: 4, text: 'Every plant, its own time.'}, {type: 'typewriter', beats: 4, text: 'Never thirsty again.'}, {type: 'endcard', beats: 4, cta: 'moss.garden'}]});
+  assert.deepEqual(F.problems(quiet({pace: 'chill'})), []);
+  assert.match(F.problems(quiet({}))[0], /add about \d+ scenes?/);
+  // No scene is given more than a writer may give it by hand.
+  for (const {scene} of F.planOf(quiet({pace: 'chill'})).scenes) assert.ok(scene.beats <= usual[scene.type][1] + 2, JSON.stringify(scene));
+});
+
+test('a text past its room names the whole words that fit', () => {
+  const one = scene => F.problems({...base, scenes: [scene, {type: 'endcard', beats: 4, cta: 'nook.app'}]}).join('\n');
+  assert.match(one({type: 'kinetic-craft-words', beats: 4, text: 'Ride together to work every day'}), /the whole words that fit: "Ride together to work", or other words/);
+  assert.match(one({type: 'kinetic-craft-words', beats: 4, text: 'Ride to work, every day'}), /5 words; the line has 1 to 4 \(the first 4: "Ride to work, every", or other words\)/);
 });

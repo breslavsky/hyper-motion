@@ -73,7 +73,7 @@ test('it is an intro or an outro, and a film is told when it is neither', () => 
   assert.equal(make([craft, between, end]), '');
   assert.equal(make([between, craft]), '');
   assert.equal(make([between, craft, end]), '');
-  assert.match(make([between, craft, between, end]), /Scene 2 \(kinetic-craft-words\) is an intro or an outro/);
+  assert.match(make([between, craft, between, end]), /scenes\[1\] \(kinetic-craft-words\) is an intro or an outro/);
   assert.match(make([craft, between, craft]), /one intro or outro of this kind is enough/);
   assert.match(make([between, between]), /should end on an endcard/);
 });

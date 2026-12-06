@@ -92,14 +92,14 @@ test('a line on a scene whose length is its own is refused in numbers, and only 
     : i === 3 ? {...scene, voice: take(1)} : i === 0 ? {...scene, voice: take(2)} : scene))};
   const found = F.problems(own);
   assert.equal(found.length, 1);
-  assert.match(found[0], /^scenes\[2\]\.voice is 6\.0 s and would be heard over the line of scene 4: with the pause after it the line needs 6\.8 s, and scene 3 holds at most [\d.]+ s however its beats are written/);
-  assert.match(found[0], /Add about \d+ beats? of scenes with no voice of their own right after scene 3: they carry the line on\. Or record the paragraph again shorter/);
+  assert.match(found[0], /^scenes\[2\]\.voice is 6\.0 s and would be heard over the line of scenes\[3\]: with the pause after it the line needs 6\.8 s, and scenes\[2\] holds at most [\d.]+ s however its beats are written/);
+  assert.match(found[0], /Add about \d+ beats? of scenes with no voice of their own right after scenes\[2\]: they carry the line on\. Or record the paragraph again shorter/);
 });
 
 test('lengths kept as written are told how many beats a line still needs', () => {
   const found = F.problems(voiced({0: 2, 2: 2, 3: 4.5, 5: 3}, {music: {...film.music, lay: false}}));
   assert.ok(found.length >= 1);
-  assert.match(found.join('\n'), /Give scenes? [\d-]+ about \d+ more beats? \(the kit keeps the lengths written with "music\.lay": false\)/);
+  assert.match(found.join('\n'), /Give scenes\[\d+\](?:-scenes\[\d+\])? about \d+ more beats? \(the kit keeps the lengths written with "music\.lay": false\)/);
 });
 
 test('a length asked for under what the lines need is refused as the narration being too long', () => {

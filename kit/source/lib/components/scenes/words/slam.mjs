@@ -21,9 +21,12 @@ return ({ p, cam, fg, accent }) => {
 			});
 			// Echoes of the last line, tinted, that slide apart once it lands.
 			const last = lines[n - 1];
+			K.cssText(last.node.ownerDocument);
 			const echoes = [1, 2].map((dir) => {
-				const e = el("div", "display", last.node, s.lines[n - 1]);
-				e.setAttribute("data-deco", ""); // an echo of the line, not a line to read
+				const e = el("div", "display", last.node);
+				// An echo of the line, not a line to read: drawn by CSS from the attribute (moves.mjs cssText).
+				e.setAttribute("data-deco", "");
+				e.setAttribute("data-echo", s.lines[n - 1]);
 				set(e, { position: "absolute", left: "0", top: "0", width: "100%", color: alpha(fg, dir === 1 ? 0.18 : 0.08), pointerEvents: "none", zIndex: "-1" });
 				return { e, dir };
 			});

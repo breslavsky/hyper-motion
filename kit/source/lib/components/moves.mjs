@@ -38,6 +38,17 @@ const { clamp, smooth } = maths;
 	/** The kick of the beat at time `t`: 1 just after a beat, decaying at rate `k`; `beat` its length in seconds. */
 	const beatKick = (t, k, beat) => pulse((t + 1e-6) % beat, k);
 
+	// Text a viewer sees but never reads as a line, drawn by CSS from an attribute, once per document:
+	// a rolling column's digits (data-digit) and an echo of a line (data-echo). HyperFrames' reading
+	// check takes a block's whole text, decoration inside it included, and generated content is not in it.
+	const cssText = (doc) => {
+		if (!doc || doc.getElementById("pk-css-text")) return;
+		const style = doc.createElement("style");
+		style.id = "pk-css-text";
+		style.textContent = "[data-roll] [data-digit]::before{content:attr(data-digit)}[data-echo]::before{content:attr(data-echo)}";
+		doc.head.append(style);
+	};
+
 	/**
 	 * Rolling digits. `node` gets one slot per character of `template` (the widest text the number
 	 * will show, such as "12,400"), each digit a column of 0-9 that rolls to its value, so the
@@ -46,6 +57,7 @@ const { clamp, smooth } = maths;
 	 */
 	const odometer = (node, template) => {
 		node.textContent = "";
+		cssText(node.ownerDocument);
 		// Columns of digits behind a mask: one figure to a viewer (tools/audit.mjs measures the box).
 		node.setAttribute("data-roll", "");
 		const dot = template.indexOf(".");
@@ -68,7 +80,13 @@ const { clamp, smooth } = maths;
 			set(ghost, { visibility: "hidden" });
 			const col = el("span", "", sp);
 			set(col, { position: "absolute", left: "0.2em", top: "0", display: "flex", flexDirection: "column" });
-			for (let d = 0; d <= 10; d++) el("span", "", col, String(d % 10)).style.height = "1lh";
+			// The column's digits are drawn by CSS (cssText), not written: a page's text holds only what a viewer
+			// reads, and a checker that counts a line's words saw "0 1 2 3 4 5 6 7 8 9" in every figure.
+			for (let d = 0; d <= 10; d++) {
+				const digit = el("span", "", col);
+				digit.setAttribute("data-digit", String(d % 10));
+				digit.style.height = "1lh";
+			}
 			return { sp, col, e: places[i], i };
 		});
 		return (value) => {
@@ -97,5 +115,5 @@ const { clamp, smooth } = maths;
 	const blink = (t, rate = 1.2) => clamp(0.5 + 0.5 * Math.cos(t * rate * 2 * Math.PI) * 2.4);
 
 
-return { frac, canvasLayer, pulse, beatKick, odometer, blink };
+return { frac, canvasLayer, pulse, beatKick, odometer, cssText, blink };
 }

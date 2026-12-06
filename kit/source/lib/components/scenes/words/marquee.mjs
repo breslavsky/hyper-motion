@@ -20,6 +20,8 @@ return ({ p, cam, fg, accent, palette, bg }) => {
 				set(band, { position: "absolute", left: px(-W * 0.3), width: px(W * 1.6), height: px(bh), top: px(b.y * H - bh / 2), background: b.bg, overflow: "hidden", display: "flex", alignItems: "center" });
 				const t = el("div", "display", band, `${text}  ✳  ${text}`);
 				D.apply(t,"display");
+				// A ticker's words repeat and never stop sliding: nobody reads them held still, so HyperFrames' reading check leaves them.
+				t.setAttribute("data-layout-ignore", "");
 				set(t, { color: textOn(b.bg), whiteSpace: "nowrap" });
 				return { band, t, b };
 			});

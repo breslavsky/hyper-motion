@@ -108,6 +108,8 @@ function onComputer({p, cam, accent, palette, K}) {
   const inset = 12 * k, lead = sign(field, 'search', 15 * k, theme.dim, {position: 'absolute', left: px(inset), top: px(f.h / 2 - 7.5 * k)});
   const text = {left: inset + 15 * k + 8 * k, size: f.size};
   const hint = words(field, s.placeholder ?? 'Search or type a URL', {position: 'absolute', left: px(chrome ? text.left : 0), right: chrome ? 'auto' : '0', top: px(f.h / 2 - text.size / 2), textAlign: 'center', fontSize: px(text.size), color: theme.dim});
+  // The bar's words before anything is typed give way to the address the moment typing begins: no line to read.
+  hint.setAttribute('data-layout-ignore', '');
   const lane = put(field, text.left, 0, f.w - text.left - inset, f.h, {overflow: 'hidden'});
   const flow = put(lane, 0, f.h / 2 - text.size * 0.62, undefined, text.size * 1.24, {width: 'max-content', whiteSpace: 'pre', fontSize: px(text.size), lineHeight: px(text.size * 1.24), color: theme.ink});
   const caret = el('span', '', flow);
@@ -304,6 +306,8 @@ function onPhone({p, cam, accent, palette, K}) {
   const size = mobile.field.size, inset = 16, left = inset + 17 + 8;
   const lead = sign(field, 'search', 17, theme.dim, {position: 'absolute', left: pt(inset), top: '50%', marginTop: pt(-8.5)});
   const hint = words(field, s.placeholder ?? 'Search or type a URL', {position: 'absolute', left: pt(left), right: pt(inset), top: '50%', marginTop: pt(-size / 2), fontSize: pt(size), color: theme.dim, overflow: 'hidden', textOverflow: 'clip'});
+  // The bar's words before anything is typed give way to the address the moment typing begins: no line to read.
+  hint.setAttribute('data-layout-ignore', '');
   const lane = put(field, left, 0, mobile.editing.w - left - inset, undefined, {top: '0', bottom: '0', height: 'auto', overflow: 'hidden'});
   const flow = put(lane, 0, 0, undefined, size * 1.24, {top: '50%', marginTop: pt(-size * 0.62), width: 'max-content', whiteSpace: 'pre', fontSize: pt(size), lineHeight: pt(size * 1.24), color: theme.ink});
   const caret = el('span', '', flow);

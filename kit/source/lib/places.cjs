@@ -22,7 +22,7 @@ function onPlaces(cut, list, film) {
   return list.map(({places = 1, ...scene}, i) => {
     const own = cut.places.slice(next, next += places), after = cut.places[next];
     const start = own[0].start, end = own.at(-1).end, rule = ruleOf(scene), inside = own.slice(1).sort((a, b) => strength(b) - strength(a));
-    const where = `scene ${i} (${scene.type}), ${start} to ${end} s`;
+    const where = `scenes[${i}] (${scene.type}), ${start} to ${end} s`;
     let refused = [];
     // The music's own beat, else every other one: a scene that would be too many beats long.
     for (const k of [1, 2]) {

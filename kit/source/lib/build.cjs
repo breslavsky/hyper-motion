@@ -41,6 +41,11 @@ ready.catch(error=>{window.__pkErrors??=[];window.__pkErrors.push(String(error?.
 </div></template></body></html>`;
 }
 
+// The file of a scene's definition: one per type and length, shared by the scenes that have both.
+function definitionFile(clip) {
+  return `${clip.type}-${String(clip.duration).replace('.','_')}.html`;
+}
+
 // A native host of a scene definition: its place in time and on the tracks.
 function sceneHost({id,file,variables,config,start,duration,track,width,height}) {
   const values = Object.fromEntries(variables.map(v=>[v.id,v.default]));
@@ -58,7 +63,7 @@ function buildProject(source,film,plan,{options={},sound=true}={}) {
     const definitionId = `pk-${clip.type}`;
     // Different durations need different declared clip bounds. Equal definitions
     // really share a source file; instance data live on each native host.
-    const file = `${clip.type}-${String(clip.duration).replace('.','_')}.html`;
+    const file = definitionFile(clip);
     const config = {id:clip.id,plan,ps,clipStart:clip.start,clipDuration:clip.duration,options};
     const variables = sceneVariables(plan,ps);
     if(!definitions.has(file)) {
@@ -106,4 +111,4 @@ window.__hf??={};window.__hf.buildReady??={};window.__hf.buildReady.pk=ready;})(
   return {html,clips,buildMark:hash};
 }
 
-module.exports={buildProject,nativeClips,buildMark,sceneVariables,sceneDefinition,sceneHost,SCHEMA};
+module.exports={buildProject,nativeClips,buildMark,sceneVariables,sceneDefinition,sceneHost,definitionFile,SCHEMA};

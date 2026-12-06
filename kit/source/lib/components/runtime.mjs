@@ -59,6 +59,8 @@ function withMeasurable(stage,run){
 }
 
 /** A single independent native component. The parent timeline never calls its clock. */
+const DECORATION='.deco, .ghost, [data-deco], [data-roll]';
+
 export async function mountScene(host,config,variables={},gsap){
   const nativeHost=host.closest('[data-composition-file],[data-composition-src]');
   const id=nativeHost?.dataset.compositionId??config.id;
@@ -164,6 +166,9 @@ export async function mountScene(host,config,variables={},gsap){
     const videoFrom=(metadata[scene.type]?.videoFrom?.(scene,ps.ldur??ps.dur*(ps.speed??1),sourcePlan.beat*(ps.speed??1))??0)/(ps.speed??1);
     const sceneVideos=await Promise.all(K.sceneVideos);
     await Promise.all([...stage.querySelectorAll('img')].map(im=>im.decode?.()));
+    // What the kit draws as decoration (dom.mjs textBoxes leaves it out of every measure: echoes, ghosts, rolling
+    // digits) is said to HyperFrames in its own word, which its layout, contrast and reading checks leave alone.
+    for(const node of stage.querySelectorAll(DECORATION))node.setAttribute('data-layout-ignore','');
     const instance={id,root:stage,sceneRoot,plan,ps,context:ctx,life,cam,inner,draw,sky:l=>{decoDraw(l);},...filter,
       surfaceForeground:K.surfaceForeground??foreground,duration:ps.dur,clipStart:config.clipStart??0,clipDuration:config.clipDuration??ps.dur,ab:post.aberration??0,lastVisible:true};
     const brandText=brand=>Object.fromEntries(Object.entries(brand??{}).filter(([key])=>!['font','colors','logo','tokens'].includes(key)));

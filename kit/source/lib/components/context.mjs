@@ -65,7 +65,7 @@ export function createContext({stage,plan:sourcePlan,ps,emoji,options={},id='com
   const namespace=String(id).replace(/[^\w-]/g,'-');
   const K={...maths,...dom,W,H,S,safe,plan,images,stage,type:plan.type,helpers,live,previewScale:options.previewScale??liveScale(live,W,H),uid:suffix=>`pk-${namespace}-${String(suffix).replace(/[^\w-]/g,'-')}`,
     ease:maths.EASE,EASE:maths.EASE,glyphText,spring,riseGlyphs,misreg,mockUI,beatKick,
-    pulse:moves.pulse,blink:moves.blink,odometer:moves.odometer,frac:moves.frac,
+    pulse:moves.pulse,blink:moves.blink,odometer:moves.odometer,cssText:moves.cssText,frac:moves.frac,
     makeCursor:ui.makeCursor,CURSOR_SVG:ui.CURSOR_SVG,
     defer(pr){pending.push(Promise.resolve(pr));},
     waitFrame(pr){const p=Promise.resolve(pr);frameWaits.add(p);const settled=()=>frameWaits.delete(p);p.then(settled,settled);},

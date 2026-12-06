@@ -144,6 +144,15 @@ test('a laid film stays within two beats of the length asked for, and a scene ke
   assert.match(F.problems({...asked, music: {...asked.music, lay: 'yes'}})[0], /"music\.lay" is true or false/);
 });
 
+test('on a track a film a beat short of the length asked for is laid, not sent back for another scene', () => {
+  const asked = {...film, music: {file: LAID, from: 0}, scenes: scenes([5, 5, 5, 5, 5])};
+  const beat = F.planOf({...asked, music: {...asked.music, lay: false}}).beat;
+  const told = F.problems({...asked, seconds: 60}).join(' ');
+  const longest = Number(told.match(/ to ([\d.]+) s at their usual lengths/)[1]);
+  assert.deepEqual(F.problems({...asked, seconds: Number((longest + beat).toFixed(2))}), []);
+  assert.match(F.problems({...asked, seconds: Number((longest + 3 * beat).toFixed(2))}).join(' '), /add about 1 scene/);
+});
+
 test('with no start given a film begins on the beat the music comes in on', () => {
   const made = {...film, music: {file: LAID}, scenes: scenes([4, 4, 5])};
   assert.equal(F.summary(made, F.planOf(made)).from, 2);

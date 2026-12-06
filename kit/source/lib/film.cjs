@@ -288,6 +288,9 @@ const laid = (film, track) => {
 		let low = Math.max(1, Math.min(wish[i], usual[0])), high = Math.max(wish[i], usual[1]);
 		// A scene that carries a line may be held as long as the whole line needs: the voice leads, the picture rests.
 		if (runOf[i] >= 0) high = Math.min(32, Math.max(wish[i], usual[1] + HELD, needs[runOf[i]]));
+		// A calm film holds its scenes: at a pace that stretches the beats a scene may run to the most a writer may
+		// give it by hand, so a quiet brief of three ideas in twenty seconds needs no eight scenes (HISTORY 534).
+		else if (stretch > 1 && USUAL[scene.type]) high = Math.max(high, usual[1] + HELD);
 		if (asked === null) { low = Math.max(low, wish[i] - LAY_REACH); if (runOf[i] < 0) high = Math.min(high, wish[i] + LAY_REACH); }
 		// A scene has rules of its own about its length (a burst of two to four beats, a last hit a beat
 		// before the end): only the lengths it takes are chosen from. The one written always stands.
@@ -306,8 +309,9 @@ const laid = (film, track) => {
 	// music does: a film a second longer that cuts on the drums' entry follows its music, one of the exact length
 	// that cuts beside it does not. At a pace that stretches the beats, a beat off where no lengths add up exactly.
 	const slack = target === null ? 0 : map ? LAY_SLACK : stretch !== 1 ? 1 : 0;
-	const reach = stretch !== 1 ? slack : 0;
-	if (target !== null && (target < least - reach || target > span + reach)) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room, each };
+	// A film that can end within that of the length asked is no film to add a scene to or take one out of: DeepSeek
+	// spent eight steps adding scenes to a 45 s film on a track whose scenes ran to 44.5 s (HISTORY 534).
+	if (target !== null && (target < least - slack || target > span + slack)) return { beats: null, wish, asked, low: least, high: span, target, beat, tail, room, each };
 	// What each beat of the film is worth as the place a scene begins, and why: the strongest thing the track does there.
 	const worth = new Array(span + 1).fill(0), why = new Array(span + 1).fill(null);
 	const put = (t, value, label, after = false) => {
@@ -407,7 +411,17 @@ const wrong = (value, spec, where) => {
 			if (spec.min && length < spec.min) return [`${where} must not be empty`];
 			// Letters beyond Latin (Cyrillic, Greek, Arabic, Thai...) are held to the measured limit.
 			const most = spec.wide && /[^\u0000-\u024F\u2000-\u206F]/.test(value) ? Math.min(spec.max ?? Infinity, spec.wide) : spec.max;
-			if (most && length > most) return [`${where} is ${length} characters, at most ${most} fit: shorten it`];
+			// Where the room ends is shown in the text itself: a writer who counts badly sent the same 29 characters
+			// back twice for a room of 24 (HISTORY 534).
+			if (most && length > most) {
+				const chars = [...value.trim()];
+				// And the whole words that fit, for a writer who sent the same text back three times past the bar.
+				const words = value.trim().split(/\s+/);
+				let fit = "";
+				for (const word of words) { const next = fit ? `${fit} ${word}` : word; if ([...next].length > most) break; fit = next; }
+				fit = fit.replace(/[\s,;:–—-]+$/, "");
+				return [`${where} is ${length} characters, at most ${most} fit: shorten it (the room ends at the bar: ${JSON.stringify(`${chars.slice(0, most).join("")}|${chars.slice(most).join("")}`)}${fit && fit.length < value.trim().length ? `; the whole words that fit: ${JSON.stringify(fit)}, or other words` : ""})`];
+			}
 			return [];
 		}
 		case "number":
@@ -477,6 +491,29 @@ const drawProblems = (rel, where) => {
 };
 
 /** What stops a film from being played, in words the writer can act on. */
+/**
+ * What to do when the scenes cannot fill the length asked for at any lengths: how many scenes to add or take out,
+ * which, and how short or long each can be.
+ */
+const lengthAdvice = (film, lay) => {
+	const few = lay.target < lay.low, sec = (beats) => (beats * lay.beat).toFixed(1);
+	// How many scenes to take out: the longest of the middle ones first (the first and the last open and
+	// close the film), as many as it takes for the shortest film to fit. How many to add: at some five beats each.
+	let by = Math.max(1, Math.round(Math.abs(lay.target - lay.high) / 5)), picks = [];
+	if (few) {
+		const middle = lay.each.map(([low], i) => ({ low, i })).filter(({ i }) => i > 0 && i < lay.each.length - 1).sort((a, b) => b.low - a.low);
+		let low = lay.low;
+		by = 0;
+		for (const { low: one, i } of middle) { if (low <= lay.target) break; low -= one; by++; picks.push(i); }
+		by = Math.max(1, by);
+	}
+	// Scenes are named as every other message names them, scenes[i] from 0: the numbers a writer edits by.
+	const shortest = lay.each.map(([low], i) => `scenes[${i}] ${film.scenes[i].type} ${sec(low)}`).join(", ");
+	// To add, the longest each can be: a writer who swaps a long scene for a short one sees it (HISTORY 534).
+	const longest = lay.each.map(([, high], i) => `scenes[${i}] ${film.scenes[i].type} ${sec(high)}`).join(", ");
+	return `"seconds" asks for ${film.seconds} and these ${film.scenes.length} scenes run ${(lay.low * lay.beat + lay.tail).toFixed(1)} to ${(lay.high * lay.beat + lay.tail).toFixed(1)} s at their usual lengths${film.pace && film.pace !== "normal" ? ` at ${film.pace} pace` : ""}: ${few ? `take out ${by} scene${by > 1 ? "s" : ""}${picks.length === by ? ` such as ${picks.map((i) => `scenes[${i}] (${film.scenes[i].type})`).join(" and ")}` : ""} (the shortest each can be, in seconds: ${shortest})` : `add about ${by} scene${by > 1 ? "s" : ""} (the longest each scene can be, in seconds: ${longest})`}. Leave the beats as they are: the kit shares them out.`;
+};
+
 const problems = (film, { held = null } = {}) => {
 	const out = [];
 	if (!film || typeof film !== "object" || Array.isArray(film)) return ["film.json must be an object"];
@@ -608,7 +645,13 @@ const problems = (film, { held = null } = {}) => {
 		// example, an item referring to a category that the scene actually has).
 		if (!fieldErrors.length && OWN[scene.type]?.validate) {
 			const found = OWN[scene.type].validate(scene);
-			out.push(...found.map(message => `${where} (${scene.type}): ${message}`));
+			// A line of too many words names the words that fit: a writer sent six words back twice for a room of four.
+			const firstWords = (message) => {
+				const m = /^(\w+): (\d+) words; the line has \d+ to (\d+)$/.exec(message), text = m && scene[m[1]];
+				if (!m || typeof text !== "string" || Number(m[2]) <= Number(m[3])) return message;
+				return `${message} (the first ${m[3]}: ${JSON.stringify(text.trim().split(/\s+/).slice(0, Number(m[3])).join(" "))}, or other words)`;
+			};
+			out.push(...found.map(message => `${where} (${scene.type}): ${firstWords(message)}`));
 			if (!found.length && typeof scene.draw === "string") out.push(...drawProblems(scene.draw, `${where} (${scene.type}) draw`));
 		}
 		if (!fieldErrors.length && retime && (scene.timing !== undefined || scene.speed !== undefined)) {
@@ -648,19 +691,7 @@ const problems = (film, { held = null } = {}) => {
 				if (heard.length) return [...out, ...heard];
 			}
 			if (lay && !lay.beats) {
-				const few = lay.target < lay.low, sec = (beats) => (beats * lay.beat).toFixed(1);
-				// How many scenes to take out: the longest of the middle ones first (the first and the last open and
-				// close the film), as many as it takes for the shortest film to fit. How many to add: at some five beats each.
-				let by = Math.max(1, Math.round(Math.abs(lay.target - lay.high) / 5)), picks = [];
-				if (few) {
-					const middle = lay.each.map(([low], i) => ({ low, i })).filter(({ i }) => i > 0 && i < lay.each.length - 1).sort((a, b) => b.low - a.low);
-					let low = lay.low;
-					by = 0;
-					for (const { low: one, i } of middle) { if (low <= lay.target) break; low -= one; by++; picks.push(i); }
-					by = Math.max(1, by);
-				}
-				const shortest = lay.each.map(([low], i) => `${i + 1} ${film.scenes[i].type} ${sec(low)}`).join(", ");
-				out.push(`"seconds" asks for ${film.seconds} and these ${film.scenes.length} scenes run ${(lay.low * lay.beat + lay.tail).toFixed(1)} to ${(lay.high * lay.beat + lay.tail).toFixed(1)} s at their usual lengths${film.pace && film.pace !== "normal" ? ` at ${film.pace} pace` : ""}: ${few ? `take out ${by} scene${by > 1 ? "s" : ""}${picks.length === by ? ` such as ${picks.map((i) => `scene ${i + 1} (${film.scenes[i].type})`).join(" and ")}` : ""} (the shortest each can be, in seconds: ${shortest})` : `add about ${by} scene${by > 1 ? "s" : ""}`}. Leave the beats as they are: the kit shares them out.`);
+				out.push(lengthAdvice(film, lay));
 				return out;
 			}
 			const plan = compile(film);
@@ -671,6 +702,14 @@ const problems = (film, { held = null } = {}) => {
 				const beats = Math.max(1, Math.round(Math.abs(off) / plan.beat));
 				out.push(`the film runs ${plan.duration.toFixed(2)} s and "seconds" asks for ${film.seconds}: ${off > 0 ? "add" : "remove"} about ${beats} actual beats across the requested actions, within each scene's limits; a beat is ${plan.beat.toFixed(3)} s at ${plan.bpm} BPM${film.music?.lay === false ? ', or take out "music.lay": false and let the kit share the beats out' : ""}. Add a scene only for a new meaningful action; never repeat the ending to fill time.`);
 			}
+		} else if (film.scenes.every((scene) => scene && typeof scene === "object" && Object.hasOwn(FIELDS, scene.type) && (scene.beats === undefined || (Number.isInteger(scene.beats) && scene.beats >= 1 && scene.beats <= 32)))) {
+			// Whether the scenes can fill the length at all is said with the other faults, not after them: a writer
+			// mended fields one call at a time and only then learned the film needed three scenes more (HISTORY 534).
+			let lay = null;
+			try {
+				lay = voiceRuns(voicesOf(film)).length ? null : laid(film, trackOf(film));
+			} catch {}
+			if (lay && !lay.beats) out.push(lengthAdvice(film, lay));
 		}
 	}
 	// The same scene written twice in a row is a slip of the writer, not a choice: the viewer sees one scene stand twice as long.
@@ -697,9 +736,9 @@ const voiceFit = (film) => {
 		const start = plan.scenes[run.first].start;
 		const span = (final ? plan.duration : plan.scenes[runs[r + 1].first].start) - start, need = voiceNeed(run, final);
 		if (span + 0.01 >= need || (unheld && unheld.some(Boolean) && !unheld[r])) return;
-		const which = run.first === run.last ? `scene ${run.first + 1}` : `scenes ${run.first + 1}-${run.last + 1}`;
+		const which = run.first === run.last ? `scenes[${run.first}]` : `scenes[${run.first}]-scenes[${run.last}]`;
 		const Which = `${which[0].toUpperCase()}${which.slice(1)}`;
-		const what = `scenes[${run.first}].voice is ${run.voice.seconds.toFixed(1)} s and would be heard over ${final ? "the end of the film" : `the line of scene ${runs[r + 1].first + 1}`}: with the pause after it the line needs ${need.toFixed(1)} s`;
+		const what = `scenes[${run.first}].voice is ${run.voice.seconds.toFixed(1)} s and would be heard over ${final ? "the end of the film" : `the line of scenes[${runs[r + 1].first}]`}: with the pause after it the line needs ${need.toFixed(1)} s`;
 		if (lay === null) {
 			const more = Math.ceil((need - span) / plan.beat - 1e-6);
 			out.push(`${what}, and ${which} last ${span.toFixed(1)} s. Give ${which} about ${more} more beat${more > 1 ? "s" : ""} (the kit keeps the lengths written with "music.lay": false).`);
@@ -707,7 +746,7 @@ const voiceFit = (film) => {
 		}
 		// The kit sets the lengths: what the writer can change is the scenes the line runs over, or the line.
 		const room = lay.room?.[r], most = room ? room.most * plan.beat : span, add = room ? Math.max(1, room.need - room.most) : Math.ceil((need - span) / plan.beat - 1e-6);
-		out.push(`${what}, and ${which} ${run.first === run.last ? "holds" : "hold"} at most ${most.toFixed(1)} s however ${run.first === run.last ? "its beats are" : "their beats are"} written (the kit sets them: changing "beats" does not help). Add about ${add} beat${add > 1 ? "s" : ""} of scenes with no voice of their own right after scene ${run.last + 1}: they carry the line on. Or record the paragraph again shorter, or as two takes on two scenes.`);
+		out.push(`${what}, and ${which} ${run.first === run.last ? "holds" : "hold"} at most ${most.toFixed(1)} s however ${run.first === run.last ? "its beats are" : "their beats are"} written (the kit sets them: changing "beats" does not help). Add about ${add} beat${add > 1 ? "s" : ""} of scenes with no voice of their own right after scenes[${run.last}]: they carry the line on. Or record the paragraph again shorter, or as two takes on two scenes.`);
 	});
 	return out;
 };
@@ -755,7 +794,7 @@ const notes = (film) => {
 	const edges = (type) => OWN[type]?.edges === true, end = types.length - 1;
 	if (types[end] !== "endcard" && !edges(types[end])) out.push("The film should end on an endcard.");
 	// An intro or an outro in the middle of a film is neither.
-	types.forEach((type, i) => { if (edges(type) && i > 0 && i < end && !(i === end - 1 && types[end] === "endcard")) out.push(`Scene ${i + 1} (${type}) is an intro or an outro: make it the film's first scene, its last, or the one before the endcard.`); });
+	types.forEach((type, i) => { if (edges(type) && i > 0 && i < end && !(i === end - 1 && types[end] === "endcard")) out.push(`scenes[${i}] (${type}) is an intro or an outro: make it the film's first scene, its last, or the one before the endcard.`); });
 	if (types.filter(edges).length > 1) out.push(`${types.filter(edges).join(", ")}: one intro or outro of this kind is enough.`);
 	// A film longer than what is left of its own track ends in silence.
 	const own = trackOf(film);
@@ -765,7 +804,7 @@ const notes = (film) => {
 		if (length > left + 0.05) out.push(`The track is ${own.seconds.toFixed(1)} s long and the film starts ${own.from.toFixed(1)} s into it: its last ${(length - left).toFixed(1)} s play with no music. Shorten the film, or start earlier with "music.from".`);
 	}
 	// What a scene's own definition has to say of how it was written (a ride given too few beats).
-	scenes.forEach((scene, i) => { const hint = OWN[scene.type]?.note?.(scene, scenes[i + 1]); if (hint) out.push(`Scene ${i + 1} (${scene.type}): ${hint}.`); });
+	scenes.forEach((scene, i) => { const hint = OWN[scene.type]?.note?.(scene, scenes[i + 1]); if (hint) out.push(`scenes[${i}] (${scene.type}): ${hint}.`); });
 	for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1]) out.push(`Scenes ${i} and ${i + 1} are both "${types[i]}": never the same scene twice in a row.`);
 	const used = new Map();
 	for (const type of types) used.set(type, (used.get(type) ?? 0) + 1);
@@ -776,12 +815,12 @@ const notes = (film) => {
 	const typeOnly = types.filter((t) => TYPE_ONLY.has(t)).length;
 	if (scenes.length >= 6 && typeOnly / scenes.length > 0.6) out.push(`${typeOnly} of ${scenes.length} scenes are only type on a colour, so it reads as slides: swap some for scenes with an object or a product view (between, drag, hive, arc, laptop3d, phone3d, callouts).`);
 	scenes.forEach((scene, i) => {
-		if (TYPE_ONLY.has(scene.type) && scene.beats > 8) out.push(`Scene ${i + 1} (${scene.type}) holds type for ${scene.beats} beats: type scenes are 2-6 beats.`);
+		if (TYPE_ONLY.has(scene.type) && scene.beats > 8) out.push(`scenes[${i}] (${scene.type}) holds type for ${scene.beats} beats: type scenes are 2-6 beats.`);
 		for (const text of wordsOf(scene)) {
 			const buzz = BUZZWORD.exec(text);
-			if (buzz) out.push(`Scene ${i + 1}: "${text}" uses a buzzword (${buzz[0]}): say what the product does in plain words.`);
+			if (buzz) out.push(`scenes[${i}] (${scene.type}): "${text}" uses a buzzword (${buzz[0]}): say what the product does in plain words.`);
 			const words = text.replace(/\*/g, "").trim().split(/\s+/).length;
-			if (TYPE_ONLY.has(scene.type) && words > 9) out.push(`Scene ${i + 1}: "${text}" is ${words} words: display lines are 6 words or fewer.`);
+			if (TYPE_ONLY.has(scene.type) && words > 9) out.push(`scenes[${i}] (${scene.type}): "${text}" is ${words} words: display lines are 6 words or fewer.`);
 		}
 	});
 	return [...new Set(out)].slice(0, 12);
@@ -1250,8 +1289,8 @@ if (require.main === module) {
 		const lay = layOf(film);
 		if (lay && (lay.changed.length || lay.on.length)) {
 			// Said so that nobody wonders why a scene is not the length written, and nobody shares beats out by hand.
-			const moved = lay.changed.map((c) => `scene ${c.scene} (${c.type}) ${c.from} -> ${c.to} beats`).join(", ");
-			const on = lay.on.map((o) => `scene ${o.scene} (${o.type}) at ${o.at} s: ${o.why}`).join("; ");
+			const moved = lay.changed.map((c) => `scenes[${c.scene - 1}] (${c.type}) ${c.from} -> ${c.to} beats`).join(", ");
+			const on = lay.on.map((o) => `scenes[${o.scene - 1}] (${o.type}) at ${o.at} s: ${o.why}`).join("; ");
 			const what = [lay.voiced ? "each line of the voice-over heard alone" : null, lay.asked !== null ? `fitted to ${lay.asked} s` : null, lay.from !== null ? `laid on the track from ${lay.from} s` : null].filter(Boolean).join(" and ");
 			console.log(`The kit set the scenes' lengths (${what}): ${moved || "every scene keeps the length written"}.${on ? ` Scenes begin where the track does something: ${on}.` : ""} Write the beats a scene needs and leave the sharing out to it; "music.lay": false keeps the lengths as written.`);
 		}
