@@ -790,7 +790,7 @@ const notes = (film) => {
 	const scenes = playedScenes(film.scenes);
 	const types = scenes.map((s) => s.type);
 	const out = [];
-	if (!OPENERS.has(types[0])) out.push(`Scene 1 (${types[0]}) is a weak opener: open with a hook that moves or asks in the first second: one of the scenes the guide marks as opening a film.`);
+	if (!OPENERS.has(types[0])) out.push(`scenes[0] (${types[0]}) is a weak opener: open with a hook that moves or asks in the first second: one of the scenes the guide marks as opening a film.`);
 	const edges = (type) => OWN[type]?.edges === true, end = types.length - 1;
 	if (types[end] !== "endcard" && !edges(types[end])) out.push("The film should end on an endcard.");
 	// An intro or an outro in the middle of a film is neither.
@@ -805,7 +805,7 @@ const notes = (film) => {
 	}
 	// What a scene's own definition has to say of how it was written (a ride given too few beats).
 	scenes.forEach((scene, i) => { const hint = OWN[scene.type]?.note?.(scene, scenes[i + 1]); if (hint) out.push(`scenes[${i}] (${scene.type}): ${hint}.`); });
-	for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1]) out.push(`Scenes ${i} and ${i + 1} are both "${types[i]}": never the same scene twice in a row.`);
+	for (let i = 1; i < types.length; i++) if (types[i] === types[i - 1]) out.push(`scenes[${i - 1}] and scenes[${i}] are both "${types[i]}": never the same scene twice in a row.`);
 	const used = new Map();
 	for (const type of types) used.set(type, (used.get(type) ?? 0) + 1);
 	for (const [type, n] of used) if (n > 2 && type !== "fullbleed") out.push(`"${type}" is used ${n} times: at most twice each.`);
@@ -1103,7 +1103,7 @@ const brandOf = (card, name) => {
 	const more = [...(colours.buttons ?? []).map((b) => b?.fill), ...(colours.surfaces ?? [])].map(hex).filter((c) => c && c !== hex(colours.accent) && !["#ffffff", "#000000"].includes(c));
 	const picked = [hex(colours.accent), more[0]].filter(Boolean);
 	const use = { brand: { name: String(name), url: host, ...(picked.length ? { colors: picked } : {}) }, ...(picked.length ? { palette: "brand" } : {}) };
-	return { ok: true, use, picture: card.files?.screenshot ? `../${card.files.screenshot}` : null, words: (card.headlines ?? []).filter((line) => line.length <= 80 && !/cookie|privacy|consent/i.test(line)).slice(0, 6) };
+	return { ok: true, use, picture: card.files?.screenshot ?? null, words: (card.headlines ?? []).filter((line) => line.length <= 80 && !/cookie|privacy|consent/i.test(line)).slice(0, 6) };
 };
 
 /**
@@ -1189,7 +1189,7 @@ if (require.main === module) {
 		brought("sharp")(picture).resize(96, 96, { fit: "inside" }).removeAlpha().raw().toBuffer().then((pixels) => {
 			const found = paletteOf(pixels);
 			if (!found.colors.length) return console.log(JSON.stringify({ ...found, note: "The picture has no colour of its own: keep the look's colours (no \"palette\")." }));
-			console.log(JSON.stringify({ ...found, use: { style: found.looks[0], palette: "brand", "brand.colors": found.colors } }));
+			console.log(JSON.stringify({ ...found, use: { style: found.looks[0], palette: "brand", brand: { colors: found.colors } } }));
 		}).catch((err) => {
 			console.error(`could not read the picture: ${err.message}`);
 			process.exit(1);

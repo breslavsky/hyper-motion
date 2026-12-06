@@ -57,7 +57,7 @@ ENTRY = {
          "линза", "кнопка"],
     ],
     "command": "scene.cjs",
-    "guide": "USAGE.md",
+    "guide": "SCENES.md",
     "note": (
         "A kit, not one composition: run the returned command with --list to see the scenes, then with a recipe "
         "to write a scene's composition; it prints the host element, two style sheets for <head> and the scene's "

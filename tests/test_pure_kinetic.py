@@ -618,7 +618,7 @@ def test_a_brand_named_without_an_address_gets_its_own_site_only():
         str(SOURCE / "lib" / "film.cjs"), json.dumps(cards),
     ))
     assert out["own"]["ok"] and out["own"]["use"] == {"brand": {"name": "Adidas", "url": "adidas.com", "colors": ["#000000", "#0a66c2"]}, "palette": "brand"}
-    assert out["own"]["picture"] == "../derived/generated/screenshots/adidas.png" and out["own"]["words"] == ["New arrivals"]
+    assert out["own"]["picture"] == "derived/generated/screenshots/adidas.png" and out["own"]["words"] == ["New arrivals"]
     assert not out["other"]["ok"] and "amazon.de is not Adidas" in out["other"]["why"]
     assert not out["silent"]["ok"] and "does not say" in out["silent"]["why"]
     assert not out["wall"]["ok"] and "bot check" in out["wall"]["why"]

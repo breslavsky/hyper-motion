@@ -39,10 +39,10 @@ function buildScene(recipe, out = process.cwd()) {
   if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(id)) errors.push('"id" must be lowercase letters, digits and hyphens, starting with a letter');
   // For a page that is only looked at: a Glass scene drawn at a part of its size. A film that is rendered has none.
   if (previewScale !== undefined && !(previewScale >= .25 && previewScale <= 1)) errors.push('"previewScale" must be from 0.25 to 1');
-  if (!scene || typeof scene !== 'object' || Array.isArray(scene)) errors.push('"scene" must be one scene, as in film.json "scenes"');
+  if (!scene || typeof scene !== 'object' || Array.isArray(scene)) errors.push('"scene" must be one scene: an object with its "type" and fields');
   if (!(Number.isFinite(start) && start >= 0)) errors.push('"start" must be a time in seconds, 0 or later');
   if (!(Number.isInteger(track) && track >= 0)) errors.push('"track" must be a whole number, 0 or more');
-  if ('scenes' in film) errors.push('give one "scene"; a film of several scenes is Pure Kinetic\'s own film.json');
+  if ('scenes' in film) errors.push('give one "scene": a recipe builds one scene');
   if (errors.length) return {errors};
   // Its neighbours in the film, for scenes that are played as one with the scene beside them.
   const [, joined] = before ? playedScenes([before, scene]) : [null, scene];

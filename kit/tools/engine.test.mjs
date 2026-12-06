@@ -39,6 +39,13 @@ test('a finding is told by the scene it was seen in', () => {
 	assert.match(told[0].hint, /fg and bg/);
 });
 
+test('a film changed since its build names no scene of it', () => {
+	const changed = {scenes: [{type: 'marquee'}, {type: 'title'}, {type: 'title'}]};
+	const told = findings([{severity: 'warning', code: 'contrast_aa_failure', message: 'contrast: low', selector: '#s2 > span'}], changed, manifest);
+	assert.equal(told[0].scene, undefined);
+	assert.equal(told[0].message, 'the film as last made: contrast: low');
+});
+
 test('a finding of the whole picture is told by the scene on screen then', () => {
 	const told = findings([{severity: 'warning', code: 'empty-frame', message: 'the picture is empty from 1.7 to 1.9 s', at: 1.7, until: 1.9, hint: 'look with `harness frames 1.2 2.4`'}], film, manifest);
 	assert.equal(told[0].scene, 1);

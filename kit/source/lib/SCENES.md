@@ -1,0 +1,107 @@
+# One scene of the kit in a film of your own
+
+This folder is Pure Kinetic's kit: its scenes (liquid glass panels, kinetic
+type, charts, a 3D phone and the rest) and their compiler.
+
+The film keeps its own page, scenes and soundtrack. A scene of the kit is
+one more clip on it, a native sub-composition.
+
+## Build a scene
+
+Run in the project's `source/` folder, where `index.html` is. `<kit>` is this
+folder's path from there.
+
+```sh
+node <kit>/scene.cjs --list            # every scene, by family
+node <kit>/scene.cjs --list search     # one scene: its fields and a recipe that works
+node <kit>/scene.cjs recipe.json       # build it ("-" reads the recipe from stdin)
+```
+
+A recipe is a film of one scene:
+
+```json
+{"id": "glass-search", "aspect": "9:16", "style": "editorial", "material": "glass",
+ "brand": {"name": "Nook"}, "start": 4.5, "track": 3,
+ "scene": {"type": "glass-search", "beats": 6, "query": "Tuesday classes"}}
+```
+
+- `id`: the composition's name, lowercase letters, digits and hyphens. Two
+  scenes of one film have different ids.
+- `scene`: the scene, with the fields `--list <type>` shows. Its length is
+  `beats`; a beat is `60 / bpm` seconds.
+- `aspect`: the film's own, `9:16`, `1:1` or `16:9`.
+- `start`, `track`: where the clip begins in the film, in seconds, and its
+  HyperFrames track.
+- `style`: the look (a recipe with another names every look in its
+  refusal), `material` (`glass`, `dark-glass`, `metal`), `brand` (`name`,
+  `tokens` with the film's background, foreground and accent, `font`),
+  `bpm` (the film's tempo), `pace` (`chill`, `normal`, `hyper`). Give the
+  film's own colours in `brand.tokens` so the scene belongs to it.
+
+`before` and `after`, when they are scenes of the kit too, are the scenes
+beside it as their own recipes have them in `scene`. Two scenes that are
+played as one need them: a tablet or a laptop with `exit: "into"` and the
+`dock-launch` after it. Give `after` to the first and `before` to the second,
+and the dock on the screen is the dock that is launched.
+
+A recipe the kit cannot draw is refused with the reason, and nothing is
+written.
+
+### A glass scene over the film's own footage
+
+A film that already has footage on a track (a talking head, b-roll) lays a
+glass scene over it as it lays any graphic: give the scene `"over": true`,
+where its panel stands, and as its `background` the clip it lies over, by the
+id of that footage's `<video>` on the page.
+
+```json
+{"id": "like", "aspect": "9:16", "style": "editorial", "material": "dark-glass",
+ "brand": {"name": "Nook"}, "start": 12.5, "track": 3,
+ "scene": {"type": "glass-like", "beats": 6, "over": true, "background": {"clip": "footage"},
+           "place": "bottom-right", "size": "small", "text": "Like"}}
+```
+
+The scene then draws only its glass on a clear frame: the footage plays on
+under it, with its own sound. Put the scene on a track above the footage.
+`dark-glass` reads best over a busy picture.
+
+The glass bends the footage as real glass would. It takes the clip's frame
+of this moment and the clip's own place on the page (its box, `object-fit`,
+`object-position`, and any move or zoom the film gives it), so what is seen
+in the pane lies exactly over what is under it. The clip must be on the
+film's own page, with that id, before the scene.
+
+Leave `background` out and the pane only frosts the footage: a blur of what
+lies under it, with no bending at the edge. Use that over anything that is
+not one `<video>`: a still, several clips, a page.
+
+## Put it on the page
+
+The command writes `compositions/pk-<id>.html` and the scene's emoji into
+`assets/emoji.json`, and prints:
+
+- `head`: two style sheets. Add them to the page's `<head>` once.
+- `mount`: the host element. Put it among the film's clips as printed; the
+  scene's settings travel in its attributes.
+- `duration`: how long the clip is, with the half beat it rings out for.
+- `sounds`: the scene's own cues (`click`, `type`, `whoosh`, `chime`...) with
+  their times in the film. The kit plays nothing: give them to the film's
+  soundtrack, or leave the scene silent.
+- `handoff`, for a scene that ends with a picture standing in a part of the
+  frame (`kinetic-swap-words` with `to`): `at`, the film's second it stands
+  there from; `to`, that part of the frame in shares of it, `{x, y, w, h}`;
+  and `video` or `image`, what it shows, a video with `played`. Start the next clip at `at`, in
+  that place and with that file, and there is no cut: the same video as a
+  clip of the film (`data-media-start` `played`, how much of it was seen, `object-fit:
+  cover`), a screen, a card.
+
+The page must have GSAP as `window.gsap`, as HyperFrames films do. Build the
+scene again after changing its recipe; do not edit the written file.
+
+## What it does not do
+
+- It does not check the film around it: text of the film's own scenes that
+  the clip covers, or a clip that runs past the film's end, are the film's.
+- A scene's sound is not mixed in.
+- `background` pictures and videos of the glass scenes are paths from the
+  page, so they must be files of this project.

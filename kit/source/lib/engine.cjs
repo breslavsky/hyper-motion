@@ -72,6 +72,9 @@ function sceneOf(finding, clips) {
 function findings(diagnostics, film, manifest) {
 	const scenes = film?.scenes ?? [];
 	const clips = manifest?.clips ?? [];
+	// A film changed since its last build is not the film the findings were seen in: no scene of it is
+	// named then, the finding is the film's as last made.
+	const built = clips.length === scenes.length && clips.every((clip, i) => clip.type === scenes[i]?.type);
 	const out = [];
 	let drawn = 0;
 	for (const d of diagnostics) {
@@ -79,13 +82,13 @@ function findings(diagnostics, film, manifest) {
 			drawn++;
 			continue;
 		}
-		const scene = sceneOf(d, clips);
-		const type = scene === null ? null : (scenes[scene]?.type ?? clips[scene]?.type);
+		const scene = built ? sceneOf(d, clips) : null;
+		const type = scene === null ? null : scenes[scene].type;
 		const told = {
 			severity: d.severity,
 			code: d.code,
 			file: 'film.json',
-			message: `${scene === null ? 'the film' : `scenes[${scene}] (${type})`}: ${(d.data && SAID[d.code]?.(d.data)) || d.message}`,
+			message: `${scene !== null ? `scenes[${scene}] (${type})` : built ? 'the film' : 'the film as last made'}: ${(d.data && SAID[d.code]?.(d.data)) || d.message}`,
 		};
 		if (scene !== null) told.scene = scene;
 		const hint = HINTS[d.code];
