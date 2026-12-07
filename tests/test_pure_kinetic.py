@@ -313,6 +313,41 @@ print(json.dumps({"shape": list(first.shape), "cue": first.cue, "kept": len(kept
     assert "not the catalogue's file" in out["refused"]
 
 
+def test_an_aac_mix_is_held_to_its_true_peak_as_the_file_decodes(tmp_path):
+    # The limiter held a mix to -1.3 dBTP and ffmpeg's AAC encoder wrote it at +3.4 (its noise
+    # substitution); a dense bus still rings a little over. The file is measured as it decodes and
+    # limited again until it keeps the true peak asked for.
+    pytest.importorskip("soundfile")
+    pytest.importorskip("pyloudnorm")
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg writes the AAC file")
+    code = """
+import json, subprocess, sys
+import numpy as np
+import soundtrack
+n = 6 * soundtrack.SR
+tt = np.arange(2400) / soundtrack.SR
+r = np.random.default_rng(3)  # a mix the encoder took to -0.6 dBTP
+x = 0.25 * r.standard_normal((2, n))
+for _ in range(24):  # sharp clicks over noise, the shape of a dense effects bus
+    i = int(r.uniform(0, n - 4000))
+    x[:, i:i + 2400] += np.sin(2 * np.pi * 3000 * tt) * np.exp(-tt * 300) * 3
+t = soundtrack.Track(6.0)
+t.add(x.astype(np.float32), at=0, bus="music")
+t.mix(sys.argv[1], lufs=-10, true_peak=-1)
+said = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", sys.argv[1], "-af", "ebur128=peak=true", "-f", "null", "-"],
+                      capture_output=True, text=True).stderr
+peak = float(said.rsplit("Peak:", 1)[1].split()[0])
+print(json.dumps({"peak": peak}))
+"""
+    env = {**os.environ, "PYTHONPATH": str(SOURCE / "lib")}
+    run = subprocess.run([sys.executable, "-c", code, str(tmp_path / "mix.m4a")], capture_output=True, text=True, env=env, timeout=120)
+    assert run.returncode == 0, run.stderr[-1200:]
+    assert json.loads(run.stdout.strip().splitlines()[-1])["peak"] <= -1.0
+    said = re.search(r"true peak (-?[\d.]+) dBTP", run.stderr)
+    assert said and float(said[1]) <= -1.0
+
+
 def test_a_film_gets_its_soundtrack_in_a_folder_with_the_kit_alone(tmp_path):
     # What USAGE.md tells an agent outside Motion Fab: `python3 lib/music.py` beside film.json, with
     # no sound library but the kit's open one. Needs the mixer's packages, ffmpeg and the CDN.

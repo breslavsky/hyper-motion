@@ -564,16 +564,32 @@ class Track:
                 if np.isfinite(current) and abs(lufs - current) > 0.3 and not (self._effects_only and lufs > current):
                     raw = raw * np.float32(_db(lufs - current))
             out = _limit(raw, _db(true_peak - 0.3))
-        if fade_in:
-            k = int(fade_in * SR)
-            out[:, :k] *= np.linspace(0, 1, k, dtype=np.float32)
-        if fade_out:
-            k = int(fade_out * SR)
-            out[:, -k:] *= np.linspace(1, 0, k, dtype=np.float32) ** 2
+
+        def faded(x: np.ndarray) -> np.ndarray:
+            if fade_in:
+                k = int(fade_in * SR)
+                x[:, :k] *= np.linspace(0, 1, k, dtype=np.float32)
+            if fade_out:
+                k = int(fade_out * SR)
+                x[:, -k:] *= np.linspace(1, 0, k, dtype=np.float32) ** 2
+            return x
+
+        out = faded(out)
+        heard = out
         if path:
-            _write(Path(path), out)
+            # A lossy file is heard as it decodes: AAC rings over the limiter's ceiling (a mix limited to
+            # -1.3 dBTP came out of the encoder at +3.4). What the file holds is measured, and a file over
+            # `true_peak` is limited again under a ceiling lowered by what it went over.
+            ceiling = true_peak - 0.3
+            for _ in range(ENCODE_TRIES):
+                heard = _write(Path(path), out)
+                over = _true_peak_db(heard) - true_peak
+                if over <= 0:
+                    break
+                ceiling -= over + 0.2
+                out = faded(_limit(raw, _db(ceiling)))
         if not quiet:
-            info = measure(out)
+            info = measure(heard)
             print(f"soundtrack: {info['seconds']}s, {info['lufs']} LUFS, true peak {info['truePeakDb']} dBTP"
                   + (f" -> {path}" if path else "")
                   + (" (effects alone: kept at the levels they were placed at)" if self._effects_only and lufs is not None else ""),
@@ -666,16 +682,35 @@ def _limit(x: np.ndarray, ceiling: float, lookahead: float = 0.004, release: flo
     return y
 
 
-def _write(path: Path, x: np.ndarray) -> None:
+# How often a mix is written again when its encoded file went over the true peak asked for.
+ENCODE_TRIES = 4
+# ffmpeg's own AAC encoder at 192k: its noise substitution (PNS) put bursts up to 4.7 dB over the
+# limited mix, so it is off; what the encoder still adds is measured after (`mix`).
+AAC = ["-c:a", "aac", "-b:a", "192k", "-aac_pns", "0"]
+
+
+def _true_peak_db(x: np.ndarray) -> float:
+    tp = np.max(np.abs(signal.resample_poly(x, 4, 1, axis=-1))) if x.size else 0
+    return float(20 * np.log10(max(tp, 1e-9)))
+
+
+def _write(path: Path, x: np.ndarray) -> np.ndarray:
+    """Write `x` to `path` and return what the file holds: `x` for a WAV, the decoded audio for a
+    lossy file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.suffix.lower() == ".wav":
         sf.write(str(path), x.T, SR, subtype="PCM_24")
-        return
+        return x
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "mix.wav"
         sf.write(str(wav), x.T, SR, subtype="PCM_24")
-        codec = ["-c:a", "aac", "-b:a", "192k"] if path.suffix.lower() in (".m4a", ".aac", ".mp4") else []
+        codec = AAC if path.suffix.lower() in (".m4a", ".aac", ".mp4") else []
         subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(wav), *codec, str(path)], check=True)
+        back = Path(tmp) / "back.wav"
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-ac", "2", "-ar", str(SR),
+                        "-c:a", "pcm_f32le", str(back)], check=True)
+        heard, _ = sf.read(str(back), dtype="float32", always_2d=True)
+    return np.ascontiguousarray(heard.T[:, :x.shape[-1]])  # the decoder's padding is no part of the mix
 
 
 # --- synthesized sounds -----------------------------------------------------
