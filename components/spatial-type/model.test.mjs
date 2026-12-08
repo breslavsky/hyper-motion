@@ -143,6 +143,26 @@ test('font derivations retain exact input/output hashes and pinned library notic
   assert.match(fs.readFileSync(path.join(dir, 'OFL.txt'), 'utf8'), /SIL OPEN FONT LICENSE/);
 });
 
+test('the guide lists every module of the pinned Three.js, and each of them loads', async () => {
+  const root = path.join(HERE, 'vendor/three'), found = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file); else if (entry.name.endsWith('.js')) found.push(path.relative(root, file).split(path.sep).join('/'));
+    }
+  })(root);
+  const guide = fs.readFileSync(path.join(HERE, 'USAGE.md'), 'utf8');
+  const section = guide.slice(guide.indexOf('## Three.js for a 3D scene of your own'), guide.indexOf('## Build and check a small proof'));
+  const listed = [...section.matchAll(/^\| `((?:build|examples)\/[^`]+\.js)` \|/gm)].map(m => m[1]);
+  assert.deepEqual([...listed].sort(), found.sort());
+  assert.match(section, /Three\.js 0\.170\.0 \(r170\)/);
+  for (const file of found) await import(path.join(root, file));
+  const {RoundedBoxGeometry} = await import(path.join(root, 'examples/jsm/geometries/RoundedBoxGeometry.js'));
+  assert.ok(new RoundedBoxGeometry(2, 1, 1, 4, 0.2).attributes.position.count > 24);
+  const {GLTFLoader} = await import(path.join(root, 'examples/jsm/loaders/GLTFLoader.js'));
+  assert.equal(typeof new GLTFLoader().parse, 'function');
+});
+
 test('builder emits portable local recipe/assets and refuses to overwrite an edited project', () => {
   const dest = fs.mkdtempSync(path.join(os.tmpdir(), 'spatial-type-test-'));
   try {

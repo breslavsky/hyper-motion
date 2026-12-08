@@ -95,6 +95,48 @@ lens/roll, scene ID, word vertices/pieces/materials, glyph centers, and shard
 count. `dispose()` removes native listeners and GPU resources. This inspection
 is a technical receipt; judge the rendered motion separately.
 
+## Three.js for a 3D scene of your own
+
+The component brings Three.js 0.170.0 (r170) as local ES modules, and a 3D
+scene of your own in the same film uses this copy: one version in a film, no
+CDN and no second copy. A scene resolves a module from its own definition,
+as `spatial-type.html` does:
+
+```js
+const host = mount.closest('[data-composition-src],[data-composition-file]');
+const base = new URL(host.dataset.compositionSrc || host.dataset.compositionFile, document.baseURI);
+const three = new URL('./components/spatial-type/vendor/three/', base);  // a scene file beside the components folder
+const THREE = await import(new URL('build/three.module.min.js', three).href);
+const {RoundedBoxGeometry} = await import(new URL('examples/jsm/geometries/RoundedBoxGeometry.js', three).href);
+```
+
+Every module there is, by its path under `vendor/three/`. There are no
+others: what is not in this list is written in the scene itself.
+
+| Module | What it gives |
+|---|---|
+| `build/three.module.min.js` | The core: scenes, cameras, lights, shadow maps, meshes, the standard and physical materials, the built-in geometries (box, sphere, capsule, cylinder, cone, torus, lathe, extrude, shape, tube), `PMREMGenerator`. |
+| `examples/jsm/geometries/RoundedBoxGeometry.js` | `new RoundedBoxGeometry(width, height, depth, segments, radius)`: a box with rounded edges. |
+| `examples/jsm/geometries/TextGeometry.js` | `TextGeometry`: extruded text from a `Font`. |
+| `examples/jsm/loaders/FontLoader.js` | `Font`, `FontLoader`: typeface data for `TextGeometry`. |
+| `examples/jsm/loaders/GLTFLoader.js` | `GLTFLoader`: a `.glb` or `.gltf` model. No Draco, KTX2 or Meshopt decoder is here, so a model comes without them. |
+| `examples/jsm/environments/RoomEnvironment.js` | `RoomEnvironment`: a studio room to light reflections from, through `PMREMGenerator.fromScene`. |
+| `examples/jsm/utils/BufferGeometryUtils.js` | `mergeGeometries`, `mergeVertices`, `toTrianglesDrawMode` and the other geometry helpers. |
+| `examples/jsm/postprocessing/EffectComposer.js` | `EffectComposer`: a chain of passes over the render. |
+| `examples/jsm/postprocessing/RenderPass.js` | `RenderPass`: the scene itself as the chain's first pass. |
+| `examples/jsm/postprocessing/ShaderPass.js` | `ShaderPass`: a pass of your own from a shader (depth of field, a grade). |
+| `examples/jsm/postprocessing/UnrealBloomPass.js` | `UnrealBloomPass`: bloom. |
+| `examples/jsm/postprocessing/OutputPass.js` | `OutputPass`: tone mapping and the output colour space, the chain's last pass. |
+| `examples/jsm/postprocessing/MaskPass.js` | `MaskPass`, `ClearMaskPass`: a pass through a stencil mask. |
+| `examples/jsm/postprocessing/Pass.js` | `Pass`, `FullScreenQuad`: the base of a pass of your own. |
+| `examples/jsm/shaders/CopyShader.js` | `CopyShader`, which the composer uses. |
+| `examples/jsm/shaders/LuminosityHighPassShader.js` | `LuminosityHighPassShader`, which bloom uses. |
+| `examples/jsm/shaders/OutputShader.js` | `OutputShader`, which the output pass uses. |
+
+Such a scene keeps the contract this component keeps (below): its setup is a
+promise in `window.__hf.buildReady`, every frame is drawn from `hf-seek`
+time, and nothing runs on an animation loop or a wall clock.
+
 ## Build and check a small proof
 
 ```sh

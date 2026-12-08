@@ -184,9 +184,9 @@
         ]
       ],
       "files": {
-        "README.md": "de60e78df92d0289356b4aff389fafba88461aa4ab964980a09603753eec43ec",
+        "README.md": "2b80a0b73dee857be0994d0968a904f5551e54592d79db7167d9538117a36e18",
         "SOURCE.json": "c6fd9a5c560161b22ad1c6f1ec379b6029c447c259c02e601ab1a914378a8812",
-        "USAGE.md": "9126b00daee85f23feeece881dc92699a89fe9ae65423d76aab1c7f267fd857e",
+        "USAGE.md": "f9fa01b1a19cb4a8763a911e70232d857ac33e4779ec0f9c97acf0c5fc85a17b",
         "assets/type/OFL.txt": "7f0313b042b462fcae1934436cc747f9fd4433e3b08fd6459a4a5104b0bbd5db",
         "assets/type/SOURCE.json": "923061cd57748037c974f2d208234c2b4338ead7a634a083f7a1de8db43d5c6d",
         "assets/type/anybody-latin-ext-normal.woff2": "b7866f20a9eabbe705406af07585d04b21a5e4d71ff685b897f2389e13f7d9eb",
@@ -209,8 +209,10 @@
         "vendor/three/SOURCE.json": "dc624169f383602d672062ef602aefcc16b86d80577897b072f870cb7d438ea0",
         "vendor/three/build/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
         "vendor/three/examples/jsm/environments/RoomEnvironment.js": "6d4ca89ac144d379c7e24db52515f074d04f62f6d6e4382a2fd0c16b28134160",
+        "vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js": "7e39ae5fea09654769f07e4cf82f6f570a30ec9e7aa13cd2bc907d09b9f07b15",
         "vendor/three/examples/jsm/geometries/TextGeometry.js": "8f47d31dffc4c5ea949b9a488dc700328b25d700cabf51a253ee06008da315a8",
         "vendor/three/examples/jsm/loaders/FontLoader.js": "03dad89adc2357b2b42421cc0d0d65d9a3144f8eeadb6fa477603dda08a558bc",
+        "vendor/three/examples/jsm/loaders/GLTFLoader.js": "5d1696e320580d02d672a818266f185e9115caa396579e24a562ca01f65f889d",
         "vendor/three/examples/jsm/postprocessing/EffectComposer.js": "fa91986d75cf418cfcfa1760a863f3174ec2711d6a0a8daa4e9e32f4f62a7454",
         "vendor/three/examples/jsm/postprocessing/MaskPass.js": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f",
         "vendor/three/examples/jsm/postprocessing/OutputPass.js": "12845f7d367bef93ba864bef860bfd4a10ea5af9166b9b714d358307b05d88fb",

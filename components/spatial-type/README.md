@@ -26,6 +26,8 @@ source timestamps, HUD or complete nine-second preset.
   source and generation hashes. `tools/font_geometry.py` reproduces it.
 - `vendor`: pinned Three.js 0.170.0 with MIT license, GSAP 3.14.2 with retained
   upstream notice; nested SOURCE.json files identify borrowed code/assets.
+  A 3D scene of the film's own uses the same Three.js: USAGE.md lists its
+  modules, and a test holds that list to the files.
 
 One world persists across continuous phases. The engine derives every pose
 and shader value from explicit scene time; no autonomous clock or previous
