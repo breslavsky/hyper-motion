@@ -1,6 +1,6 @@
-import * as THREE from '../vendor/three/build/three.module.min.js';
-import {Font} from '../vendor/three/examples/jsm/loaders/FontLoader.js';
-import {UnrealBloomPass} from '../vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import * as THREE from 'three';
+import {Font} from 'three/addons/loaders/FontLoader.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import wide from '../assets/type/anybody-w150-800.mjs';
 import compact from '../assets/type/anybody-w130-800.mjs';
 import {normalize, clamp, sample, cameraAt, wordAt, makeField, shardAt, transitionAt} from './model.mjs';

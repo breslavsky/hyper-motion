@@ -1,5 +1,5 @@
 {
-  "note": "Pinned local modules from verified r8; example bare three imports resolve to local build.",
+  "note": "The library's one Three.js, pinned: the core and the modules of its examples that scenes and components use (library.json lists them). The modules import the core by its path beside them; a page names the library by an import map (three, three/addons/).",
   "sources": [
     {
       "name": "Three.js",

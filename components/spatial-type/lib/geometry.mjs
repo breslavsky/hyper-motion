@@ -1,5 +1,5 @@
-import * as THREE from '../vendor/three/build/three.module.min.js';
-import {TextGeometry} from '../vendor/three/examples/jsm/geometries/TextGeometry.js';
+import * as THREE from 'three';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
 import {chrome} from './materials.mjs';
 import {seeded, lerp} from './model.mjs';
 

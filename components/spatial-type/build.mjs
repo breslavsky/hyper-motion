@@ -5,6 +5,8 @@ import {normalize} from './lib/model.mjs';
 import recipe from './recipe.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+// The library's one Three.js, which a page names by an import map: the builder puts it beside the component.
+const LIBRARY = path.resolve(HERE, '../../libraries/three'), LIBRARY_AT = 'lib/vendor/three';
 export function buildProject(destination, input = recipe) {
   const config = normalize(input), dest = path.resolve(destination);
   if (dest === HERE || dest.startsWith(HERE + path.sep)) throw new Error('Build outside the component source directory');
@@ -12,12 +14,16 @@ export function buildProject(destination, input = recipe) {
   const kit = path.join(dest, 'compositions/components/spatial-type');
   fs.mkdirSync(kit, {recursive: true});
   fs.cpSync(HERE, kit, {recursive: true, filter: source => !source.endsWith('.test.mjs') && !source.endsWith(`${path.sep}probe.mjs`) && !source.includes(`${path.sep}__pycache__`)});
+  if (!fs.existsSync(path.join(LIBRARY, 'library.json'))) throw new Error('The builder runs from the library checkout: it copies libraries/three into the project');
+  fs.cpSync(LIBRARY, path.join(dest, LIBRARY_AT), {recursive: true});
+  const {imports} = JSON.parse(fs.readFileSync(path.join(LIBRARY, 'library.json'), 'utf8'));
+  const importMap = JSON.stringify({imports: Object.fromEntries(Object.entries(imports).map(([name, target]) => [name, `./${LIBRARY_AT}/${target}`]))});
   fs.writeFileSync(path.join(kit, 'recipe.mjs'), '// Editable project recipe. Engine modules are shared by this scene only.\nexport default ' + JSON.stringify(config, null, 2) + ';\n');
   const definition = path.join(kit, 'spatial-type.html');
   fs.writeFileSync(definition, fs.readFileSync(definition, 'utf8').replace('data-composition-duration="6"', `data-composition-duration="${config.duration}"`));
   fs.writeFileSync(path.join(dest, 'index.html'), `<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:${config.width}px;height:${config.height}px;overflow:hidden;background:${config.look.background}}#main{position:relative;width:${config.width}px;height:${config.height}px}
-</style></head><body><script src="compositions/components/spatial-type/vendor/gsap-3.14.2.min.js"></script>
+</style><script type="importmap">${importMap}</script></head><body><script src="compositions/components/spatial-type/vendor/gsap-3.14.2.min.js"></script>
 <div id="main" data-composition-id="main" data-width="${config.width}" data-height="${config.height}" data-duration="${config.duration}">
 <div id="spatial-scene" class="clip" data-composition-id="spatial-scene" data-composition-src="compositions/components/spatial-type/spatial-type.html" data-start="0" data-duration="${config.duration}" data-track-index="1" data-track-kind="graphics" data-width="${config.width}" data-height="${config.height}" style="position:absolute;inset:0"></div></div>
 <script>window.__timelines=window.__timelines||{};window.__timelines.main=gsap.timeline({paused:true}).to({},{duration:${config.duration}});</script></body></html>`);

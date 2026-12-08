@@ -29,6 +29,8 @@ function fingerprint(directory, prefix = '') {
   }).sort((a, b) => a.path.localeCompare(b.path));
 }
 const sourceFiles = fingerprint(KIT);
+const {imports: LIBRARY_IMPORTS} = JSON.parse(fs.readFileSync(path.join(REPO, 'libraries/three/library.json'), 'utf8'));
+const IMPORT_MAP = `<script type="importmap">${JSON.stringify({imports: Object.fromEntries(Object.entries(LIBRARY_IMPORTS).map(([name, target]) => [name, './lib/vendor/three/' + target]))})}</script>`;
 const escape = s => String(s).replaceAll('&', '&amp;').replaceAll("'", '&#39;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 
 const alternate = {
@@ -73,6 +75,7 @@ function build(job) {
   fs.cpSync(KIT, path.join(project, prefix), {recursive: true,
     filter: source => !source.includes(`${path.sep}tools${path.sep}`) && !source.endsWith('.test.mjs')});
   fs.mkdirSync(path.join(project, 'assets'), {recursive: true});
+  fs.cpSync(path.join(REPO, 'libraries/three'), path.join(project, 'lib/vendor/three'), {recursive: true});
   fs.copyFileSync(path.join(REPO, 'kit/source/lib/vendor/gsap/gsap.min.js'), path.join(project, 'assets/gsap.min.js'));
   const duration = Math.max(...job.instances.map(i => i.start + i.config.duration));
   const hosts = job.instances.map((i, index) => {
@@ -80,7 +83,7 @@ function build(job) {
       `position:absolute;left:${index * 960}px;top:270px;width:1920px;height:1080px;transform:scale(.5);transform-origin:0 0`;
     return `<div id="${i.id}" class="clip" data-composition-id="${i.id}" data-composition-src="${prefix}/spatial-type.html" data-start="${i.start}" data-duration="${i.config.duration}" data-track-index="${index + 1}" data-track-kind="graphics" data-width="1920" data-height="1080" data-variable-values='${escape(JSON.stringify({config: i.config}))}' style="${style}"></div>`;
   }).join('\n');
-  fs.writeFileSync(path.join(project, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="UTF-8"><style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#090a0b}#main{position:relative;width:1920px;height:1080px}</style><script src="assets/gsap.min.js"></script></head><body><div id="main" data-composition-id="main" data-duration="${duration}" data-width="1920" data-height="1080">${hosts}</div><script>window.__timelines=window.__timelines||{};window.__timelines.main=gsap.timeline({paused:true}).to({},{duration:${duration}});</script></body></html>`);
+  fs.writeFileSync(path.join(project, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="UTF-8">${IMPORT_MAP}<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#090a0b}#main{position:relative;width:1920px;height:1080px}</style><script src="assets/gsap.min.js"></script></head><body><div id="main" data-composition-id="main" data-duration="${duration}" data-width="1920" data-height="1080">${hosts}</div><script>window.__timelines=window.__timelines||{};window.__timelines.main=gsap.timeline({paused:true}).to({},{duration:${duration}});</script></body></html>`);
   fs.writeFileSync(path.join(project, 'hyperframes.json'), JSON.stringify({registry: 'https://example.invalid/custom', paths: {components: path.dirname(prefix)}}));
   return {project, duration};
 }

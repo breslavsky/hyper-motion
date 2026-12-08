@@ -2,10 +2,10 @@
   "name": "hyper-motion",
   "private": true,
   "description": "Motion-design scenes and components for HyperFrames.",
-  "engines": {"node": ">=22.12"},
+  "engines": {"node": ">=22.15"},
   "scripts": {
     "storybook": "cd storybook && npm ci && npm run dev",
     "build:storybook": "cd storybook && npm ci && npm run build",
-    "test": "cd kit && node --test tools/*.test.mjs"
+    "test": "cd kit && node --test tools/*.test.mjs && cd ../libraries/three && node --import ./node.mjs --test library.test.mjs && cd ../../components/spatial-type && node --import ../../libraries/three/node.mjs --test model.test.mjs"
   }
 }

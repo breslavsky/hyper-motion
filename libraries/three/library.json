@@ -1,0 +1,29 @@
+{
+  "name": "Three.js",
+  "package": "three",
+  "version": "0.170.0",
+  "about": "3D for a page: WebGL scenes, cameras, lights and materials. One copy for a film, whatever scenes and components draw with it.",
+  "imports": {
+    "three": "build/three.module.min.js",
+    "three/addons/": "examples/jsm/"
+  },
+  "modules": {
+    "build/three.module.min.js": "the core, `three`: scenes, cameras, lights, shadow maps, meshes, the standard and physical materials, the built-in geometries (box, sphere, capsule, cylinder, cone, torus, lathe, extrude, shape, tube), `PMREMGenerator`",
+    "examples/jsm/geometries/RoundedBoxGeometry.js": "`new RoundedBoxGeometry(width, height, depth, segments, radius)`: a box with rounded edges",
+    "examples/jsm/geometries/TextGeometry.js": "`TextGeometry`: extruded text from a `Font`",
+    "examples/jsm/loaders/FontLoader.js": "`Font`, `FontLoader`: typeface data for `TextGeometry`",
+    "examples/jsm/loaders/GLTFLoader.js": "`GLTFLoader`: a `.glb` or `.gltf` model; no Draco, KTX2 or Meshopt decoder is here, so a model comes without them",
+    "examples/jsm/environments/RoomEnvironment.js": "`RoomEnvironment`: a studio room to light reflections from, through `PMREMGenerator.fromScene`",
+    "examples/jsm/utils/BufferGeometryUtils.js": "`mergeGeometries`, `mergeVertices`, `toTrianglesDrawMode` and the other geometry helpers",
+    "examples/jsm/postprocessing/EffectComposer.js": "`EffectComposer`: a chain of passes over the render",
+    "examples/jsm/postprocessing/RenderPass.js": "`RenderPass`: the scene itself as the chain's first pass",
+    "examples/jsm/postprocessing/ShaderPass.js": "`ShaderPass`: a pass of your own from a shader (depth of field, a grade)",
+    "examples/jsm/postprocessing/UnrealBloomPass.js": "`UnrealBloomPass`: bloom",
+    "examples/jsm/postprocessing/OutputPass.js": "`OutputPass`: tone mapping and the output colour space, the chain's last pass",
+    "examples/jsm/postprocessing/MaskPass.js": "`MaskPass`, `ClearMaskPass`: a pass through a stencil mask",
+    "examples/jsm/postprocessing/Pass.js": "`Pass`, `FullScreenQuad`: the base of a pass of your own",
+    "examples/jsm/shaders/CopyShader.js": "`CopyShader`, which the composer uses",
+    "examples/jsm/shaders/LuminosityHighPassShader.js": "`LuminosityHighPassShader`, which bloom uses",
+    "examples/jsm/shaders/OutputShader.js": "`OutputShader`, which the output pass uses"
+  }
+}

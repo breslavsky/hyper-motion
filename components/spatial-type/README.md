@@ -24,10 +24,10 @@ source timestamps, HUD or complete nine-second preset.
   recorded by the repository's probe/acceptance workflow.
 - `assets/type`: full bundled subset geometry, original WOFF2, OFL notice,
   source and generation hashes. `tools/font_geometry.py` reproduces it.
-- `vendor`: pinned Three.js 0.170.0 with MIT license, GSAP 3.14.2 with retained
-  upstream notice; nested SOURCE.json files identify borrowed code/assets.
-  A 3D scene of the film's own uses the same Three.js: USAGE.md lists its
-  modules, and a test holds that list to the files.
+- `vendor`: GSAP 3.14.2 with retained upstream notice; nested SOURCE.json
+  files identify borrowed code/assets. Three.js is not here: the component
+  draws with the library's one copy (`../../libraries/three`, 0.170.0), which
+  the page names by an import map (USAGE.md).
 
 One world persists across continuous phases. The engine derives every pose
 and shader value from explicit scene time; no autonomous clock or previous

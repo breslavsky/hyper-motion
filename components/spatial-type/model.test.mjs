@@ -1,3 +1,5 @@
+// Run with the library's names resolved as a page's import map does:
+//     node --import ../../libraries/three/node.mjs --test model.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,7 +11,7 @@ import {normalize, cameraAt, wordAt, makeField, shardAt, sample, transitionAt} f
 import {buildWord, updateClipping} from './lib/geometry.mjs';
 import {createSpatialType} from './lib/world.mjs';
 import {mergeConfig} from './native.mjs';
-import {Font} from './vendor/three/examples/jsm/loaders/FontLoader.js';
+import {Font} from 'three/addons/loaders/FontLoader.js';
 import wide from './assets/type/anybody-w150-800.mjs';
 import compact from './assets/type/anybody-w130-800.mjs';
 import recipe from './recipe.mjs';
@@ -139,28 +141,8 @@ test('unsupported font/glyph is rejected before requesting a WebGL context', asy
 test('font derivations retain exact input/output hashes and pinned library notice', () => {
   const dir = path.join(HERE, 'assets/type'), provenance = JSON.parse(fs.readFileSync(path.join(dir, 'provenance.json')));
   for (const entry of [...provenance.inputs, ...provenance.outputs]) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, entry.file))).digest('hex'), entry.sha256);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(HERE, 'vendor/three/package.json'))).version, '0.170.0');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(HERE, '../../libraries/three/package.json'))).version, '0.170.0');
   assert.match(fs.readFileSync(path.join(dir, 'OFL.txt'), 'utf8'), /SIL OPEN FONT LICENSE/);
-});
-
-test('the guide lists every module of the pinned Three.js, and each of them loads', async () => {
-  const root = path.join(HERE, 'vendor/three'), found = [];
-  (function walk(dir) {
-    for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
-      const file = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(file); else if (entry.name.endsWith('.js')) found.push(path.relative(root, file).split(path.sep).join('/'));
-    }
-  })(root);
-  const guide = fs.readFileSync(path.join(HERE, 'USAGE.md'), 'utf8');
-  const section = guide.slice(guide.indexOf('## Three.js for a 3D scene of your own'), guide.indexOf('## Build and check a small proof'));
-  const listed = [...section.matchAll(/^\| `((?:build|examples)\/[^`]+\.js)` \|/gm)].map(m => m[1]);
-  assert.deepEqual([...listed].sort(), found.sort());
-  assert.match(section, /Three\.js 0\.170\.0 \(r170\)/);
-  for (const file of found) await import(path.join(root, file));
-  const {RoundedBoxGeometry} = await import(path.join(root, 'examples/jsm/geometries/RoundedBoxGeometry.js'));
-  assert.ok(new RoundedBoxGeometry(2, 1, 1, 4, 0.2).attributes.position.count > 24);
-  const {GLTFLoader} = await import(path.join(root, 'examples/jsm/loaders/GLTFLoader.js'));
-  assert.equal(typeof new GLTFLoader().parse, 'function');
 });
 
 test('builder emits portable local recipe/assets and refuses to overwrite an edited project', () => {
@@ -169,7 +151,9 @@ test('builder emits portable local recipe/assets and refuses to overwrite an edi
     const c = {...recipe, duration: 7, width: 1080, height: 1080};
     const result = buildProject(dest, c), html = fs.readFileSync(path.join(dest, 'index.html'), 'utf8');
     assert.equal(result.duration, 7); assert.match(html, /data-duration="7"/); assert.match(html, /data-width="1080"/);
-    assert.ok(fs.existsSync(path.join(dest, 'compositions/components/spatial-type/vendor/three/LICENSE')));
+    assert.ok(fs.existsSync(path.join(dest, 'lib/vendor/three/LICENSE')));
+    assert.match(html, /<script type="importmap">\{"imports":\{"three":"\.\/lib\/vendor\/three\/build\/three\.module\.min\.js","three\/addons\/":"\.\/lib\/vendor\/three\/examples\/jsm\/"\}\}<\/script>/);
+    assert.equal(fs.existsSync(path.join(dest, 'compositions/components/spatial-type/vendor/three')), false);
     assert.ok(fs.existsSync(path.join(dest, 'compositions/components/spatial-type/assets/type/anybody-w150-800.mjs')));
     assert.equal(fs.existsSync(path.join(dest, 'compositions/components/spatial-type/model.test.mjs')), false);
     fs.writeFileSync(result.recipe, '// authored change\n');

@@ -106,7 +106,7 @@
     {
       "name": "spatial-type",
       "title": "Spatial Type",
-      "description": "Editable local Three.js scene for extruded or chrome typography, reflective shards, perspective camera travel and letter slicing. Configure words, materials, camera keys and transition phases in a small recipe; pinned libraries and full bundled font geometry are included.",
+      "description": "Editable local Three.js scene for extruded or chrome typography, reflective shards, perspective camera travel and letter slicing. Configure words, materials, camera keys and transition phases in a small recipe; full bundled font geometry is included, and it draws with the library's one Three.js.",
       "tags": [
         "3d typography",
         "extruded text",
@@ -183,10 +183,13 @@
           "рассечение"
         ]
       ],
+      "needs": [
+        "three"
+      ],
       "files": {
-        "README.md": "2b80a0b73dee857be0994d0968a904f5551e54592d79db7167d9538117a36e18",
+        "README.md": "b3b6f7cb0e42f6e92d26c567855b458313d36fc53100d8bcdeb93f2f5aac266a",
         "SOURCE.json": "c6fd9a5c560161b22ad1c6f1ec379b6029c447c259c02e601ab1a914378a8812",
-        "USAGE.md": "f9fa01b1a19cb4a8763a911e70232d857ac33e4779ec0f9c97acf0c5fc85a17b",
+        "USAGE.md": "48c2c7678b562f0d97b7001a6fe451a27341c2b006c8eea6dd54e0932956c2c9",
         "assets/type/OFL.txt": "7f0313b042b462fcae1934436cc747f9fd4433e3b08fd6459a4a5104b0bbd5db",
         "assets/type/SOURCE.json": "923061cd57748037c974f2d208234c2b4338ead7a634a083f7a1de8db43d5c6d",
         "assets/type/anybody-latin-ext-normal.woff2": "b7866f20a9eabbe705406af07585d04b21a5e4d71ff685b897f2389e13f7d9eb",
@@ -194,37 +197,17 @@
         "assets/type/anybody-w130-800.mjs": "d3f5e9346b519d9bbe8c26a7e72a0e4afb9bd379970d0db90e9aa5b2d27b8dca",
         "assets/type/anybody-w150-800.mjs": "5d35335cc5a8571ca1e6c457eb11d817ff62e9083b4d52ceaa964539509f4914",
         "assets/type/provenance.json": "c83c6edd5a000e244e2d7a52d87663509559bb442ff0617990a1122d6ea4d35b",
-        "build.mjs": "519d54a5c620cccbee2475aeff1962beb012c438fbb5d1ca2f5ceb1305dd5e9c",
-        "lib/geometry.mjs": "8140efcf862117adb82450c9c164b43a4571ad831b6c5e5d397abf59110f5524",
-        "lib/materials.mjs": "7d1f0c21c7c01fc446375779d04240cc35b3054056ba987b7ed76815e685f68b",
+        "build.mjs": "74154ba55ac2422ea8fe08e7fdacfada51946d66225a04e7422fd9f3317c38aa",
+        "lib/geometry.mjs": "369d35f3923184485d7c77edc6cfdca2fdf81c64360a2a4454a572b62e8f0a5d",
+        "lib/materials.mjs": "f6a75684d70c5fc7f2a772ebbc723ab8eb9c744e6a3bc8231862fba10a8a6860",
         "lib/model.mjs": "50d0e3b80805020c5ea90d4978f0f063b8fb4febabd4b5c1785afc9f621ed49c",
-        "lib/world.mjs": "c94c36b8e41cc8d8a595889ced55d8d4175ad6a1aeb5f18bd07a21b607895f4e",
+        "lib/world.mjs": "dc835da34d1214e4d9ff4d81f9d0ead39782c830585d56be82cafb821acc4d9f",
         "native.mjs": "ef09fd433ebb71f99e946bd1a487b444bbffe60227608ee0c5847b48471e47fe",
         "recipe.mjs": "9c5eeab94bfba42ff1a99bcc87c0552f828724ddae9b7bd2f5604dc4df76c166",
         "spatial-type.html": "fd93b3677390a15ba831c4d64fcff05b2c2738a433bf1e0b739264451b7c93e0",
         "tools/font_geometry.py": "9f85b4de68f71e914c81ea3d8791e1498a8d8ae2147f23418213602b93c2c7ca",
         "vendor/SOURCE.json": "8345168013be456dafac8f462e53bfe0c9bb840a651b8938256f699a5139e4cc",
-        "vendor/gsap-3.14.2.min.js": "7b2c91e3bff9022bef50054413b365a945c93f87285dcf8bdfb92076c4c56304",
-        "vendor/three/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
-        "vendor/three/SOURCE.json": "dc624169f383602d672062ef602aefcc16b86d80577897b072f870cb7d438ea0",
-        "vendor/three/build/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
-        "vendor/three/examples/jsm/environments/RoomEnvironment.js": "6d4ca89ac144d379c7e24db52515f074d04f62f6d6e4382a2fd0c16b28134160",
-        "vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js": "7e39ae5fea09654769f07e4cf82f6f570a30ec9e7aa13cd2bc907d09b9f07b15",
-        "vendor/three/examples/jsm/geometries/TextGeometry.js": "8f47d31dffc4c5ea949b9a488dc700328b25d700cabf51a253ee06008da315a8",
-        "vendor/three/examples/jsm/loaders/FontLoader.js": "03dad89adc2357b2b42421cc0d0d65d9a3144f8eeadb6fa477603dda08a558bc",
-        "vendor/three/examples/jsm/loaders/GLTFLoader.js": "5d1696e320580d02d672a818266f185e9115caa396579e24a562ca01f65f889d",
-        "vendor/three/examples/jsm/postprocessing/EffectComposer.js": "fa91986d75cf418cfcfa1760a863f3174ec2711d6a0a8daa4e9e32f4f62a7454",
-        "vendor/three/examples/jsm/postprocessing/MaskPass.js": "328cf7db0da5d9be83ffe39d54b01d5ac1fddf108cc98182ddbb056f5c8b537f",
-        "vendor/three/examples/jsm/postprocessing/OutputPass.js": "12845f7d367bef93ba864bef860bfd4a10ea5af9166b9b714d358307b05d88fb",
-        "vendor/three/examples/jsm/postprocessing/Pass.js": "917e0ef213e1a0230c868928f15bf60b5a82675a24424af7486de3933d18bb92",
-        "vendor/three/examples/jsm/postprocessing/RenderPass.js": "d5d85b05b19ddc7aef886ae43de436592515d06af40af9ba650dccc28cdede4d",
-        "vendor/three/examples/jsm/postprocessing/ShaderPass.js": "98756965bdc17275b439f666fa9cf94028f77560ec2dc1c564bb23f4e2f9fe28",
-        "vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js": "4ccb6f1010f5b47b8829e154b4c8b68d3244a04a1ef4b4b08e7f092ca1c506f3",
-        "vendor/three/examples/jsm/shaders/CopyShader.js": "4e3346db194db56a596cd074e9bdb39fb5eb52040c333e0d29dc4eb1324d3b1d",
-        "vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js": "82b669cf9fb8e1adb78db8d41491feb9a28baf92151f7c8c64fdb471c51627b1",
-        "vendor/three/examples/jsm/shaders/OutputShader.js": "4944cecd49c0d4d1520a4d927bde8a590fd43f041ee913252b9451855a01d0f0",
-        "vendor/three/examples/jsm/utils/BufferGeometryUtils.js": "88cd6d094e1c6bb02ea22540da4b88492b2948d9b6a41421a7a0bf196f1e03c3",
-        "vendor/three/package.json": "2caf5d31ca4368c7e39e7e598dd95774fe1bdaae7cfbc5b073c8dcb5ec7e25da"
+        "vendor/gsap-3.14.2.min.js": "7b2c91e3bff9022bef50054413b365a945c93f87285dcf8bdfb92076c4c56304"
       },
       "mount": {
         "id": "spatial-type",

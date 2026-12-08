@@ -1,4 +1,4 @@
-import * as THREE from '../vendor/three/build/three.module.min.js';
+import * as THREE from 'three';
 import {clamp, lerp, ease} from './model.mjs';
 
 // r8's procedural reflection studio: bright softboxes, a crisp horizon and dark floor.
