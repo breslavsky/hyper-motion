@@ -8,7 +8,8 @@ import {fileURLToPath} from 'node:url';
 import {announceScene, registerScene, rejectScene, unregisterScene, waitForScenes} from '../source/lib/components/registry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const SKIPPED = /^(node_modules|vendor|upstream|generated|public|storybook-static|test-results|data|tools|tests|\.git)$/;
+// media, inputs and derived are a film's own files, which other tests put beside the kit and take away while this one walks.
+const SKIPPED = /^(node_modules|vendor|upstream|generated|public|storybook-static|test-results|data|tools|tests|media|inputs|derived|\.git)$/;
 function* files(folder) {
   for (const entry of fs.readdirSync(folder, {withFileTypes: true})) {
     if (SKIPPED.test(entry.name)) continue;
