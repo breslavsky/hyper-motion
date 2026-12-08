@@ -28,7 +28,7 @@ const zlib = require("zlib");
 const { buildProject, nativeClips, buildMark } = require("./build.cjs");
 const { compile: compileRecipe, playedScenes, looks, metalVariants, aspects, paces, transitions } = require("./compiler/plan.cjs");
 const { strikeProblems } = require("./compiler/strike.cjs");
-const { materialProblems } = require("./compiler/material.cjs");
+const { MATERIALS, materialProblems } = require("./compiler/material.cjs");
 const CATALOG = require("./components/catalog.json");
 const { surfaceForeground } = require("./components/brand-tokens.cjs");
 // The fields of every scene type: Kinetic's (compiler/fields.cjs) and our component metadata.
@@ -512,6 +512,90 @@ const lengthAdvice = (film, lay) => {
 	// To add, the longest each can be: a writer who swaps a long scene for a short one sees it (HISTORY 534).
 	const longest = lay.each.map(([, high], i) => `scenes[${i}] ${film.scenes[i].type} ${sec(high)}`).join(", ");
 	return `"seconds" asks for ${film.seconds} and these ${film.scenes.length} scenes run ${(lay.low * lay.beat + lay.tail).toFixed(1)} to ${(lay.high * lay.beat + lay.tail).toFixed(1)} s at their usual lengths${film.pace && film.pace !== "normal" ? ` at ${film.pace} pace` : ""}: ${few ? `take out ${by} scene${by > 1 ? "s" : ""}${picks.length === by ? ` such as ${picks.map((i) => `scenes[${i}] (${film.scenes[i].type})`).join(" and ")}` : ""} (the shortest each can be, in seconds: ${shortest})` : `add about ${by} scene${by > 1 ? "s" : ""} (the longest each scene can be, in seconds: ${longest})`}. Leave the beats as they are: the kit shares them out.`;
+};
+
+/** The film as a JSON Schema, from the lists this file checks a film by: its own fields and those every scene
+ * may carry, each with the words it takes. A harness shows it to the writer where the film is written, so a
+ * look, a transition or a font is chosen from the kit's own list and not from memory. A scene type's own
+ * fields are the scene library's (125 types: far too many for one schema); nothing here closes a place to
+ * other fields, so what `problems` says of a field that is not the film's stays the one answer. */
+const schema = () => {
+	const hex = { type: "string", pattern: "^#[0-9a-fA-F]{3,8}$", description: "a #hex colour" };
+	const colour = { description: `a palette name (${PALETTE.join(", ")}) or a #hex colour`, type: "string" };
+	// A text's room is said and not held here: `problems` shows where it ends in the text itself.
+	const text = (spec) => ({ type: "string", ...(spec.max ? { description: `at most ${spec.max} characters` } : {}) });
+	const part = (spec) => spec.kind === "enum" ? { enum: spec.values } : spec.kind === "array" ? { type: "array", items: part(spec.of), minItems: spec.min, maxItems: spec.max } : text(spec);
+	const sound = {
+		type: "object",
+		properties: { mute: { type: "boolean" }, gain: { type: "number", minimum: 0, maximum: 2 }, kit: { $ref: "#/$defs/kit" }, mapping: { type: "object", description: `a sound kind to another, or to false for none: ${SOUND_KINDS.join(", ")}` } },
+	};
+	const scene = {
+		type: "object",
+		required: ["type"],
+		properties: {
+			type: { type: "string", description: "a scene type of the scene library; the rest of a scene is that type's own fields" },
+			beats: { type: "number", minimum: 1, maximum: 32, description: "its length in beats" },
+			in: { enum: Object.keys(transitions), description: "how the scene comes in" },
+			look: { $ref: "#/$defs/look", description: "another look for this scene alone" },
+			bg: colour,
+			fg: colour,
+			metalVariant: { enum: metalVariants, description: "for the look metal" },
+			voice: { type: "string", description: "the recording of the line said from this scene on, by its path" },
+			sound,
+			timing: { type: "object" },
+			id: { type: "string" },
+		},
+	};
+	return {
+		$schema: "https://json-schema.org/draft/2020-12/schema",
+		title: "A Pure Kinetic film (film.json)",
+		type: "object",
+		required: ["aspect", "style", "brand", "scenes"],
+		properties: {
+			aspect: { enum: Object.keys(aspects) },
+			style: { $ref: "#/$defs/look", description: "the film's look" },
+			pace: { enum: Object.keys(paces) },
+			palette: { enum: ["look", "brand"], description: "the look's own colours, or the look in brand.colors" },
+			material: { enum: MATERIALS, description: "a surface material in the brand's colours; never with metalVariant" },
+			metalVariant: { enum: metalVariants, description: 'only with "style": "metal"' },
+			seconds: { type: "number", minimum: 5, maximum: 120, description: "the length the user asked for" },
+			lang: { type: "string", pattern: "^[a-z]{2}$", description: 'the language of the texts, such as "en"' },
+			grain: { type: "boolean" },
+			sparks: { type: "boolean", description: "dots that fly out where a word lands hard" },
+			brand: {
+				type: "object",
+				required: ["name"],
+				properties: {
+					name: { type: "string", minLength: 1, description: "the product's name" },
+					url: { type: "string" },
+					colors: { type: "array", items: hex, description: "one or two #hex colours of the brand" },
+					logo: { type: "string" },
+					font: {
+						anyOf: [
+							{ enum: BUNDLED_FONTS, description: "a bundled family" },
+							{ type: "object", required: ["family", "src"], properties: { family: { type: "string" }, src: { type: "string", description: "a local font in assets/, media/ or derived/" }, weight: { type: "integer", minimum: 100, maximum: 900 } } },
+						],
+					},
+					tokens: { type: "object", properties: Object.fromEntries(BRAND_TOKENS.map((role) => [role, { type: "string", pattern: "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" }])), description: "the film's own colours by role" },
+				},
+			},
+			app: { type: "object", description: "the words of the product's own screen, for the scenes that draw one", properties: Object.fromEntries(Object.entries(APP).map(([key, spec]) => [key, part(spec)])) },
+			music: {
+				type: "object",
+				properties: {
+					file: { type: "string", description: "the film's music: a sound or a video of the project by its path" },
+					track: { enum: TRACKS, description: "none: the sounds of the picture alone, no music" },
+					bpm: { type: "number", minimum: 60, maximum: 180 },
+					kit: { $ref: "#/$defs/kit", description: "the sounds the picture plays; the look's own when left out" },
+					volume: { type: "number" },
+					from: { type: "number", minimum: 0, description: "seconds into the file the film starts at" },
+					lay: { type: "boolean", description: "false keeps every scene at the length written, whatever the track does" },
+				},
+			},
+			scenes: { type: "array", minItems: 1, items: { $ref: "#/$defs/scene" } },
+		},
+		$defs: { look: { enum: Object.keys(looks) }, kit: { enum: Object.keys(SOUNDS.kits) }, scene },
+	};
 };
 
 const problems = (film, { held = null } = {}) => {
@@ -1173,7 +1257,7 @@ const changed = (film, change) => {
 	return { film: next, said: said.length ? said.join(", ") : "the brand's colours" };
 };
 
-module.exports = { BUNDLED_FONTS, problems, notes, review, pictures, videos, planOf, wallExamples, summary, soundMark, fitted, book, paletteOf, brandOf, changed, emojiOf, layOf, TRACKS, OPENERS, SIGNATURE };
+module.exports = { BUNDLED_FONTS, problems, schema, notes, review, pictures, videos, planOf, wallExamples, summary, soundMark, fitted, book, paletteOf, brandOf, changed, emojiOf, layOf, TRACKS, OPENERS, SIGNATURE };
 
 if (require.main === module) {
 	// --silent: build the page with no soundtrack clip, for a film nothing mixes a soundtrack for.

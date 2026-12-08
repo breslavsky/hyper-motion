@@ -72,7 +72,7 @@ test('it answers from the folder of the built film, as a harness calls it', () =
 	const out = JSON.parse(execFileSync('node', [ENGINE, 'findings'], {cwd: dir, input}));
 	assert.deepEqual(out.diagnostics.map((d) => [d.scene, d.code]), [[2, 'dead_stretch']]);
 	const manifestFile = JSON.parse(fs.readFileSync(path.join(HERE, '../source/lib/engine.json'), 'utf8'));
-	assert.deepEqual(manifestFile, {name: 'pure-kinetic', findings: ['node', 'engine.cjs', 'findings'], facts: ['node', 'engine.cjs', 'facts']});
+	assert.deepEqual(manifestFile, {name: 'pure-kinetic', findings: ['node', 'engine.cjs', 'findings'], facts: ['node', 'engine.cjs', 'facts'], schema: ['node', 'engine.cjs', 'schema']});
 	const told = JSON.parse(execFileSync('node', [ENGINE, 'facts'], {cwd: dir}));
 	assert.match(told.facts[1], /^Scenes \(3\): scenes\[0\] title 0-2 s; scenes\[1\] marquee 1.6-4.6 s/);
 });
@@ -83,4 +83,27 @@ test('the facts of a film say its scenes by beats until a build of them gives th
 	assert.match(said[1], /scenes\[0\] title \d+ beats/);
 	assert.equal(said[2], 'Music: derived/library/music/a.m4a');
 	assert.deepEqual(facts(null, null), ['Film: none written yet']);
+});
+
+test('the schema of a film is the lists of the kit, and closes no place to other fields', () => {
+	const {schema: filmSchema, problems} = require('../source/lib/film.cjs');
+	const {looks, aspects, paces, transitions} = require('../source/lib/compiler/plan.cjs');
+	const said = JSON.parse(execFileSync('node', [ENGINE, 'schema'], {cwd: os.tmpdir()}));
+	assert.deepEqual(said, JSON.parse(JSON.stringify(filmSchema())));
+	assert.deepEqual(said.$defs.look.enum, Object.keys(looks));
+	assert.deepEqual(said.properties.aspect.enum, Object.keys(aspects));
+	assert.deepEqual(said.properties.pace.enum, Object.keys(paces));
+	assert.deepEqual(said.$defs.scene.properties.in.enum, Object.keys(transitions));
+	assert.deepEqual(said.required, ['aspect', 'style', 'brand', 'scenes']);
+	// Every field it names is one the film has, in a kind the kit takes.
+	const fine = {aspect: '9:16', style: said.$defs.look.enum[0], brand: {name: 'Acme'}, scenes: [{type: 'title', beats: 3, text: 'Hello'}]};
+	for (const [key, value] of [['pace', 'normal'], ['palette', 'look'], ['lang', 'en'], ['grain', true], ['sparks', false], ['seconds', 12]]) {
+		assert.ok(Object.hasOwn(said.properties, key));
+		assert.deepEqual(problems({...fine, [key]: value}).filter((line) => line.includes(`no field "${key}"`) || line.includes(`"${key}" must`)), []);
+	}
+	// What a scene type takes is the scene library's to say: no place is closed, so the kit's own answer
+	// to a field that is not the film's ("bg" at the top, a type that does not exist) is the one given.
+	assert.ok(!JSON.stringify(said).includes('additionalProperties'));
+	assert.equal(said.$defs.scene.properties.type.enum, undefined);
+	assert.ok(JSON.stringify(said).length < 8000);
 });

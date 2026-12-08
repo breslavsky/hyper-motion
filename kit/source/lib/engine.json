@@ -1,5 +1,6 @@
 {
   "name": "pure-kinetic",
   "findings": ["node", "engine.cjs", "findings"],
-  "facts": ["node", "engine.cjs", "facts"]
+  "facts": ["node", "engine.cjs", "facts"],
+  "schema": ["node", "engine.cjs", "schema"]
 }

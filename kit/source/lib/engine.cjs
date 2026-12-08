@@ -6,6 +6,7 @@
 //
 //   node engine.cjs findings < {"diagnostics": [...]}     from the folder of the built film
 //   node engine.cjs facts                                  from the same folder
+//   node engine.cjs schema                                 from anywhere
 //
 // `findings` takes what HyperFrames' check found in the page (a file, a CSS selector, a moment) and
 // tells it in the film's terms: the scene of film.json it was seen in (`scene`, its number in
@@ -16,6 +17,9 @@
 // `facts` says the film in a few lines, for the writer about to change it: its format and look, its
 // scenes in order (with the times the last build gave them while the build is of these scenes) and
 // its music, in place of what the built page holds, which nobody writes by hand.
+//
+// `schema` prints the film as a JSON Schema (film.cjs `schema`): its fields and the lists each takes its
+// words from, which a harness puts into the tool the film is written with.
 const fs = require('fs');
 const path = require('path');
 const { definitionFile } = require('./build.cjs');
@@ -133,8 +137,10 @@ if (require.main === module) {
 		const { diagnostics } = JSON.parse(fs.readFileSync(0, 'utf8'));
 		if (!Array.isArray(diagnostics)) throw new Error('findings: {"diagnostics": [...]} on standard input');
 		process.stdout.write(JSON.stringify({ diagnostics: findings(diagnostics, read('film.json'), read('native-project.json')) }));
+	} else if (command === 'schema') {
+		process.stdout.write(JSON.stringify(require('./film.cjs').schema()));
 	} else {
-		process.stderr.write('usage: node engine.cjs findings < {"diagnostics": [...]}  |  node engine.cjs facts\n');
+		process.stderr.write('usage: node engine.cjs findings < {"diagnostics": [...]}  |  node engine.cjs facts  |  node engine.cjs schema\n');
 		process.exit(2);
 	}
 }
