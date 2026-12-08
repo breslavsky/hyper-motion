@@ -8,7 +8,7 @@
     "three/addons/": "examples/jsm/"
   },
   "modules": {
-    "build/three.module.min.js": "the core, `three`: scenes, cameras, lights, shadow maps, meshes, the standard and physical materials, the built-in geometries (box, sphere, capsule, cylinder, cone, torus, lathe, extrude, shape, tube), `PMREMGenerator`",
+    "build/three.module.min.js": "the core: scenes, cameras, lights, shadow maps, meshes, the standard and physical materials, the built-in geometries (box, sphere, capsule, cylinder, cone, torus, lathe, extrude, shape, tube), `PMREMGenerator`",
     "examples/jsm/geometries/RoundedBoxGeometry.js": "`new RoundedBoxGeometry(width, height, depth, segments, radius)`: a box with rounded edges",
     "examples/jsm/geometries/TextGeometry.js": "`TextGeometry`: extruded text from a `Font`",
     "examples/jsm/loaders/FontLoader.js": "`Font`, `FontLoader`: typeface data for `TextGeometry`",
