@@ -31,4 +31,8 @@ test('a page names the library by its import map, and code in Node by the same n
   assert.equal(THREE.REVISION, '170');
   assert.ok(new RoundedBoxGeometry(2, 1, 1, 4, 0.2) instanceof THREE.BufferGeometry);
   assert.equal(typeof new GLTFLoader().parse, 'function');
+  // Depth of field: what is sharp and how fast the blur grows are the pass's own uniforms.
+  const {BokehPass} = await import('three/addons/postprocessing/BokehPass.js');
+  const pass = new BokehPass(new THREE.Scene(), new THREE.PerspectiveCamera(40, 9 / 16, 0.1, 100), {focus: 6, aperture: 0.002, maxblur: 0.01});
+  assert.deepEqual([pass.uniforms.focus.value, pass.uniforms.aperture.value, pass.uniforms.maxblur.value], [6, 0.002, 0.01]);
 });
