@@ -1,0 +1,6 @@
+# What lib/music.py and lib/soundtrack.py need, with ffmpeg on PATH. Python 3.10 or newer.
+#   python3 -m venv .venv && .venv/bin/pip install -r lib/requirements.txt && .venv/bin/python lib/music.py
+numpy>=2.0
+scipy>=1.13
+soundfile>=0.12
+pyloudnorm>=0.1.1

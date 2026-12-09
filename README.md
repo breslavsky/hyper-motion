@@ -19,7 +19,7 @@
 
 Developed with &nbsp;[<img src="https://www.motionfab.app/brand/motionfab-logo.svg" alt="Motion Fab" height="22" align="center">](https://www.motionfab.app)
 
-[Storybook](https://hyper-motion.dev/) &nbsp;·&nbsp; [What it is for](#what-it-is-for) &nbsp;·&nbsp; [The four kinds](#the-four-kinds) &nbsp;·&nbsp; [What is here](#what-is-here) &nbsp;·&nbsp; [Running it](#running-it) &nbsp;·&nbsp; [Status](#status) &nbsp;·&nbsp; [Licence](#licence)
+[Storybook](https://hyper-motion.dev/) &nbsp;·&nbsp; [What it is for](#what-it-is-for) &nbsp;·&nbsp; [Making a film](#making-a-film) &nbsp;·&nbsp; [The four kinds](#the-four-kinds) &nbsp;·&nbsp; [What is here](#what-is-here) &nbsp;·&nbsp; [Running it](#running-it) &nbsp;·&nbsp; [Status](#status) &nbsp;·&nbsp; [Licence](#licence)
 
 </div>
 
@@ -37,6 +37,26 @@ its own.
 - **HTML to video, HTML to MP4.** Every scene is HTML, CSS and JavaScript; HyperFrames renders it to MP4 or WebM.
 - **A Remotion alternative** if you render with HyperFrames rather than React: plain HTML compositions and nothing to install from npm.
 - **Claude Code, Codex, Cursor.** Works with any agent that can run a command.
+
+## Making a film
+
+For an agent, the whole way is three files and four commands. Copy the kit's
+folder, `kit/source/lib`, into an empty folder as `lib`, write `film.json`
+beside it, and:
+
+```sh
+node lib/film.cjs fit                # check film.json and build the page
+python3 lib/music.py                 # the soundtrack
+node lib/film.cjs look               # the film on a sheet of frames, with what the check found
+node lib/film.cjs render film.mp4    # the video
+```
+
+**Start with [`kit/source/lib/USAGE.md`](kit/source/lib/USAGE.md)**, one
+page: a film that works, where its music comes from, what each command needs.
+[`GUIDE.md`](kit/source/lib/GUIDE.md) beside it is how to write a good film,
+and `node lib/scene.cjs --list <type>` says everything of one scene (its
+fields, their limits, a scene written out), so the kit's code never has to be
+read. Node 22.12 or newer; Python 3.10 or newer and ffmpeg for the sound.
 
 ## The four kinds
 

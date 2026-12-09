@@ -22,8 +22,9 @@
 // cues with their times in the film, for the film's own soundtrack. Nothing
 // is printed for a recipe the kit refuses: its errors go to stderr.
 //
-//   node <kit>/scene.cjs --list           the scenes the kit can build
-//   node <kit>/scene.cjs --list search    one scene: its fields and a recipe that works
+//   node <kit>/scene.cjs --list           the scenes the kit can build by the stage of a film each is for, each with what it shows
+//   node <kit>/scene.cjs --list search    one scene: its guide, its fields with their limits, the beats it takes, and
+//                                          the scene as it is written in film.json or in a recipe
 const fs = require('node:fs');
 const path = require('node:path');
 const {compile} = require('./compiler/plan.cjs');
@@ -106,17 +107,42 @@ function buildScene(recipe, out = process.cwd()) {
 function listScenes(type) {
   const own = require('./components/metadata.cjs'), catalog = require('./components/catalog.json');
   const {folders} = require('./components/folders.json'), folderOf = {};
+  const cards = require('./components/cards.json'), staged = require('./components/stages.json');
   for (const [folder, names] of Object.entries(folders)) for (const name of names) folderOf[name] = folder;
   if (type === undefined) {
     const sections = {};
     for (const [name, row] of Object.entries(catalog)) if (!folderOf[name]) (sections[row.family] ??= []).push(name);
-    return {folders, sections, described: Object.keys(own).filter(name => own[name].guide && own[name].sample)};
+    // What each scene shows and the shots it is for (components/cards.json): a scene is chosen here, by
+    // what the film has to say, and `--list <type>` then says how it is written.
+    const scenes = Object.fromEntries(Object.keys(catalog).map(name => [name, cards[name] ? `${cards[name].shows} For: ${cards[name].for.join('; ')}.` : null]));
+    // The scenes by the part of a film each is for (components/stages.json), in the order a film goes:
+    // a film is written by taking a scene for each stage it needs, top to bottom.
+    const stages = staged.stages.map(stage => ({...stage,
+      scenes: Object.keys(catalog).filter(name => staged.scenes[name]?.[0] === stage.id),
+      also: Object.keys(catalog).filter(name => staged.scenes[name]?.indexOf(stage.id) > 0)}));
+    return {film: 'A film goes through these stages in order: one scene of the start (hook, intro or open), then the main theme (what, how, numbers, trust, price: the ones the brief asks for), a bumper between parts where the film changes subject, and the end (recap if there is room, then cta). Take one scene for each stage the film needs from "stages" ("scenes" are made for the stage, "also" serve it too), read what each shows in "scenes", then ask --list <type> for the ones chosen.',
+      stages, folders, sections, described: Object.keys(own).filter(name => own[name].guide && own[name].sample), scenes};
   }
   if (!Object.hasOwn(catalog, type)) return {errors: [`there is no scene "${type}": --list names them`]};
   const definition = Object.hasOwn(own, type) ? own[type] : null;
   const {family, ...row} = catalog[type];
-  return {type, ...(folderOf[type] ? {folder: folderOf[type]} : {section: family}), ...row, guide: definition?.guide ?? null,
-    recipe: definition?.sample ? {id: type, aspect: '9:16', style: 'editorial', brand: {name: 'Brand'}, start: 0, track: 1, scene: definition.sample} : null};
+  // A scene the kit took over says its guide, its fields and its sample itself; an older one has its
+  // line in GUIDE.md, its fields in the compiler's table and its sample in components/samples.json.
+  const written = fs.existsSync(path.join(__dirname, 'GUIDE.md')) ? fs.readFileSync(path.join(__dirname, 'GUIDE.md'), 'utf8') : '';
+  const guide = definition?.guide ?? written.split('\n').find(line => line.startsWith(`- ${type} {`))?.slice(2) ?? null;
+  const scene = definition?.sample ?? require('./components/samples.json')[type] ?? null;
+  const frame = {aspect: '9:16', style: 'editorial', brand: {name: 'Brand'}};
+  // The lengths the kit takes for it as it is written here, in beats.
+  const fits = scene ? Array.from({length: 48}, (_, n) => n + 1).filter(beats => { try { return problems({...frame, scenes: [{...scene, beats}]}).length === 0; } catch { return false; } }) : [];
+  const measured = require('./limits.json').limits[type];
+  return {type, ...(folderOf[type] ? {folder: folderOf[type]} : {section: family}), ...row,
+    ...(cards[type] ? {shows: cards[type].shows, for: cards[type].for} : {}), stages: staged.scenes[type] ?? [], guide,
+    fields: definition?.fields ?? require('./compiler/fields.cjs')[type] ?? null,
+    ...(measured ? {limits: measured} : {}),
+    ...(fits.length ? {beats: {min: fits[0], max: fits.at(-1)}} : {}),
+    // As it goes into the "scenes" of film.json, and as a recipe for one scene in a film of your own.
+    scene,
+    recipe: scene ? {id: type, ...frame, start: 0, track: 1, scene} : null};
 }
 
 module.exports = {buildScene, listScenes};

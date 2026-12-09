@@ -1,0 +1,503 @@
+{
+ "note": "The part of a film each scene is for, in the order a film goes: a start, a beat between parts, the main theme, an end. A scene's first stage is its own; the others are places it also serves. scene.cjs --list prints the scenes by stage, film.cjs takes a film's first scene from the stages of the start, and a harness builds its scene library from this file.",
+ "stages": [
+  {
+   "id": "hook",
+   "part": "start",
+   "says": "Intrigue: a question, a pain or a figure that makes the viewer stay"
+  },
+  {
+   "id": "intro",
+   "part": "start",
+   "says": "Introduction: the name of the product or of the film"
+  },
+  {
+   "id": "open",
+   "part": "start",
+   "says": "Entrance: a device or a window the film goes in through: a laptop opened, a tablet laid down, a phone taken in a hand, a site or a document opened"
+  },
+  {
+   "id": "bumper",
+   "part": "bumper",
+   "says": "A beat between two parts: one word, a hit, a shape"
+  },
+  {
+   "id": "what",
+   "part": "main",
+   "says": "What it is: the product, its screens, what is in it"
+  },
+  {
+   "id": "how",
+   "part": "main",
+   "says": "How it works: its steps, the product in use, an agent at work"
+  },
+  {
+   "id": "numbers",
+   "part": "main",
+   "says": "Numbers: figures, charts, before and after"
+  },
+  {
+   "id": "trust",
+   "part": "main",
+   "says": "Trust: customers, reviews, people"
+  },
+  {
+   "id": "price",
+   "part": "main",
+   "says": "Price: a plan, an offer"
+  },
+  {
+   "id": "recap",
+   "part": "end",
+   "says": "The point once more: the film's main line"
+  },
+  {
+   "id": "cta",
+   "part": "end",
+   "says": "Call to action: the end card, a button to press, an address"
+  }
+ ],
+ "scenes": {
+  "title": [
+   "intro"
+  ],
+  "highlight": [
+   "what",
+   "recap"
+  ],
+  "swap": [
+   "hook"
+  ],
+  "fullbleed": [
+   "bumper",
+   "hook"
+  ],
+  "grid": [
+   "bumper",
+   "recap"
+  ],
+  "wall": [
+   "what"
+  ],
+  "ui-macro": [
+   "how"
+  ],
+  "ui-float": [
+   "what"
+  ],
+  "counter": [
+   "numbers",
+   "hook"
+  ],
+  "logo3d": [
+   "recap"
+  ],
+  "endcard": [
+   "cta"
+  ],
+  "slam": [
+   "hook",
+   "bumper"
+  ],
+  "morph": [
+   "bumper"
+  ],
+  "steps": [
+   "how"
+  ],
+  "ticket": [
+   "how"
+  ],
+  "marquee": [
+   "bumper"
+  ],
+  "caption": [
+   "hook"
+  ],
+  "typewriter": [
+   "hook"
+  ],
+  "sentence": [
+   "hook",
+   "recap"
+  ],
+  "append": [
+   "hook",
+   "bumper"
+  ],
+  "countdown": [
+   "hook",
+   "bumper"
+  ],
+  "stat": [
+   "numbers"
+  ],
+  "chart": [
+   "numbers"
+  ],
+  "timeline": [
+   "numbers"
+  ],
+  "pricing": [
+   "price"
+  ],
+  "globe": [
+   "trust"
+  ],
+  "code": [
+   "how"
+  ],
+  "notify": [
+   "hook"
+  ],
+  "chaos": [
+   "hook"
+  ],
+  "callouts": [
+   "what"
+  ],
+  "compare": [
+   "numbers",
+   "hook"
+  ],
+  "journey": [
+   "hook"
+  ],
+  "faces": [
+   "trust",
+   "hook"
+  ],
+  "shuffle": [
+   "hook"
+  ],
+  "overlay": [
+   "numbers"
+  ],
+  "trail": [
+   "hook"
+  ],
+  "between": [
+   "how",
+   "hook"
+  ],
+  "drag": [
+   "how",
+   "hook"
+  ],
+  "knockout": [
+   "hook",
+   "intro"
+  ],
+  "assemble": [
+   "intro",
+   "bumper"
+  ],
+  "hive": [
+   "what"
+  ],
+  "scatter": [
+   "hook",
+   "recap"
+  ],
+  "arc": [
+   "trust",
+   "hook"
+  ],
+  "orb": [
+   "hook",
+   "what"
+  ],
+  "particles": [
+   "intro",
+   "recap"
+  ],
+  "wave": [
+   "how"
+  ],
+  "agent": [
+   "how"
+  ],
+  "palette": [
+   "how"
+  ],
+  "picker": [
+   "what"
+  ],
+  "montage": [
+   "hook",
+   "trust"
+  ],
+  "web": [
+   "what"
+  ],
+  "split": [
+   "what"
+  ],
+  "pack": [
+   "bumper",
+   "what"
+  ],
+  "swarm": [
+   "what",
+   "trust"
+  ],
+  "inline": [
+   "hook",
+   "what"
+  ],
+  "bubbles": [
+   "hook"
+  ],
+  "retype": [
+   "hook",
+   "price"
+  ],
+  "orbit": [
+   "recap",
+   "bumper",
+   "hook"
+  ],
+  "tiles": [
+   "intro",
+   "bumper"
+  ],
+  "mosaic": [
+   "what"
+  ],
+  "photo": [
+   "what"
+  ],
+  "stream": [
+   "what",
+   "hook"
+  ],
+  "roll": [
+   "hook"
+  ],
+  "dot": [
+   "bumper",
+   "hook"
+  ],
+  "flip": [
+   "what",
+   "hook"
+  ],
+  "pullback": [
+   "hook",
+   "how"
+  ],
+  "glass-island": [
+   "how",
+   "recap",
+   "hook"
+  ],
+  "glass-widgets": [
+   "numbers"
+  ],
+  "glass-controls": [
+   "how"
+  ],
+  "glass-ask": [
+   "hook",
+   "how"
+  ],
+  "glass-lens": [
+   "intro",
+   "hook",
+   "recap"
+  ],
+  "glass-ride": [
+   "how"
+  ],
+  "glass-steps": [
+   "how"
+  ],
+  "glass-stepper": [
+   "how"
+  ],
+  "glass-checklist": [
+   "how",
+   "recap"
+  ],
+  "glass-like": [
+   "cta"
+  ],
+  "glass-rating": [
+   "trust"
+  ],
+  "glass-message": [
+   "hook",
+   "trust"
+  ],
+  "glass-follow": [
+   "cta"
+  ],
+  "glass-call": [
+   "hook"
+  ],
+  "glass-send-prompt": [
+   "how",
+   "hook"
+  ],
+  "glass-search": [
+   "hook",
+   "how"
+  ],
+  "stack": [
+   "bumper",
+   "recap"
+  ],
+  "beatwords": [
+   "hook",
+   "bumper"
+  ],
+  "underline": [
+   "bumper",
+   "recap"
+  ],
+  "rundown": [
+   "hook",
+   "what"
+  ],
+  "winner": [
+   "how",
+   "numbers"
+  ],
+  "connect": [
+   "what"
+  ],
+  "chips": [
+   "what",
+   "hook"
+  ],
+  "tabs": [
+   "numbers"
+  ],
+  "dial": [
+   "numbers"
+  ],
+  "gather": [
+   "intro",
+   "recap"
+  ],
+  "impact": [
+   "bumper",
+   "intro"
+  ],
+  "icon3d": [
+   "recap"
+  ],
+  "phone3d": [
+   "open",
+   "what"
+  ],
+  "polar": [
+   "bumper"
+  ],
+  "letterflip": [
+   "intro",
+   "hook"
+  ],
+  "accordion": [
+   "what"
+  ],
+  "explode": [
+   "what"
+  ],
+  "scan": [
+   "how"
+  ],
+  "before-after-wipe": [
+   "numbers"
+  ],
+  "screen-flow-carousel": [
+   "how"
+  ],
+  "chart-story": [
+   "numbers"
+  ],
+  "testimonial-proof-card": [
+   "trust"
+  ],
+  "thinking-orb": [
+   "how",
+   "hook"
+  ],
+  "modal-morph": [
+   "what",
+   "price"
+  ],
+  "ride": [
+   "how"
+  ],
+  "lens-wall": [
+   "what",
+   "hook"
+  ],
+  "laptop3d": [
+   "open",
+   "what"
+  ],
+  "ipad3d": [
+   "open",
+   "what"
+  ],
+  "synth3d": [
+   "bumper"
+  ],
+  "kinetic-comic-words": [
+   "hook",
+   "recap"
+  ],
+  "kinetic-swap-words": [
+   "hook"
+  ],
+  "kinetic-spin-words": [
+   "bumper",
+   "intro"
+  ],
+  "kinetic-burst-words": [
+   "recap",
+   "bumper"
+  ],
+  "kinetic-craft-words": [
+   "intro",
+   "recap"
+  ],
+  "kinetic-matter-words": [
+   "bumper",
+   "intro"
+  ],
+  "trash-drop": [
+   "hook"
+  ],
+  "app-roll": [
+   "what"
+  ],
+  "chat-thread": [
+   "hook",
+   "trust"
+  ],
+  "social-post": [
+   "trust"
+  ],
+  "social-profile": [
+   "trust",
+   "cta"
+  ],
+  "browser-open": [
+   "open",
+   "what",
+   "cta"
+  ],
+  "doc-open": [
+   "open",
+   "hook",
+   "what"
+  ],
+  "dock-launch": [
+   "open",
+   "how"
+  ]
+ }
+}

@@ -1,0 +1,588 @@
+{
+ "agent": {
+  "type": "agent",
+  "steps": [
+   "Reading what you sent",
+   "Sorting the busywork",
+   "Checking every detail"
+  ],
+  "done": "All done.",
+  "result": "Ready for you to review",
+  "beats": 9
+ },
+ "append": {
+  "type": "append",
+  "base": "Built for",
+  "words": [
+   "demos",
+   "docs",
+   "launches"
+  ],
+  "beats": 4
+ },
+ "arc": {
+  "type": "arc",
+  "text": "Made for people who *go out*",
+  "words": [
+   "travel",
+   "explore"
+  ],
+  "beats": 7
+ },
+ "assemble": {
+  "type": "assemble",
+  "word": "Not anymore.",
+  "beats": 6
+ },
+ "between": {
+  "type": "between",
+  "lead": "Book",
+  "words": [
+   "a table",
+   "a ride",
+   "it all"
+  ],
+  "cta": "Confirm",
+  "ground": true,
+  "beats": 8
+ },
+ "bubbles": {
+  "type": "bubbles",
+  "beats": 7,
+  "questions": [
+   "Who is free on Friday?",
+   "Is the class full?",
+   "Did they pay?"
+  ],
+  "answer": "Nook already knows"
+ },
+ "callouts": {
+  "type": "callouts",
+  "title": "Everything in one place",
+  "notes": [
+   "Plans itself",
+   "Syncs everywhere",
+   "Ships on time"
+  ],
+  "beats": 5
+ },
+ "caption": {
+  "type": "caption",
+  "text": "Your team just lost [6 hours] to busywork.",
+  "sub": "Again.",
+  "beats": 4
+ },
+ "chaos": {
+  "type": "chaos",
+  "text": "Twelve tabs later…",
+  "beats": 4
+ },
+ "chart": {
+  "type": "chart",
+  "kind": "ring",
+  "values": [
+   92,
+   8
+  ],
+  "labels": [
+   "Delivered",
+   "Bounced"
+  ],
+  "title": "After Nook",
+  "beats": 4
+ },
+ "code": {
+  "type": "code",
+  "title": "app.ts",
+  "lines": [
+   "import { chat } from \"Nook\";",
+   "",
+   "const stream = chat({",
+   "  model: \"any\",",
+   "  tools: [search, fetch],",
+   "});",
+   "for await (const part of stream) render(part);"
+  ],
+  "beats": 6
+ },
+ "compare": {
+  "type": "compare",
+  "before": "Monday status meetings",
+  "after": "One live dashboard",
+  "beats": 5
+ },
+ "countdown": {
+  "type": "countdown",
+  "from": 3,
+  "label": "LIVE",
+  "beats": 4
+ },
+ "counter": {
+  "type": "counter",
+  "beats": 3,
+  "value": 1248,
+  "suffix": "+",
+  "label": "classes filled this month"
+ },
+ "dot": {
+  "type": "dot",
+  "word": "Nook",
+  "ring": [
+   "One tap",
+   "No waiting",
+   "Always on"
+  ],
+  "beats": 8
+ },
+ "drag": {
+  "type": "drag",
+  "beats": 7,
+  "text": "Drop it in. Done.",
+  "files": [
+   "brief.pdf",
+   "demo.mp4",
+   "hero.jpg"
+  ]
+ },
+ "endcard": {
+  "type": "endcard",
+  "cta": "nook.app",
+  "tagline": "Try it free today",
+  "beats": 5
+ },
+ "faces": {
+  "type": "faces",
+  "beats": 5,
+  "text": "Ending up in just one inbox"
+ },
+ "flip": {
+  "type": "flip",
+  "beats": 6,
+  "lead": "Explore",
+  "words": [
+   "history",
+   "science",
+   "art"
+  ],
+  "icons": [
+   "🏛",
+   "🔬",
+   "🎨"
+  ]
+ },
+ "fullbleed": {
+  "type": "fullbleed",
+  "text": "NOOK",
+  "beats": 2
+ },
+ "globe": {
+  "type": "globe",
+  "label": "Same sky, everywhere on Earth",
+  "beats": 4
+ },
+ "grid": {
+  "type": "grid",
+  "words": [
+   "FOR",
+   "SOLO",
+   "AND",
+   "TEAMS"
+  ],
+  "beats": 3
+ },
+ "highlight": {
+  "type": "highlight",
+  "text": "Built around *you*",
+  "beats": 4,
+  "in": "iris"
+ },
+ "hive": {
+  "type": "hive",
+  "icons": [
+   "📅",
+   "✉️",
+   "📞",
+   "🧾",
+   "🗂️",
+   "🛒",
+   "🎧",
+   "⚡"
+  ],
+  "labels": [
+   "Calendar",
+   "Email"
+  ],
+  "beats": 7
+ },
+ "icon3d": {
+  "type": "icon3d",
+  "beats": 4,
+  "text": "Nook"
+ },
+ "inline": {
+  "type": "inline",
+  "beats": 5,
+  "text": "Ideas [ ] everywhere?",
+  "items": [
+   "☕",
+   "📅",
+   "📝"
+  ]
+ },
+ "journey": {
+  "type": "journey",
+  "beats": 7,
+  "text": "You are still answering",
+  "wheel": [
+   "tickets",
+   "emails",
+   "chats"
+  ]
+ },
+ "knockout": {
+  "type": "knockout",
+  "word": "Nook",
+  "text": "Your work, *handled*",
+  "beats": 7
+ },
+ "logo3d": {
+  "type": "logo3d",
+  "beats": 4,
+  "in": "iris"
+ },
+ "marquee": {
+  "type": "marquee",
+  "words": [
+   "FASTER",
+   "CALMER",
+   "NOOK"
+  ],
+  "beats": 3
+ },
+ "montage": {
+  "type": "montage",
+  "beats": 8,
+  "lines": [
+   "The charts keep moving.",
+   "Which one are you *backing*?"
+  ]
+ },
+ "morph": {
+  "type": "morph",
+  "states": [
+   "button",
+   "loader",
+   "check",
+   "player",
+   "slider",
+   "toast"
+  ],
+  "label": "Generate",
+  "text": "Your film is ready",
+  "beats": 12,
+  "in": "zoom"
+ },
+ "mosaic": {
+  "type": "mosaic",
+  "beats": 5,
+  "text": "Everything",
+  "notes": [
+   "Classes",
+   "Waitlist"
+  ]
+ },
+ "notify": {
+  "type": "notify",
+  "items": [
+   {
+    "app": "Nook",
+    "title": "Project shipped",
+    "body": "Your team has it now"
+   }
+  ],
+  "beats": 4
+ },
+ "orb": {
+  "type": "orb",
+  "lines": [
+   "Meet Nook.",
+   "It listens.",
+   "It gets it done."
+  ],
+  "beats": 7
+ },
+ "orbit": {
+  "type": "orbit",
+  "beats": 5,
+  "text": "Every small cafe has a story"
+ },
+ "overlay": {
+  "type": "overlay",
+  "beats": 5,
+  "text": "What a year costs",
+  "cards": [
+   {
+    "label": "Training cost",
+    "value": 1083,
+    "prefix": "$"
+   }
+  ]
+ },
+ "pack": {
+  "type": "pack",
+  "beats": 5,
+  "word": "Everything"
+ },
+ "palette": {
+  "type": "palette",
+  "beats": 6,
+  "query": "clipboard",
+  "results": [
+   "📋 Clipboard History",
+   "🗂 Open Recent",
+   "⚙️ Settings"
+  ]
+ },
+ "particles": {
+  "type": "particles",
+  "text": "Less busywork. More *you*.",
+  "beats": 6
+ },
+ "photo": {
+  "type": "photo",
+  "beats": 5,
+  "text": "Your studio, *full* every morning"
+ },
+ "picker": {
+  "type": "picker",
+  "beats": 5,
+  "text": "Pick anything"
+ },
+ "pricing": {
+  "type": "pricing",
+  "name": "Launch",
+  "price": 0,
+  "period": "first month",
+  "features": [
+   "Every feature",
+   "Cancel anytime",
+   "Bring your team"
+  ],
+  "cta": "Start free",
+  "beats": 5
+ },
+ "pullback": {
+  "type": "pullback",
+  "text": "@Nook do the boring part for me",
+  "chips": [
+   "My files",
+   "My calendar"
+  ],
+  "beats": 7
+ },
+ "retype": {
+  "type": "retype",
+  "beats": 6,
+  "label": "Hourly rate",
+  "from": "$160",
+  "to": [
+   "$500"
+  ]
+ },
+ "roll": {
+  "type": "roll",
+  "beats": 5,
+  "lead": "Still answering",
+  "words": [
+   "tickets",
+   "emails",
+   "chats"
+  ]
+ },
+ "scatter": {
+  "type": "scatter",
+  "text": "Good work used to take a whole *studio*.",
+  "icons": [
+   "🎬",
+   "✏️",
+   "📅",
+   "☕"
+  ],
+  "beats": 7
+ },
+ "sentence": {
+  "type": "sentence",
+  "text": "It's not you. It's the tooling",
+  "beats": 4
+ },
+ "shuffle": {
+  "type": "shuffle",
+  "beats": 6,
+  "from": "Your launch video takes weeks",
+  "to": "Your launch takes one prompt"
+ },
+ "slam": {
+  "type": "slam",
+  "lines": [
+   "NO ROCKETS",
+   "NO GRADIENTS"
+  ],
+  "crumbs": [
+   "$ launch --prod",
+   "BUILD 0412"
+  ],
+  "beats": 4
+ },
+ "split": {
+  "type": "split",
+  "beats": 7,
+  "words": [
+   "Posters.",
+   "Covers.",
+   "Merch."
+  ],
+  "items": [
+   "🎨",
+   "📕",
+   "👕",
+   "🎬"
+  ]
+ },
+ "stat": {
+  "type": "stat",
+  "value": 3,
+  "suffix": "x",
+  "label": "faster first drafts",
+  "trend": "up",
+  "beats": 4
+ },
+ "steps": {
+  "type": "steps",
+  "title": "How it works",
+  "steps": [
+   "Describe it",
+   "Review it",
+   "Ship it"
+  ],
+  "beats": 6
+ },
+ "stream": {
+  "type": "stream",
+  "beats": 5,
+  "text": "Inspirations",
+  "items": [
+   "☕",
+   "🥐",
+   "🪧",
+   "📷"
+  ]
+ },
+ "swap": {
+  "type": "swap",
+  "lead": "Not another",
+  "from": "dashboard",
+  "to": "a teammate",
+  "beats": 4
+ },
+ "swarm": {
+  "type": "swarm",
+  "beats": 6,
+  "text": "Every idea"
+ },
+ "ticket": {
+  "type": "ticket",
+  "title": "CHECK #2048",
+  "rows": [
+   [
+    "Input",
+    "4,000 rows"
+   ],
+   [
+    "Bad",
+    "312 removed"
+   ],
+   [
+    "Time",
+    "9 seconds"
+   ]
+  ],
+  "stamp": "VERIFIED",
+  "beats": 5
+ },
+ "tiles": {
+  "type": "tiles",
+  "beats": 4,
+  "text": "SHIP IT"
+ },
+ "timeline": {
+  "type": "timeline",
+  "title": "How we got here",
+  "items": [
+   "First user",
+   "First hire",
+   "Version 2",
+   "1M people",
+   "Today"
+  ],
+  "beats": 6
+ },
+ "title": {
+  "type": "title",
+  "text": "Meet *Nook*.",
+  "sub": "Introducing",
+  "beats": 3
+ },
+ "trail": {
+  "type": "trail",
+  "beats": 4,
+  "text": "Pay in one tap"
+ },
+ "typewriter": {
+  "type": "typewriter",
+  "text": "Launch day. Nothing is ready.",
+  "beats": 4
+ },
+ "ui-float": {
+  "type": "ui-float",
+  "caption": "Meet Nook",
+  "beats": 5
+ },
+ "ui-macro": {
+  "type": "ui-macro",
+  "typeText": "Make it punchier",
+  "click": true,
+  "beats": 5
+ },
+ "wall": {
+  "type": "wall",
+  "words": [
+   "LAUNCH",
+   "DEMO",
+   "TEASER",
+   "AD"
+  ],
+  "beats": 4
+ },
+ "wave": {
+  "type": "wave",
+  "text": "Done. I booked it and sent the *invite*.",
+  "label": "Just say what you need",
+  "beats": 7
+ },
+ "web": {
+  "type": "web",
+  "beats": 7,
+  "words": [
+   "Classes",
+   "Waitlist",
+   "Payments",
+   "Reminders",
+   "Reports",
+   "Members"
+  ],
+  "keys": [
+   "Classes",
+   "Payments"
+  ]
+ }
+}

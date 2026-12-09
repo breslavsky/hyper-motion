@@ -3,6 +3,10 @@
 //   node lib/film.cjs fit    after any change to film.json: says what is wrong with it,
 //                            sets the page (index.html) to the film's length and size and
 //                            writes the film's emoji as the kit draws them (assets/emoji.json)
+//   node lib/film.cjs look   the built film on a sheet of frames, two of every scene, with what
+//                            HyperFrames' check finds in the page, in the film's terms (show.cjs)
+//   node lib/film.cjs render [out.mp4]
+//                            the video, by the HyperFrames the kit is written for
 //   node lib/film.cjs plan   the film's times as JSON: length, tempo, track and sound cues
 //                            (what source/music.py reads)
 //   node lib/film.cjs check  what is wrong (errors) and what would make it a better film
@@ -848,6 +852,10 @@ for (const [type, def] of Object.entries(OWN)) {
 	if (def.signature) SIGNATURE.add(type);
 	if (def.typeOnly) TYPE_ONLY.add(type);
 }
+// A scene a film may start with is a scene of the start's stages (components/stages.json), and the other way round.
+const STAGES = require("./components/stages.json");
+const START = new Set(STAGES.stages.filter((stage) => stage.part === "start").map((stage) => stage.id));
+for (const [type, stages] of Object.entries(STAGES.scenes)) if (stages.some((stage) => START.has(stage))) OPENERS.add(type);
 const BUZZWORD = /\b(revolutionary|seamless(ly)?|leverage|unlock|supercharge|game[- ]?changer|cutting[- ]edge|next[- ]level|synerg\w*|empower\w*|world[- ]class|best[- ]in[- ]class|robust)\b/i;
 const NOT_WORDS = /^(type|bg|fg|in|look|place|metalVariant|image|images|video|videos|draw|path|tiles|mark|pill|kind|variant|shapes|axis|id|ease|sel|html|css|voice)$/;
 
@@ -874,7 +882,7 @@ const notes = (film) => {
 	const scenes = playedScenes(film.scenes);
 	const types = scenes.map((s) => s.type);
 	const out = [];
-	if (!OPENERS.has(types[0])) out.push(`scenes[0] (${types[0]}) is a weak opener: open with a hook that moves or asks in the first second: one of the scenes the guide marks as opening a film.`);
+	if (!OPENERS.has(types[0])) out.push(`scenes[0] (${types[0]}) is a weak opener: open with a scene of the film's start, one that asks or moves in the first second (the stages ${[...START].join(", ")} of the scene library).`);
 	const edges = (type) => OWN[type]?.edges === true, end = types.length - 1;
 	if (types[end] !== "endcard" && !edges(types[end])) out.push("The film should end on an endcard.");
 	// An intro or an outro in the middle of a film is neither.
@@ -1320,6 +1328,7 @@ if (require.main === module) {
 		console.log(JSON.stringify(found.ok ? { ...found, note: "This is the brand's own page: write `use` into the film, take words from `words` and from the card, and `picture` is the page's picture for a scene that shows the product (as seen from source/)." } : { ...found, note: "Not the brand's page. Go on with the user's words alone and the look's own colours: do not try another address, and put nothing of this page into the film." }));
 		return;
 	}
+	if (command === "render") process.exit(require("./show.cjs").render(SOURCE, path.resolve(process.argv[3] ?? path.join(SOURCE, "film.mp4"))));
 	let film;
 	try {
 		film = read(file);
@@ -1383,8 +1392,23 @@ if (require.main === module) {
 		console.log(`Review against the request (resolved recipe, not a visual inspection):\n${JSON.stringify(review(film, plan))}`);
 		// Said because the render's own message names only a missing source, not what to do about it.
 		if (!silent && !fs.existsSync(path.join(SOURCE, "assets", "music.m4a"))) console.log("The page plays assets/music.m4a and there is no such file yet: the kit's soundtrack script, music.py, writes it, and a render refuses a film without it. A film with no sound is built by `node lib/film.cjs fit --silent`.");
+	} else if (command === "look") {
+		// The film as a viewer meets it, for a writer who cannot watch it: frames on a sheet, and the page's check.
+		const show = require("./show.cjs");
+		const seen = show.frames(SOURCE, film);
+		if (seen.error) {
+			console.error(seen.error);
+			process.exit(1);
+		}
+		// Said before the check is run: the sheet is what a writer came for, and the check may take long.
+		console.log(`The film's frames, two of every scene (once it has come in, and before it leaves), in order on ${seen.sheets.length > 1 ? "these sheets" : "one sheet"}: ${seen.sheets.join(", ")}. Open ${seen.sheets.length > 1 ? "them" : "it"} as a picture.`);
+		console.log(seen.scenes.join("\n"));
+		const findings = show.checked(SOURCE, film, seen.clips);
+		if (findings === null) console.log(`The page's check gave no answer in ${show.CHECK_LIMIT / 1000} s and was stopped: the sheet is all there is to go by, and the film can be rendered.`);
+		else if (!findings.length) console.log("The page's check found nothing to change.");
+		else console.log(`The page's check:\n${findings.map((f) => `${f.severity}: ${f.message}${f.hint ? `. To change: ${f.hint}` : ""}`).join("\n")}`);
 	} else {
-		console.error("usage: node lib/film.cjs fit [--silent] | plan | check | review | book [film.json], or palette <picture>");
+		console.error("usage: node lib/film.cjs fit [--silent] | look | render [out.mp4] | plan | check | review | book, or palette <picture>");
 		process.exit(2);
 	}
 }

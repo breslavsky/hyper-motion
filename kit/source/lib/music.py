@@ -26,8 +26,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
-from soundtrack import Track, sound, sounds, synth
+# Said here, because a Python without them answers only with the name of one missing module.
+NEEDS = "lib/music.py needs Python 3.10 or newer with numpy, scipy, soundfile and pyloudnorm (lib/requirements.txt): python3 -m venv .venv && .venv/bin/pip install -r lib/requirements.txt && .venv/bin/python lib/music.py. A film with no sound is built by `node lib/film.cjs fit --silent`."
+if sys.version_info < (3, 10):
+    sys.exit(f"This is Python {sys.version_info.major}.{sys.version_info.minor} ({sys.executable}). {NEEDS}")
+try:
+    import numpy as np
+    from soundtrack import Track, sound, sounds, synth
+except ModuleNotFoundError as exc:
+    sys.exit(f"{sys.executable} has no module {exc.name}. {NEEDS}")
 
 # The film's folder: this file is the kit's (lib/music.py) or a copy beside the kit (music.py).
 HERE = Path(os.path.abspath(__file__)).parent

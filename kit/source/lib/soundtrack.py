@@ -178,9 +178,13 @@ def _fetched(entry: dict, public: str) -> Path:
     import urllib.error
     import urllib.request
 
-    kept = CACHE / entry["sha256"][:16] / Path(entry["file"]).name
-    if _is_file(kept) and hashlib.sha256(kept.read_bytes()).hexdigest() == entry["sha256"]:
-        return kept
+    # Kept for every film of this machine; where that folder is closed (a sandbox that lets its agent
+    # write only the film's folder), in the folder the script is run from.
+    name = Path(entry["sha256"][:16]) / Path(entry["file"]).name
+    places = [CACHE / name, Path.cwd() / "derived" / "cache" / "sounds" / name]
+    for kept in places:
+        if _is_file(kept) and hashlib.sha256(kept.read_bytes()).hexdigest() == entry["sha256"]:
+            return kept
     url = f"{public.rstrip('/')}/{entry['sha256'][:16]}/{Path(entry['file']).name}"
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "soundtrack"}), timeout=60) as resp:
@@ -189,11 +193,16 @@ def _fetched(entry: dict, public: str) -> Path:
         raise RuntimeError(f"the sound {entry['id']!r} could not be fetched from {url}: {exc}") from exc
     if hashlib.sha256(data).hexdigest() != entry["sha256"]:
         raise RuntimeError(f"{url} is not the catalogue's file of {entry['id']!r}")
-    kept.parent.mkdir(parents=True, exist_ok=True)
-    part = kept.with_name(kept.name + ".part")
-    part.write_bytes(data)
-    part.replace(kept)
-    return kept
+    for kept in places:
+        try:
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            part = kept.with_name(kept.name + ".part")
+            part.write_bytes(data)
+            part.replace(kept)
+            return kept
+        except OSError as exc:
+            closed = exc
+    raise RuntimeError(f"the sound {entry['id']!r} could not be kept in {places[0].parent.parent} or {places[1].parent.parent}: {closed}; name a folder that can be written in SOUNDTRACK_CACHE")
 
 
 def _ask_worker(ids: list[str]) -> None:

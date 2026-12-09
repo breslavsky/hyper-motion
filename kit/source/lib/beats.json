@@ -247,9 +247,17 @@
   6,
   7
  ],
+ "browser-open": [
+  9,
+  16
+ ],
  "letterflip": [
   3,
   4
+ ],
+ "rundown": [
+  4,
+  6
  ],
  "beatwords": [
   3,
@@ -263,9 +271,17 @@
   2,
   3
  ],
+ "swap": [
+  3,
+  4
+ ],
  "fullbleed": [
   1,
   2
+ ],
+ "counter": [
+  3,
+  3
  ],
  "caption": [
   4,
@@ -323,13 +339,13 @@
   4,
   5
  ],
+ "shuffle": [
+  5,
+  6
+ ],
  "trail": [
   3,
   4
- ],
- "browser-open": [
-  9,
-  16
  ],
  "social-profile": [
   6,
@@ -371,10 +387,6 @@
   3,
   4
  ],
- "rundown": [
-  4,
-  6
- ],
  "underline": [
   2,
   3
@@ -395,10 +407,6 @@
   3,
   4
  ],
- "swap": [
-  3,
-  4
- ],
  "grid": [
   3,
   4
@@ -414,10 +422,6 @@
  "ui-float": [
   3,
   4
- ],
- "counter": [
-  3,
-  3
  ],
  "logo3d": [
   3,
@@ -474,10 +478,6 @@
  "photo": [
   4,
   7
- ],
- "shuffle": [
-  5,
-  6
  ],
  "overlay": [
   5,
