@@ -749,7 +749,7 @@ class synth:
         return (st / np.float32(p) * np.float32(0.89)).view(Effect)
 
     @staticmethod
-    def thump(tone: float = 48, *, punch: float = 1.0, decay: float = 0.6, click: float = 0.4, drive: float = 0.3) -> np.ndarray:
+    def thump(tone: float = 48, decay: float = 0.6, *, punch: float = 1.0, click: float = 0.4, drive: float = 0.3) -> np.ndarray:
         """A low knock (a footstep, a thing set down, a card landing): a sine falling from about 4x `tone` Hz, a click and some drive."""
         n = int((decay + 0.05) * SR)
         t = np.arange(n) / SR
@@ -763,7 +763,7 @@ class synth:
         return synth._out(np.tanh(x * k))
 
     @staticmethod
-    def riser(seconds: float = 2.0, *, start: float = 300, end: float = 6000, tone: float = 0.4, seed: int = 0) -> np.ndarray:
+    def riser(seconds: float = 2.0, start: float = 300, end: float = 6000, *, tone: float = 0.4, seed: int = 0) -> np.ndarray:
         """Build-up into a hit: noise through a rising band-pass plus a rising saw, getting louder.
         Place it so it ends on the hit: add(riser, at=hit, sync="end")."""
         n = int(seconds * SR)
@@ -799,7 +799,7 @@ class synth:
         return synth._out(np.concatenate([up, down]) * amp, width=1.0)
 
     @staticmethod
-    def boom(tone: float = 42, *, seconds: float = 2.4, noise: float = 0.35, seed: int = 0) -> np.ndarray:
+    def boom(tone: float = 42, seconds: float = 2.4, *, noise: float = 0.35, seed: int = 0) -> np.ndarray:
         """Cinematic impact: a sub drop, a noise thump and a dark tail. Put it exactly on the hit."""
         n = int(seconds * SR)
         t = np.arange(n) / SR
@@ -821,7 +821,7 @@ class synth:
         return synth._out(np.tanh(x * 1.5))
 
     @staticmethod
-    def click(*, tone: float = 2400, decay: float = 0.03, seed: int = 0) -> np.ndarray:
+    def click(tone: float = 2400, *, decay: float = 0.03, seed: int = 0) -> np.ndarray:
         """A short UI tick for text pops and counters."""
         n = int((decay + 0.01) * SR)
         t = np.arange(n) / SR
